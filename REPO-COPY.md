@@ -8,28 +8,57 @@ Nothing on the lab PC was moved, renamed, edited, or placed under git. Only a te
 
 | Path | In this copy | Notes |
 | --- | --- | --- |
-| `Identifikations-Tool/` | source, docs, reports, small CSVs, Embench sources, `programme/build_info.txt` | About 30.3 MiB |
+| `Identifikations-Tool/` | source, docs, reports, CSVs, Embench sources, `programme/*.elf`, traces | See data section below |
 | `CLAUDE.md`, `README.md` | unchanged | |
 | `docs/` | inside `Identifikations-Tool/docs/` (there is no top-level `docs/` folder) | |
-| `hardware/` | RTL, software, docs, small prebuilt `.bin`/`.dts` | Build trees omitted |
-| `fpga-demos/` | user HDL, constraints, block-design `.bd` and wrappers, SDK sources | Generated IP and vendor zips omitted |
-| `archive/` | `aufgaben_docs`, `results`, scripts, compact `embench` board-support trees, `alte-staende` snapshots | See exclusions below |
+| `hardware/` | RTL, software, docs, small prebuilt images, and software ELFs | Vivado build trees omitted |
+| `fpga-demos/` | user HDL, constraints, block-design `.bd` and wrappers, SDK sources, vendor demo zips | Generated IP omitted |
+| `archive/` | docs, results, scripts, compact embench trees, `alte-staende` snapshots, traces, isaac sessions | |
 | `identifikation/` | empty placeholder `identifikation/traces/rv32/` | A `.gitkeep` was added so git keeps the directory |
 
-Uncompressed payload is about 39 MiB (974 original files plus `.gitignore`, `EXTERN.md`, `REPO-COPY.md`, and the `.gitkeep`).
+## Project data (added after the first import)
+
+These were omitted from the first commit because of size, then added as data:
+
+| Data | Size | How it is stored |
+| --- | --- | --- |
+| `Identifikations-Tool/traces/` (19 `*.trace.gz`) | 137.3 MiB | original paths |
+| `archive/identifikation-2026-11-27/traces/` (39 regular files, plus the split spike trace) | 182.2 MiB | original paths, except the 149.83 MiB spike trace (see below) |
+| `archive/identifikation-2026-11-27/sessions/` (367 isaac-toolkit session files) | 106.9 MiB | original paths |
+| `Identifikations-Tool/programme/*.elf` (19 ELFs) | 0.71 MiB | original paths (`git add -f`; the tool's own `.gitignore` still lists `programme/` as generated) |
+| Hardware / SDK ELFs (outside Vivado IP trees) | 0.15 MiB | original paths |
+| `fpga-demos/demo/*.zip` (Nexys-Video-DMA 34.0 MiB, Keyboard 14 KiB, sw_demo 709 B) | 34.1 MiB | original paths |
+
+`Identifikations-Tool/build/` was **not** added: it is a scons compile tree (`.o` files and rebuilt binaries), not unique experimental data. Rebuild it with the Identifikations-Tool.
+
+### Files larger than 95 MiB
+
+GitHub rejects blobs over 100 MiB. The one file above that limit is stored in 90 MiB parts plus a checksum sidecar:
+
+- `archive/identifikation-2026-11-27/traces/matmult-int.spike.trace` (149.83 MiB, SHA-256 `afb59dfe8c862e591b814a0ea215c56f71bd64e86e5c2a1f3445be0b89239df6`)
+- `archive/identifikation-2026-11-27/traces/matmult-int.spike.trace.part-aa` (90.00 MiB)
+- `archive/identifikation-2026-11-27/traces/matmult-int.spike.trace.part-ab` (59.83 MiB)
+- `archive/identifikation-2026-11-27/traces/matmult-int.spike.trace.sha256`
+
+The original path is listed in `.gitignore` so a reassembled copy is not committed by accident.
+
+To rebuild it, from the repository root:
+
+```bash
+./join-large-files.sh
+```
+
+The script concatenates every `<path>.part-aa`, `.part-ab`, … in order, writes `<path>`, and checks it against `<path>.sha256`. A mismatch deletes the incomplete file and exits with an error.
 
 ## Excluded
 
 - `extern/` (4.5 GiB) — listed with versions in [EXTERN.md](EXTERN.md)
-- Traces: `Identifikations-Tool/traces/*.trace.gz` (142 MiB), `archive/identifikation-2026-11-27/traces/` (183 MiB, including a 150 MiB `matmult-int.spike.trace`), `*.isaac.log`
-- isaac-toolkit sessions: `archive/identifikation-2026-11-27/sessions/` (109 MiB)
-- ELFs and tool build outputs: `Identifikations-Tool/programme/*.elf`, `Identifikations-Tool/build/`, `*.o`, `*.class`
+- `Identifikations-Tool/build/` (scons compile artifacts; regenerable)
 - Virtualenvs: `archive/.../venv`, `venv-rot`, `hardware/SaCriS-V/venv`, `extern/venv-isaac`
-- FPGA/Vivado build products: `hardware/*/vivado_proj/` (bitstreams, `.dcp`, runs), `.Xil/`, `fpga-demos` `ipshared/` and `bd/**/ip/` generated IP, `*.bit`, `fpga-demos/**/*.zip` (the 34 MiB Nexys-Video-DMA vendor zip)
+- FPGA/Vivado build products: `hardware/*/vivado_proj/` (bitstreams, `.dcp`, runs), `.Xil/`, `fpga-demos` `ipshared/` and `bd/**/ip/` generated IP, `*.bit`
 - `archive/identifikation-2026-11-27/src/` (duplicate Embench git clone; current sources are under `Identifikations-Tool/benchmarks/embench-iot`)
 - `archive/reste-doppelte-repos/` (leftover object files and a partial Embench build)
 - Nested `.git` directories (commit hashes are recorded in EXTERN.md)
-- Files larger than 50 MiB
 - `.env` files (the only one was `extern/ROT/.env`, path settings only)
 
-The original lab tree remains the working copy, including `extern/` and the traces.
+The original lab tree remains the working copy, including `extern/` and the unsplit traces.
