@@ -8,6 +8,7 @@
 | Muster finden | `muster.py` | wächst vom Ergebnisbefehl rückwärts |
 | Wo darf der neue Befehl stehen? | `datenfluss.py` `reihenfolge()` | sortiert alle Befehle nach ihren Abhängigkeiten |
 | Gleiche Muster erkennen | `muster.py` | vergleicht Ergebnisse auf 128 Testpaaren |
+| Zahlen als `k` wählbar machen | `familien.py` | gleiche Gestalt, nur andere Zahl → ein Befehl |
 | Gewinn | `kandidaten.py` | Ausführungen × gesparte Befehle, ohne Überlappung |
 | Nachprüfen | `pruefung.py` | Original- und neuen Block mit Zufallswerten ausführen |
 
@@ -41,18 +42,35 @@ SHA-256-Sigma-Funktionen (2,126). Mit 16 änderte sich bei keinem Programm der G
 Nachteil: kein mathematischer Beweis, nur 128 Testpaare inklusive Randwerten.
 
 **7. Einfache Auswahl (immer der größte Zusatzgewinn).**
-Leicht nachzurechnen, aber nicht garantiert die beste Kombination.
+Leicht nachzurechnen, aber nicht garantiert die beste Kombination. Deshalb wird zweimal gewählt,
+mit und ohne `k`, und das Bessere genommen. Anlass: Bei `nettle-sha256` nahm die Auswahl zuerst
+"rotiere um k" und zerlegte damit die großen Sigma-Muster (1,458 statt 2,126).
+
+**8. Höchstens eine freie Konstante `k` je Befehl.**
+Weitere Zahlen müssen daraus folgen (gleich `k` oder `32 − k`). `k` braucht höchstens 7 Bit
+(Feld `funct7`; bei Schiebeweiten 5 Bit). `k` ist keine Registereingabe, die Schnittstelle bleibt
+bei 2 Registern. **Im Team bestätigen, dass eine Konstante im Befehlswort erlaubt ist.**
+Die Spalte `konstante` nennt nur die im Trace gesehenen Werte; die C-Funktion ist nur dafür geprüft.
+
+**9. `li` zählt als eingebaute Zahl.**
+`li a4,84` + `mul a4,a1,a4` wird zu `rd = rs1 * 84`. Nur erlaubt, wenn die Zahl sonst niemand
+liest. Anlass: Der ARISE-Vergleich fand bei `ud` genau diese Lücke. Geändert hat sich nur `ud`
+(ein Kandidat mehr, 1.786 gesparte Befehle).
 
 ## Was geprüft wurde
 - Block `0x1038a`: Graph und neue Reihenfolge stimmen mit der Handanalyse überein.
 - `fsl1`: 544.896 Ausführungen, wie in der früheren Zählung.
 - Jeder in der Kombination veränderte Block rechnet mit 200 Zufallsbelegungen wie das Original.
-- Alle 307 C-Ausdrücke (Stand 04.12.2026, Grenze 12) mit dem Host-GCC gegen die Rechnung des Tools.
+- Alle 562 C-Ausdrücke (mit und ohne `k`, Stand 04.12.2026) mit dem Host-GCC gegen die Rechnung des Tools.
+- Mit `--feste-konstanten` entstehen dieselben Kandidaten wie vor Einführung von `k`.
+- Mit `k` ist der Gesamtwert für kein Programm schlechter (besser: `edn`, `nettle-aes`, `qrduino`).
 - Falsch platziertes `fsl1` wird von der Blockausführung als Abweichung erkannt.
 
 ## Grenzen
 - Nur Hot Blocks; Muster über Blockgrenzen werden nicht gefunden.
-- `li`, `lui`, `mv`, `div`, `rem` und Gleitkomma sind nie Teil eines Musters.
+- `lui`, `mv`, `div`, `rem` und Gleitkomma sind nie Teil eines Musters.
+- Mit `li` kann ein Muster auch einem vorhandenen Befehl entsprechen (`li` + `add` = `addi`);
+  das wird nicht automatisch markiert.
 - Speedup ist eine Schätzung: 1 Takt je Befehl, auch für große neue Befehle.
 - Die Spalte `aufwand` ist grob: Ein `add`, das nur wie ODER wirkt (`fsl1`), zählt als Addierer,
   obwohl die Hardware reine Verdrahtung ist. `stufen` zählt Befehlsstufen, nicht Gatterlaufzeit.

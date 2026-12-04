@@ -1,0 +1,914 @@
+from model import register, immediate
+
+store = [
+    'sd', 'sw', 'sh', 
+    'sb', 'sbu', 'shu',
+    'fsd', 'fsd',
+    'sd', 'sw', 'swsp',
+    'fsw', 'fsd',
+    'c.sd', 'c.sw', 'c.swsp'
+    'c.fsw', 'c.fsd'
+]
+
+load = [
+    'ld', 'lw', 'lh', 
+    'lb', 'lbu', 'lhu',
+    'fld', 'fld',
+    'ld', 'lw', 'lwsp',
+    'flw', 'fld',
+    'c.ld', 'c.lw', 'c.lwsp'
+    'c.flw', 'c.fld'
+]
+
+dup_compressed = [
+    'c.addi', 'c.add',
+    'c.subi', 'c.sub', 
+    'c.andi', 'c.and',
+    'c.or', 'c.ori',
+    'c.slli',
+    'c.lui',
+    'c.srai',
+    'c.srli',
+    'c.xori', 'c.xor',
+]
+
+no_dest = store
+
+branch = [
+    'j', 'jal', 'jalr', 'jr',
+    'ret', 'call', 'tail',
+    'beqz', 'beq', 'bnez', 'bne',
+    'blez', 'blt', 'bltz', 'bge', 'bgez',
+    'bgtz', 'bgt', 'bgtu', 'bltu',
+    'bleu', 'bgeu'
+]
+
+reg_util = register.Regs()
+
+class Instruction:
+    address: str = ''
+    opcode: str = ''
+    mnemonic: str = ''
+    regs: list[register.Reg] = []
+    imm: immediate.Imm = None
+    branch_target = None
+
+    def __init__(self, address: str, opcode: str, mnemonic: str):
+        if len(opcode) % 2 != 0:
+            opcode = '0' + opcode
+        self.address = address
+        self.opcode = opcode
+        self.mnemonic = mnemonic
+        self.regs = []
+
+    def __str__(self) -> str:
+        shift = 32
+        if len(self.opcode) < 16:
+            shift = 12
+        result = str(self.address) + '\t' + str(self.opcode) + ((shift - len(str(self.opcode))) * ' ') + ' ' + str(self.mnemonic) + ' ' 
+        param_size = len(self.regs)
+        for i in range(param_size):
+            result += str(self.regs[i])
+            if i != param_size - 1 or self.has_imm():
+                result += ', '
+        if self.has_imm():
+            result += str(self.imm)   
+        
+        return result
+    
+    def append_param(self, param: str):
+        is_reg, reg = reg_util.get_reg(param)
+        
+        if self.mnemonic in branch: 
+            self.branch_target = param
+        if is_reg:
+            self.regs.append(reg)
+        else:
+            is_imm, imm = immediate.to_imm(param)
+            if is_imm:
+                if self.imm != None:
+                    raise Exception('ERROR: instruction ', str(self), ' has aleready a imm imm!')
+                self.imm = imm
+    
+    def get_size(self) -> int:
+        'retruns the instruction code size in bytes'
+        assert len(self.opcode) % 2 == 0
+        if len(self.opcode) < 16:
+            return int(len(self.opcode)/2)
+        assert len(self.opcode) % 16 == 0
+        return int(len(self.opcode)/8)
+    
+    def get_params(self) -> list[register.Reg]:
+        if self.mnemonic in no_dest:
+            return self.regs
+        if self.mnemonic in dup_compressed:
+            return self.regs
+        return self.regs[1:]
+    
+    def get_dest(self) -> register.Reg:
+        if not self.has_dest():
+            return 'no_dest'
+        return self.regs[0]
+    
+    def has_dest(self) -> bool:
+        return not (self.mnemonic in no_dest or len(self.regs) < 1)
+
+    def has_imm(self) -> bool:
+        return self.imm != None
+    
+    def get_address(self) -> int:
+        return int(self.address, 16)
+
+    def get_imm(self) -> immediate.Imm:
+        # if not self.has_imm() or type(self.imm) != immediate.Imm:
+        #     raise Exception('ERROR: instruction ', str(self), ' has no imm!')
+        return self.imm
+    
+    def get_base_mnemonic(self) -> str:
+        return str(self.mnemonic) \
+            .replace('c.', '') \
+            .replace('sp', '')
+    
+    def is_compressed(self) -> bool:
+        return self.get_size() == 2
+    
+    def is_48_inst(self) -> bool:
+        return self.get_size() == 6
+    from model import instruction_model
+
+class Program:
+    instructions: list[instruction_model.Instruction]
+    
+    def __init__(self):
+        self.instructions = []
+        
+    def __init__(self, instructions):
+        self.instructions = instructions
+
+    def __str__(self) -> str:
+        for inst in self.instructions:
+            print(inst)
+            
+        
+    from typing import Tuple
+from bitstring import Array
+import math
+import re
+
+
+class Imm:
+    value: int = 0
+
+    def __init__(self, value: int):
+        self.value = value
+        
+    def __str__(self)  -> str:
+        return hex(self.value)
+
+    def get_needed_bits(self, signed=True) -> int:
+        if self.value == 0:
+            return 1
+        result = int(math.log(abs(self.value), 2))
+        if result == 0:
+            return 1
+        return result
+
+    def get_coding(self) -> Array:
+        format = f'uint{self.get_needed_bits()}'
+        return Array(format, self.value)
+
+
+def is_hex(s):
+    return re.fullmatch(r"^[0x]*[0-9a-fA-F]+$", s or "") is not None
+
+def is_integer_num(n) -> bool:
+    if isinstance(n, int):
+        return True
+    if isinstance(n, float):
+        return n.is_integer()
+    if is_hex(n):
+        return True
+    try:
+        return float(str(n)).is_integer()
+    except:
+        return False
+
+
+def to_int(n, base) -> int:
+    return int(n)
+
+
+def to_imm(val: str) -> Tuple[bool, Imm]:
+    val = val.strip()
+    vals = val.split('=')
+    vlen = len(vals)
+
+    if (val == '0x0'):
+        return (True, Imm(0))
+    
+    # objdump imm representation
+    if vlen == 1:
+        if val[:2] == '0x' or val[:3] == '-0x':
+            return (True, Imm(int(val, 16)))
+        if is_integer_num(val):
+            return (True, Imm(int(val)))
+        
+    # ETISS imm representation
+    if vlen == 2 and 'imm' == vals[0] and is_integer_num(vals[1]):
+        return (True, Imm(int(vals[1])))
+    
+    return (False, None)
+
+import math
+from bitstring import Array
+from enum import Enum
+from typing import Tuple
+
+class SavedBy(Enum):
+    NotSaved = 'N'
+    CALLER = 'R'
+    CALLEE = 'E'
+
+
+class Reg:
+    names: list[str] = []
+    saved_by: SavedBy = None
+
+    def __init__(self, names: list[str], saved_by: SavedBy):
+        self.names = names
+        self.saved_by = saved_by
+        
+    def __str__(self) -> str:
+        return str(self.names[0])
+
+    def equals(self, other) -> bool:
+        if type(self) != type(other):
+            return False
+        if type (other) == str:
+            return other in self.names
+        return self.names == other.names
+
+
+class Regs:
+    all: list[Reg] = []
+    reduced_regs: list[Reg] = []
+    fregs: list[Reg] = []
+
+    # encoded in 5 bits
+    def __init__(self):
+        self.all = [
+            Reg(['x0', 'x0'], SavedBy.NotSaved), # hardwired zero
+            Reg(['ra', 'x1'], SavedBy.CALLER), # return address
+            Reg(['sp', 'x2'], SavedBy.CALLEE), # stack pointer
+            Reg(['gp', 'x3'], SavedBy.NotSaved), # global pointer
+            Reg(['tp', 'x4'], SavedBy.NotSaved), # thread pointer
+            Reg(['t0', 'x5'], SavedBy.CALLER), # tmp  0
+            Reg(['t1', 'x6'], SavedBy.CALLER), # tmp  1
+            Reg(['t2', 'x7'], SavedBy.CALLER), # tmp  2
+            Reg(['s0', 'fp', 'x8'], SavedBy.CALLEE), # frame pointer / saved  0
+            Reg(['s1', 'x9'], SavedBy.CALLEE), # saved  1
+            Reg(['a0', 'x10'], SavedBy.CALLER), # ret val 0 / arg 0
+            Reg(['a1', 'x11'], SavedBy.CALLER), # ret val 1 / arg 1
+            Reg(['a2', 'x12'], SavedBy.CALLER), # arg 2
+            Reg(['a3', 'x13'], SavedBy.CALLER), # arg 3
+            Reg(['a4', 'x14'], SavedBy.CALLER), # arg 4
+            Reg(['a5', 'x15'], SavedBy.CALLER), # arg 5
+            Reg(['a6', 'x16'], SavedBy.CALLER), # arg 6
+            Reg(['a7', 'x17'], SavedBy.CALLER), # arg 7
+            Reg(['s2', 'x18'], SavedBy.CALLEE), # saved  2
+            Reg(['s3', 'x19'], SavedBy.CALLEE), # saved  3
+            Reg(['s4', 'x20'], SavedBy.CALLEE), # saved  4
+            Reg(['s5', 'x21'], SavedBy.CALLEE), # saved  5
+            Reg(['s6', 'x22'], SavedBy.CALLEE), # saved  6
+            Reg(['s7', 'x23'], SavedBy.CALLEE), # saved  7
+            Reg(['s8', 'x24'], SavedBy.CALLEE), # saved  8
+            Reg(['s9', 'x25'], SavedBy.CALLEE), # saved  9
+            Reg(['s10', 'x26'], SavedBy.CALLEE), # saved  10
+            Reg(['s11', 'x27'], SavedBy.CALLEE), # saved  11
+            Reg(['t3', 'x28'], SavedBy.CALLER), # tmp 3
+            Reg(['t4', 'x29'], SavedBy.CALLER), # tmp 4
+            Reg(['t5', 'x30'], SavedBy.CALLER), # tmp 5
+            Reg(['t6', 'x31'], SavedBy.CALLER) # tmp 6
+from tools import modes, plotter
+from model import instruction_model
+
+debug = False
+
+
+def sort_dict(result, threshold):
+    vals = [
+        val 
+        for val in result.items()
+    ]
+    return sorted(vals, key=lambda x:x[1], reverse=True)[:threshold]
+
+
+def most_inst(instructions, mode=modes.Mode.ALL, search_key=modes.SearchKey.MNEMONIC, threshold=10): 
+    result = {}
+    for inst in instructions:
+        is_comp = inst.get_size() == 2 and mode == modes.Mode.COMPRESSED
+        is_full = inst.get_size() == 4 and mode == modes.Mode.FULL
+        use_all = mode == modes.Mode.ALL
+        if use_all or is_comp or is_full:
+            keys = [inst.mnemonic]
+            if search_key == modes.SearchKey.OPCODE:
+                keys = [inst.opcode]
+            if search_key == modes.SearchKey.REGISTER:
+                keys = inst.regs
+            for key in keys:
+                if key in result:
+                    result[key] += 1
+                else:
+                    result[key] = 1
+    return sort_dict(result, threshold)
+
+
+def longest_chains(instructions, threshold=2):
+    result = {}
+    last_key = instructions[0].mnemonic
+    chain_len = 1
+    for inst in instructions[1:]:
+        key = inst.mnemonic
+        if last_key == key:
+            chain_len += 1
+        else:
+            if chain_len > 1:
+                if last_key in result:
+                    if result[last_key] < chain_len:
+                        result[last_key] = chain_len
+                else:
+                    result[last_key] = chain_len
+            chain_len = 1
+        last_key = key
+    return sort_dict(result, threshold)
+
+
+def chain_distrib(instructions, threshold=2):
+    result = {}
+    last_mn = instructions[0].mnemonic
+    chain_len = 1
+
+    for inst in instructions[1:]:
+        mn = inst.get_base_mnemonic()
+        if last_mn == mn:
+            chain_len += 1
+        else:
+            if chain_len > 1:
+                key = last_mn + '_' + str(chain_len)
+                if key in result:
+                    result[key] += 1
+                else:
+                    result[key] = 1
+            chain_len = 1
+        last_mn = mn
+    return sort_dict(result, threshold)
+
+
+def most_pairs(instructions, threshold=5, equal=False, connected=False):
+    result = {}
+    old_inst = instructions[0]
+    for inst in instructions[1:]:
+        old_mn = old_inst.mnemonic
+        new_mn = inst.mnemonic
+        is_equal = old_mn == new_mn or equal
+        is_connected = old_inst.get_dest() in inst.get_params() or connected
+        if is_equal or is_connected:
+            key = old_mn
+            if not equal:
+                key = old_mn + '-' + new_mn
+            if key in result:
+                result[key] += 1
+            else:
+                result[key] = 1
+        old_inst = inst
+    return sort_dict(result, threshold)
+
+
+def most_triplets(instructions, threshold=5, equal=False, connected=False):
+    # overlapping triples
+    result = {}
+    vold_inst = instructions[0]
+    old_inst = instructions[1]
+    for inst in instructions[2:]:
+        vold_mn = vold_inst.mnemonic
+        old_mn = old_inst.mnemonic
+        new_mn = inst.mnemonic
+        is_equal = vold_mn == old_mn and old_mn == new_mn and equal
+        is_connected = vold_inst.get_dest() in old_inst.get_params() and old_inst.get_dest() in inst.get_params() and connected
+        if is_equal or is_connected or (not equal and not connected):
+            key = old_mn
+            if not equal:
+                key = vold_mn + '-' + old_mn + '-' + new_mn
+            if key in result:
+                result[key] += 1
+            else:
+                result[key] = 1
+        vold_inst = old_inst
+        old_inst = inst
+    return sort_dict(result, threshold)
+
+
+def most_addr(instructions, threshold=10000): 
+    result = {}
+    for inst in instructions:
+        key = inst.address
+        if key in result:
+            result[key] += 1
+        else:
+            result[key] = 1
+    return sort_dict(result, threshold)
+
+
+def inst_vals(instructions, menomic, treshold=5):
+    result = {}
+    for inst in instructions:
+        if inst.mnemonic == menomic:
+            key = inst.get_imm()
+            if key != None:
+                if key in result:
+                    result[key] += 1
+                else:
+                    result[key] = 1
+            else:
+                print('Error: inst does not contain imm:', str(inst))
+    return sort_dict(result, treshold)
+
+
+def get_lswm_improvement(instructions: list[instruction_model.Instruction], base_isnt: str, new_byte_count: int, base_regs, dest_regs):
+    '''
+    Retruns the improvement potential for the `new_byte_count` byte lwm instruction.
+
+    The new_byte_count byte lwm instruction has the following form:
+    lwm {base_regs}, dest_regs
+
+    Parameters:
+    - instructions a list of instructions.
+    - base_inst the base instruction string. Eighter 'lw' ow 'sw'.
+    - new_byte_count the byte count of the new instruction.
+    - base_regs a list of registers for the adress calculation.
+    - dest_regs a list of rgisters to be load ore stored
+
+    Returns
+    - `int`: the amount of bytes saved with the instruction 
+    '''
+    assert new_byte_count >= 2 and new_byte_count%2 == 0
+    assert base_isnt == 'lw' or base_isnt == 'sw' 
+    imp = 0
+    last = instructions[0]
+    chain_byte_saved = 0
+
+    if dest_regs != 'all':
+        dest_regs_it = dest_regs.copy()
+
+    for inst in instructions[1:]:
+        mn = inst.get_base_mnemonic()
+        is_eq = last.get_base_mnemonic() == mn
+        is_mem = mn == base_isnt
+
+        is_base_reg = False
+        is_last_base_reg = False
+        if base_regs == 'all':
+            is_base_reg = True
+            is_last_base_reg = True
+        else:
+            is_base_reg = len(inst.regs) > 1 and inst.regs[1] in base_regs
+            is_last_base_reg = len(last.regs) > 1 and last.regs[1] in base_regs
+
+        is_dest_reg = False
+        is_last_dest_reg = False
+        if dest_regs == 'all':
+            is_dest_reg = True
+            is_last_dest_reg = True
+        else:
+            is_dest_reg = len(inst.regs) > 0 and inst.regs[0] in dest_regs_it
+            is_last_dest_reg = len(last.regs) > 0 and last.regs[0] in dest_regs_it
+        
+        is_mem_pair = (is_eq 
+                       and is_mem 
+                       and is_base_reg 
+                       and is_last_base_reg 
+                       and is_dest_reg 
+                       and is_last_dest_reg 
+                       and abs(abs(inst.get_imm().value) - abs(last.get_imm().value)) == 4 
+                       and inst.regs[0] != last.regs[0])
+        if is_mem_pair:
+            # chain detected
+            if chain_byte_saved == 0:
+                # decrement the new isntruction byte count and include the first instruction
+                chain_byte_saved += last.get_size() - new_byte_count
+                if dest_regs != 'all':
+                    # remove the dest reg of the first instruction from the dest reg list as it can not encode the same inst twice
+                    dest_regs_it.remove(last.regs[0])
+            # every further instruction has just a positive imact
+            chain_byte_saved += inst.get_size()
+            if dest_regs != 'all':
+                # remove the dest reg of the n-th inst
+                dest_regs_it.remove(inst.regs[0])
+        else: 
+            # chain finished
+            if chain_byte_saved > 0:
+                # only replace when there is a positive impact (especially for 32 and 48 bit inst)
+                imp += chain_byte_saved
+            chain_byte_saved = 0
+            if dest_regs != 'all':
+                # reset dest reg list
+                dest_regs_it = dest_regs.copy()
+        last = inst
+    return imp
+
+
+def get_en_improvement(instructions, mns):
+    '''
+    Retruns the improvement potential for the 48 bit instruction.
+
+    The e.li instruction has the following form:
+    e.li rd, imm
+    The imm is a full 32 bit immediate value.
+
+    Can replace (saves 6 byte):
+    13 d5 f8 01  	srli	a0, a7, 0x1f
+    13 16 13 00  	slli	a2, t1, 0x1
+    33 63 a6 00  	or	    t1, a2, a0
+
+    Can replace (saves 2 byte):
+    37 06 33 b9  	lui     a2, 0xb9330
+    13 06 36 57  	addi	a2, a2, 0x573
+    with e.li rd, imm
+
+    or:
+    93 04 00 08  	addi	s1, zero, 0x80
+    93 08 c1 10  	addi	a7, sp, 0x10c
+    with e.2addi rd1, rd2, rs1, rs2, imm1, imm2
+
+
+    Parameters:
+    - instructions a list of instructions.
+
+    Returns
+    - `int`: the amount of bytes saved with the instruction 
+    '''
+    new_byte_count = 6 # 48 bit == 6 Byte
+    imp = 0
+    n = len(mns)
+    assert(n > 0)
+
+    li = [
+        instructions[i]
+        for i in range(n-1)
+    ]
+
+    for inst in instructions[n-1:]:
+        li.append(inst)
+        assert len(li) == len(mns)
+        is_eq = True
+        for i in range(n):
+            is_eq = is_eq and li[i].get_base_mnemonic() == mns[i]
+        if is_eq:
+            saved = sum([i.get_size() for i in li]) - new_byte_count
+            if saved > 0:
+                imp += saved
+        li.remove(li[0])
+    return imp
+
+
+def get_improvement(stats, imp_map):
+    imp = 0
+    for stat in stats:
+        imp += imp_map(stat[1])
+    return imp
+
+
+def get_inst_rate(addrs, inst_count, bound):
+    sum = 0
+    count_inst = 0
+    while (sum/inst_count)*100 < bound:
+        sum += addrs[count_inst][1]
+        count_inst += 1
+    return count_inst
+
+
+def get_byte_count(instructions: list[instruction_model.Instruction]) -> int:
+    result = 0
+    for inst in instructions:
+        result += inst.get_size()
+    return int(result)
+
+
+def get_cnt_byte_count(opcode_inst_cnt_map) -> int:
+    result = 0
+    for op in opcode_inst_cnt_map.keys():
+        inst, cnt = opcode_inst_cnt_map[op]
+        result += inst.get_size()*cnt
+    return int(result)
+
+
+def rel(count, total):
+    if total != 0:
+        return round(count/total*100, 2)
+    else:
+        print("ERROR: cannot calculate percent with a total of zero")
+        return 0
+
+
+def plot_individual_static_stats(file, instructions, tp, path):
+    for mode in modes.Mode:
+        stats = most_inst(instructions, mode, modes.SearchKey.MNEMONIC, 10)
+        plotter.plot_bars(stats, str(file), tp, path, mode)
+    stats = most_inst(instructions, modes.Mode.ALL, modes.SearchKey.OPCODE, 10)
+    plotter.plot_bars(stats, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.OPCODE)
+
+    stats = most_inst(instructions, modes.Mode.ALL, modes.SearchKey.REGISTER, 10)
+    plotter.plot_bars(stats, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.REGISTER)
+
+    chains = longest_chains(instructions, 10)
+    plotter.plot_bars(chains, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.CHAIN)
+
+    pairs = most_pairs(instructions, 10, equal=False, connected=True)
+    plotter.plot_bars(pairs, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.PAIR)
+
+
+def print_individual_static_improvement(file, instructions):
+    inst_count = len(instructions)
+    total_byte_count = get_byte_count(instructions)
+    print(file, 'contains:', inst_count, 'insts, with', total_byte_count, 'bytes')
+    
+    pairs = most_pairs(instructions, 10, equal=False, connected=True)
+    # x contains count of 16 or 32 Bit instructions pairs
+    # x*6 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(pairs, lambda x: x*6)
+    # print('Max. improvement by replacing all 16 or 32 Bit instructions pairs with 16 Bit inst: ' + str(improvement) + ' Byte')
+
+    stats = most_inst(instructions, modes.Mode.FULL, modes.SearchKey.MNEMONIC, 10000000)
+    # x contains count of 32 Bit (4 Byte) instructions
+    # x*2 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(stats, lambda x: x*2)
+    print('  Improvement by replacing 32 with 16 Bit inst: ' + str(improvement) + ' Byte ==', round((1 - ((total_byte_count - improvement)/total_byte_count))*100), '%')
+
+    if debug:
+        pairs = most_pairs(instructions, 10, equal=True)
+        for pair in pairs:
+            print(pair)
+        print()
+
+        pairs = most_pairs(instructions, 10, equal=False)
+        for pair in pairs:
+            print(pair)
+        print()
+
+
+def print_total_static_improvement(total):
+    total_inst_count = len(total)
+    total_byte_count = get_byte_count(total)
+    if total_byte_count > 1:
+        print('Total:', total_inst_count, ' insts, with', total_byte_count, 'bytes')
+       
+    stats = most_inst(total, modes.Mode.FULL, modes.SearchKey.MNEMONIC, 100000)
+    # x contains count of 32 Bit (4 Byte) instructions
+    # x*2 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(stats, lambda x: x*2)
+    print('  Total Improvement by replacing 32 with 16 Bit inst: ' + str(improvement) + ' Byte ==', round(rel(improvement, total_byte_count)), '%')
+
+    pairs = most_pairs(total, 1, equal=False, connected=True)
+    # x contains count of 16 or 32 Bit instructions pairs
+    # x*6 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(pairs, lambda x: x*6)
+
+    if debug:
+        pairs = most_pairs(total, 10, equal=True)
+        for pair in pairs:
+            print(pair)
+        print()
+
+        pairs = most_pairs(total, 10, equal=False)
+        for pair in pairs:
+            print(pair)
+        print()
+
+
+def plot_individual_dynamic_stats(file, instructions, tp, path):
+    for mode in modes.Mode:
+            stats = most_inst(instructions, mode, modes.SearchKey.MNEMONIC, 10)
+            plotter.plot_bars(stats, str(file), tp, path, mode, modes.SearchKey.MNEMONIC)
+    
+    stats = most_inst(instructions, modes.Mode.ALL, modes.SearchKey.OPCODE, 10)
+    plotter.plot_bars(stats, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.OPCODE)
+
+    stats = most_inst(instructions, modes.Mode.ALL, modes.SearchKey.REGISTER, 10)
+    plotter.plot_bars(stats, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.REGISTER)
+    
+    chains = longest_chains(instructions, 10)
+    plotter.plot_bars(chains, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.CHAIN)
+
+    addi_dist = inst_vals(instructions, 'addi', 10)
+    plotter.plot_bars(addi_dist, str(file).replace('.txt', '_ADDI'), tp, path, modes.Mode.FULL, modes.SearchKey.IMM)
+
+    lw_dist = inst_vals(instructions, 'lw', 10)
+    plotter.plot_bars(lw_dist, str(file).replace('.txt', '_LW'), tp, path, modes.Mode.FULL, modes.SearchKey.IMM)
+
+    pairs = most_pairs(instructions, 10, equal=False, connected=True)
+    plotter.plot_bars(pairs, str(file), tp, path, modes.Mode.ALL, modes.SearchKey.PAIR)
+
+
+def print_individual_dynamic_improvement(file, instructions):
+    stats = most_inst(instructions, modes.Mode.FULL, modes.SearchKey.MNEMONIC, 10000000)
+    # x contains count of 32 Bit (4 Byte) instructions
+    # x*2 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(stats, lambda x: x*2)
+    inst_count = len(instructions)
+    byte_count = get_byte_count(instructions)
+    print(file, 'contains', len(instructions), 'with', byte_count, 'bytes')
+    print('  Improvement by replacing all 32 Bit inst with 16 Bit inst: ' + str(improvement) + ' Byte  ==', round((1 - ((byte_count - improvement)/byte_count))*100), '%')
+
+    addrs = most_addr(instructions, 10000000)
+    
+    bound = 99
+    inst_count_80p = get_inst_rate(addrs, inst_count, bound)
+    print('  ', bound, '% time spend in ', inst_count_80p, ' instructions, equate to ', (inst_count_80p/inst_count)*100, '%')
+    bound = 90
+    while (inst_count_80p/inst_count)*100 > 50:
+        inst_count_80p = get_inst_rate(addrs, inst_count, bound)
+        print('  ', bound, '% time spend in ', inst_count_80p, ' instructions, equate to ', (inst_count_80p/inst_count)*100, '%')
+        bound -= 10
+
+    if debug:
+        pairs = most_pairs(instructions, 10, equal=True)
+        for pair in pairs:
+            print(pair)
+        print()
+
+        pairs = most_pairs(instructions, 10, equal=False)
+        for pair in pairs:
+            print(pair)
+        print()
+
+
+def print_total_dynamic_improvement(total):
+    stats = most_inst(total, modes.Mode.FULL, modes.SearchKey.MNEMONIC, 10000000000)
+    # x contains count of 32 Bit (4 Byte) instructions
+    # x*2 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(stats, lambda x: x*2)
+    total_byte_count = get_byte_count(total)
+    total_inst_count = len(total)
+    print('Total contains', len(total), 'with', total_byte_count, 'bytes')
+    print('  Improvement by replacing all 32 Bit inst with 16 Bit inst: ' + str(improvement) + ' Byte  ==', round((1 - ((total_byte_count - improvement)/total_byte_count))*100), '%')
+
+    addrs = most_addr(total, 10000000)
+    bound = 99
+    inst_count_80p = get_inst_rate(addrs, total_inst_count, bound)
+    print('  Total ', bound, ' % time spend in ', inst_count_80p, ' instructions, equate to ', (inst_count_80p/total_inst_count)*100, '%')
+
+    pairs = most_pairs(total, 10, equal=False, connected=True)
+    # x contains count of 16 or 32 Bit instructions pairs
+    # x*6 is the count of Bytes saved by a reduction to 16 bit inst
+    improvement = get_improvement(pairs, lambda x: x*6)
+    # print('Max. improvement by replacing all 16 or 32 Bit instructions pairs with 16 Bit inst: ' + str(improvement) + ' Byte')
+
+    if debug:
+        pairs = most_pairs(total, 10, equal=True)
+        for pair in pairs:
+            print(pair)
+        print()
+
+        pairs = most_pairs(total, 10, equal=False)
+        for pair in pairs:
+            print(pair)
+        print()
+     
+            
+def write_cdsl(path: str, name: str, file_name: str, new_insts: list[InstFusion], width: BitWitdth, inst_cnt: int, op_len: int):
+    ise_name = 'ARISE' # + name.replace('-', '').upper()
+    file_content: str = '''import "../../common/cdsl/rv_base/RV32I.core_desc"
+
+InstructionSet ''' + ise_name + ''' extends RV32I {
+  instructions {
+'''
+    i = 0
+    for new_inst in new_insts:
+        if len(new_inst.insts) > 1 and i < inst_cnt:
+            file_content += new_inst.to_cdsl(i, op_len)
+            i += 1
+    file_content += '''  }
+}''' 
+    # Write file
+    file_path = os.path.join(path, file_name)
+    with open(file_path, 'w') as file:
+        file.write(file_content)
+
+
+def main(args):
+    '''
+    The main entry point for the script that generates Instructions.
+
+    This function takes command-line arguments, extracts instructions from each provided file,
+    performs the instruction generation, selection and evaluation.
+
+    Parameters:
+    args (argparse.Namespace): command-line arguments.
+                                It must have at least the following attributes:
+                                - path: The base path where the asm files are located.
+                                - files: An iterable with the names of the asm to be processed.
+
+    '''
+    path = str(Path(args.path).absolute())
+    debug = args.debug
+    static_file = args.static
+    dynamic_file = args.dynamic
+    size = args.size
+    count  = args.count
+    exe_time = args.time
+    print_results = args.results
+    csv = args.csv
+    
+    total_base = 0
+    total_new = 0
+    
+    ign = {
+        'mnemonic': instruction_model.load + instruction_model.store + ignore,
+        'opcode': 0x80000000
+    }
+    
+    # print('Start parsing')
+    if debug:
+        print('Base Path: ', path)
+        
+    for file in args.files:
+        if debug or True:
+            print('File to analyze: ', file)
+
+        fqpn = '{}/{}'.format(str(path), str(file))
+        
+        start = perf_counter_ns()
+        instructions = parse_utils.parse_file(
+            fqpn.replace('_trace_etiss.txt', '.etiss_asm'),
+            static.parse_line, 
+            ign
+        ).instructions  # local fix: parse_file returns a Program object
+        print("Instructions parsed:", len(instructions))
+        if exe_time:
+            stop = perf_counter_ns()
+            elapsed_micro = int(round((stop - start)/NANO_TO_MICOR, 0))
+            if csv:
+                print(file.replace('.etiss_asm', ''), len(instructions), elapsed_micro, end=',', sep=',')
+            else:
+                print('Target:', file)
+                print('Static instructions to use:', len(instructions))
+                print('Static parse time: ', elapsed_micro, 'micros')
+        
+        addr_instruction_map: map[int, instruction_model.Instruction] = {
+            inst.get_address(): inst
+            for inst in instructions
+        }
+        
+        if debug:
+            for inst in instructions:
+                print(inst)
+                assert inst.get_address() in addr_instruction_map
+            print(len(instructions), '==', len(addr_instruction_map.keys()))
+        
+        inst_cnt = {}
+        
+        if static_file and dynamic_file:
+            print('Error: static and dynamic mix currently not supported')
+            assert False 
+        elif dynamic_file:
+            if '.etiss_asm' in fqpn:
+                fqpn = fqpn.replace('.etiss_asm', '_trace.txt')  
+            if debug:
+#!/bin/bash
+# Author: Andreas Hager-Clukas
+# Email: andreas.hager-clukas@hm.edu
+set -ue
+
+SCRIPT_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+OUT_PATH="$1"
+TOOL_PATH="$2"
+
+EMBENCH_DIR="${SCRIPT_ROOT}/../embench-iot"
+
+for file in aha-mont64 crc32 cubic edn huffbench matmult-int md5sum minver nbody nettle-aes nettle-sha256 nsichneu picojpeg primecount qrduino sglib-combined slre st statemate tarfind ud wikisort;
+do 
+    #echo "  INFO Executing: ${TOOL_PATH}/llvm-objdump -d ${SCRIPT_ROOT}/embench-iot/bd/install/bin/${file} &> ${SCRIPT_ROOT}/out/${file}.rv32"
+   
+    # ${TOOL_PATH}/llvm-objdump -r -M no-aliases -d $EMBENCH_DIR/bd/src/${file}/${file} &> ${OUT_PATH}/${file}.asm
+    ${TOOL_PATH}/llvm-objdump -r -M no-aliases -d $EMBENCH_DIR/bd/src/${file}/${file} &> ${OUT_PATH}/${file}.asm
+done
+#!/bin/bash
+# Author: Andreas Hager-Clukas
+# Email: andreas.hager-clukas@hm.edu
+set -ue
+
+SCRIPT_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+OUT_PATH="$1"
+TOOL_PATH="$2"
+
+EMBENCH_DIR="${SCRIPT_ROOT}/../embench-iot"
+
+for file in aha-mont64 crc32 cubic edn huffbench matmult-int md5sum minver nbody nettle-aes nettle-sha256 nsichneu picojpeg primecount qrduino sglib-combined slre st statemate tarfind ud wikisort;
+do 
+    #echo "  INFO Executing: ${TOOL_PATH}/llvm-objdump -d ${SCRIPT_ROOT}/embench-iot/bd/install/bin/${file} &> ${SCRIPT_ROOT}/out/${file}.rv32"
+   
+    # ${TOOL_PATH}/llvm-objdump -r -M no-aliases -d $EMBENCH_DIR/bd/src/${file}/${file} &> ${OUT_PATH}/${file}.asm
+    ${TOOL_PATH}/llvm-objdump -r -M no-aliases -d $EMBENCH_DIR/bd/install/bin/${file} &> ${OUT_PATH}/${file}.etiss_asm
+done

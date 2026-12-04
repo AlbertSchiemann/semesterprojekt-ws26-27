@@ -1,0 +1,214 @@
+import "../../common/cdsl/rv_base/RV32I.core_desc"
+
+InstructionSet ARISE extends RV32I {
+  instructions {
+    ADDI_ADD_ADD {
+      encoding: 0001 :: imm[14:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_add_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] + (X[rs3] + (signed)imm)));
+      }
+    }
+
+    ADDI_ADD {
+      encoding: 0010 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] + (signed)imm));
+      }
+    }
+
+    ADDI_MUL {
+      encoding: 0011 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_mul", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] * (X[rs2] + (signed)imm));
+      }
+    }
+
+    ADDI_SUB {
+      encoding: 0100 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_sub", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] - (X[rs2] + (signed)imm));
+      }
+    }
+
+    OR_OR_OR_OR {
+      encoding: 0101 :: 5'b00000 :: rs5[4:0] :: rs4[4:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.or_or_or_or", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {name(rs4)}, {name(rs5)}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] | (X[rs2] | (X[rs3] | (X[rs4] | X[rs5]))));
+      }
+    }
+
+    SRLI_SUB_ADD {
+      encoding: 0110 :: imm[14:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.srli_sub_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] - (X[rs3] >> (signed)imm)));
+      }
+    }
+
+    ADD_ADD {
+      encoding: 0111 :: 15'b000000000000000 :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.add_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] + X[rs3]));
+      }
+    }
+
+    SRLI_ADD_ADD {
+      encoding: 1000 :: imm[14:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.srli_add_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] + (X[rs3] >> (signed)imm)));
+      }
+    }
+
+    SLLI_ADD {
+      encoding: 1001 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.slli_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] << (signed)imm));
+      }
+    }
+
+    ADDI_SLTU {
+      encoding: 1010 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_sltu", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = ((X[rs1] < (X[rs2] + (signed)imm)) ? 1 : 0);
+      }
+    }
+
+    ADDI_AND {
+      encoding: 1011 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_and", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] & (X[rs2] + (signed)imm));
+      }
+    }
+
+    SUB_ADD {
+      encoding: 1100 :: 15'b000000000000000 :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.sub_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] - X[rs3]));
+      }
+    }
+
+    SRLI_ADD {
+      encoding: 1101 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.srli_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] >> (signed)imm));
+      }
+    }
+
+    SRLI_SUB {
+      encoding: 1110 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.srli_sub", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] - (X[rs2] >> (signed)imm));
+      }
+    }
+
+    SRAI_SUB {
+      encoding: 1111 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.srai_sub", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] - (X[rs2] >> (signed)imm));
+      }
+    }
+
+    ADDI_SRA_MUL {
+      encoding: 0001 :: imm[14:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.addi_sra_mul", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] * (X[rs2] >> (X[rs3] + (signed)imm)));
+      }
+    }
+
+    ADDI_SRA {
+      encoding: 0010 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.addi_sra", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] >> (X[rs2] + (signed)imm));
+      }
+    }
+
+    SRAI_ADD_ADD_SUB {
+      encoding: 0011 :: imm[9:0] :: rs4[4:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.srai_add_add_sub", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {name(rs4)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] - (X[rs2] + (X[rs3] + (X[rs4] >> (signed)imm))));
+      }
+    }
+
+    ANDI_ADD {
+      encoding: 0100 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.andi_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] & (unsigned<XLEN>)((signed)imm)));
+      }
+    }
+
+    ANDI_SUB {
+      encoding: 0101 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.andi_sub", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] - (X[rs2] & (unsigned<XLEN>)((signed)imm)));
+      }
+    }
+
+    ANDI_OR {
+      encoding: 0110 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.andi_or", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] | (X[rs2] & (unsigned<XLEN>)((signed)imm)));
+      }
+    }
+
+    SLTIU_AND {
+      encoding: 0111 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.sltiu_and", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] & ((X[rs2] < (unsigned<XLEN>)((signed)imm)) ? 1 : 0));
+      }
+    }
+
+    SLTU_AND {
+      encoding: 1000 :: 15'b000000000000000 :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.sltu_and", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] & ((X[rs2] < X[rs3]) ? 1 : 0));
+      }
+    }
+
+    SRLI_OR {
+      encoding: 1001 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.srli_or", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] | (X[rs2] >> (signed)imm));
+      }
+    }
+
+    SUB_SLL {
+      encoding: 1010 :: 15'b000000000000000 :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.sub_sll", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] << (X[rs2] - X[rs3]));
+      }
+    }
+
+    ADDI_AND_SLTU {
+      encoding: 1011 :: imm[14:0] :: rs3[4:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b011011111;
+      assembly: {"arise48.addi_and_sltu", "{name(rd)}, {name(rs1)}, {name(rs2)}, {name(rs3)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = ((X[rs1] < (X[rs2] & (X[rs3] + (signed)imm))) ? 1 : 0);
+      }
+    }
+
+  }
+}

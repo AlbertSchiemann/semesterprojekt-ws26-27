@@ -16,9 +16,11 @@ Grundlage: 1.110.370 ausgeführte Befehle, 8 Hot Blocks, Muster bis 12 Befehle. 
 | `k6` | rs1, rs2 → rd | `rd = rs1 * (rs2 + -403);` | Speedup 1.034 (3,26 % weniger Befehle) | 2 → 1 | 1 | Multiplizierer (2) |
 | `k7` | rs1, rs2 → rd | `rd = rs2 + (rs1 + 57);` | Speedup 1.034 (3,26 % weniger Befehle) | 2 → 1 | 1 | Addierer/Vergleicher (2) |
 
-`rs1`, `rs2` sind `uint32_t`. Alle Muster: `kandidaten.csv`.
+`rs1`, `rs2` sind `uint32_t`. `k` ist keine Registereingabe, sondern eine Zahl im Befehlswort. Alle Muster: `kandidaten.csv`.
 
 ## Zusammen (höchstens 4 neue Befehle, ohne Doppelzählung)
+
+Gewählt: mit wählbaren Konstanten.
 
 | Name | Funktion in C | zusätzlich gespart | Summe | Speedup |
 | --- | --- | --- | --- | --- |

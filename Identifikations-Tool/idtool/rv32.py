@@ -65,7 +65,7 @@ def wirkung(b):
         w = Wirkung(o[0], (wert(o[1]),), "kopie")
     elif n in ("li", "lui", "auipc"):
         zahl = int(o[1], 0) if n == "li" else (int(o[1], 0) << 12) + (b.pc if n == "auipc" else 0)
-        w = Wirkung(o[0], (zahl & M,), "kopie")
+        w = Wirkung(o[0], (vz(zahl & M),), "kopie")   # mit Vorzeichen lesbar: -5
     elif n in LOADS | STORES and not n.startswith("f"):
         versatz, basis = o[1].rstrip(")").split("(")
         if n in LOADS:
@@ -84,7 +84,9 @@ def wirkung(b):
 
 
 def rechne(name, werte):
-    """Ergebnis eines Rechenbefehls für 32-Bit-Werte."""
+    """Ergebnis eines Rechenbefehls (oder von li) für 32-Bit-Werte."""
+    if name == "li":
+        return werte[0] & M
     if name in EIN_REGISTER:
         return EIN_REGISTER[name](werte[0]) & M
     return ZWEI_REGISTER[REGISTER_KONSTANTE.get(name, name)](werte[0], werte[1] & M) & M

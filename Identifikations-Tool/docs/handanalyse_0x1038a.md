@@ -34,16 +34,63 @@ geschrieben? Keiner → Wert kommt von außen (**Ein**).
 | 17 | `bltu a7,s0,…` | wenn a7 < s0: springen | #11, s0 Ein |
 
 ## Schritt 3: Graph zeichnen
-Jeder Pfeil heißt "das Ergebnis wird dort gelesen".
+Jeder Pfeil heißt "das Ergebnis wird dort gelesen". `(a1)` in Klammern ist ein Wert von außen.
+Zur Übersicht ist der Graph in drei Teile gezeichnet. A und B treffen sich nur in `#15`.
+
+### Teil A: obere Hälfte von x (`a4`) und das Vorzeichen (`a6`)
 
 ```
-a5 ─> #3 slli ─┐                    a1 ─> #4 slli ─┐                a2 ─> #8 slli ─┐
-               ├─> #6 add ─> a4     a2 ─> #5 srli ─┴─> #7 or ─> a1  a0 ─> #9 srli ─┴─> #10 add ─> a3
-a1 ─> #1 srli ─┘      │                                  │                                │
-                      ├─> #12 mv ─> a5                   │                           #16 mv ─> a2
-a5 ─> #2 srai ──┬─> #11 or ─> #17 bltu                   │
-                └─> #15 or <─────────────────────────────┘
+      (a5)                    (a1)                              (a5)
+        │                       │                                 │
+        ▼                       ▼                                 ▼
+ #3  slli a4,a5,1        #1  srli a3,a1,31                 #2  srai a6,a5,31
+        │                       │                                 │
+        └───────────┬───────────┘                                 │
+                    ▼                                             │
+            #6  add a4,a4,a3                                      │
+               │          │                                       │
+               │          └───────────┐               ┌───────────┤
+               │                      │               │           │
+               ▼                      ▼               ▼           ▼
+       #12 mv a5,a4                  #11 or a7,a6,a4          #15 or a6,a6,a1
+                                              │             (a1 kommt aus Teil B)
+                                              ▼
+                                      #17 bltu a7,s0
 ```
+
+### Teil B: untere Hälfte von x (`a1`)
+
+```
+   (a1)                  (a2)
+     │                     │
+     ▼                     ▼
+ #4  slli a1,a1,1      #5  srli a5,a2,31
+     │                     │
+     └──────────┬──────────┘
+                ▼
+        #7  or a1,a1,a5
+                │
+                ▼
+        #15 or a6,a6,a1          (zweiter Eingang kommt von #2 aus Teil A)
+```
+
+### Teil C: obere Hälfte von y (`a3`)
+
+```
+   (a2)                  (a0)
+     │                     │
+     ▼                     ▼
+ #8  slli a3,a2,1      #9  srli a5,a0,31
+     │                     │
+     └──────────┬──────────┘
+                ▼
+        #10 add a3,a3,a5
+                │
+                ▼
+        #16 mv a2,a3
+```
+
+Ohne Pfeile zu anderen Befehlen im Block: `#13 addi t1,t1,1` (Zähler) und `#14 slli a0,a0,1`.
 
 Das passt zur Schleife in `mont64.c`: `x = (x << 1) | (y >> 63); y = y << 1;`
 Die 64-Bit-Werte x und y liegen auf je zwei Registern.
@@ -94,6 +141,11 @@ bltu a7,s0,...         # 17
 - Nur dieser Block: 6 × 30.272 = 181.632.
 - Speedup = 4.989.818 / (4.989.818 − 181.632) = **1,038** (Annahme: 1 Takt je Befehl).
 - Im ganzen Programm kommt `fsl1` 18-mal vor: 544.896 Ausführungen × 2 = 1.089.792 → **1,279**.
+
+## Nachtrag: wählbare Konstante
+Spiegelbildlich gibt es `(rs2 >> 1) + (rs1 << 31)`. Beides ist derselbe Befehl mit einer Zahl `k`:
+`rd = (rs1 << k) | (rs2 >> (32 - k));` mit k = 1 oder 31.
+Gewinn dann 1.185.338 Befehle → Speedup **1,312**. Die Zahlen oben gelten für festes k = 1.
 
 ## Mit dem Tool vergleichen
 ```bash

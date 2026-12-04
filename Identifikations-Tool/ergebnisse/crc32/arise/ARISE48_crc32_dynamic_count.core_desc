@@ -1,0 +1,22 @@
+import "../../common/cdsl/rv_base/RV32I.core_desc"
+
+InstructionSet ARISE extends RV32I {
+  instructions {
+    ADDI_ADD {
+      encoding: 0001 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.addi_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] + (signed)imm));
+      }
+    }
+
+    SLLI_ADD {
+      encoding: 0010 :: imm[19:0] :: rs2[4:0] :: rs1[4:0] :: rd[4:0] :: 9'b001011111;
+      assembly: {"arise48.slli_add", "{name(rd)}, {name(rs1)}, {name(rs2)}, {imm}"};
+      behavior: {
+        if ((rd) != 0) X[rd] = (X[rs1] + (X[rs2] << (signed)imm));
+      }
+    }
+
+  }
+}

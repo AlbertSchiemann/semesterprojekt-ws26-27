@@ -1,0 +1,1592 @@
+
+/home/dsuser4/Desktop/Semesterprojekt/Identifikations-Tool/programme/statemate.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+000100b4 <exit>:
+   100b4: 41 11        	c.addi	sp, -0x10
+   100b6: 81 45        	c.li	a1, 0x0
+   100b8: 22 c4        	c.swsp	s0, 0x8(sp)
+   100ba: 06 c6        	c.swsp	ra, 0xc(sp)
+   100bc: 2a 84        	c.mv	s0, a0
+   100be: ef 10 00 1f  	jal	ra, 0x112ae <__call_exitprocs>
+   100c2: 83 a7 c1 9c  	lw	a5, -0x634(gp)
+   100c6: 91 c3        	c.beqz	a5, 0x100ca <exit+0x16>
+   100c8: 82 97        	c.jalr	a5
+   100ca: 22 85        	c.mv	a0, s0
+   100cc: ef 10 c0 36  	jal	ra, 0x11438 <_exit>
+
+000100d0 <main>:
+   100d0: 01 11        	c.addi	sp, -0x20
+   100d2: 06 ce        	c.swsp	ra, 0x1c(sp)
+   100d4: ef 00 d0 7e  	jal	ra, 0x110c0 <initialise_board>
+   100d8: ef 00 f0 70  	jal	ra, 0x10fe6 <initialise_benchmark>
+   100dc: 05 45        	c.li	a0, 0x1
+   100de: ef 00 d0 6e  	jal	ra, 0x10fca <warm_caches>
+   100e2: ef 00 10 7e  	jal	ra, 0x110c2 <start_trigger>
+   100e6: ef 00 b0 6e  	jal	ra, 0x10fd0 <benchmark>
+   100ea: 2a c6        	c.swsp	a0, 0xc(sp)
+   100ec: ef 00 90 7d  	jal	ra, 0x110c4 <stop_trigger>
+   100f0: 32 45        	c.lwsp	a0, 0xc(sp)
+   100f2: ef 00 70 6f  	jal	ra, 0x10fe8 <verify_benchmark>
+   100f6: f2 40        	c.lwsp	ra, 0x1c(sp)
+   100f8: 13 35 15 00  	sltiu	a0, a0, 0x1
+   100fc: 05 61        	c.addi16sp	sp, 0x20
+   100fe: 82 80        	c.jr	ra
+
+00010100 <register_fini>:
+   10100: 93 07 00 00  	addi	a5, zero, 0x0
+   10104: 91 c7        	c.beqz	a5, 0x10110 <register_fini+0x10>
+   10106: 45 65        	c.lui	a0, 0x11
+   10108: 13 05 c5 39  	addi	a0, a0, 0x39c
+   1010c: 6f 10 60 28  	jal	zero, 0x11392 <atexit>
+   10110: 82 80        	c.jr	ra
+
+00010112 <_start>:
+   10112: 97 31 00 00  	auipc	gp, 0x3
+   10116: 93 81 e1 b5  	addi	gp, gp, -0x4a2
+   1011a: 13 05 00 00  	addi	a0, zero, 0x0
+   1011e: 19 c1        	c.beqz	a0, 0x10124 <_start+0x12>
+   10120: 73 10 75 01  	csrrw	zero, jvt, a0
+   10124: 17 25 00 00  	auipc	a0, 0x2
+   10128: 13 05 05 47  	addi	a0, a0, 0x470
+   1012c: 17 36 00 00  	auipc	a2, 0x3
+   10130: 13 06 c6 83  	addi	a2, a2, -0x7c4
+   10134: 09 8e        	c.sub	a2, a0
+   10136: 81 45        	c.li	a1, 0x0
+   10138: ef 00 10 7f  	jal	ra, 0x11128 <memset>
+   1013c: 17 15 00 00  	auipc	a0, 0x1
+   10140: 13 05 65 25  	addi	a0, a0, 0x256
+   10144: 19 c5        	c.beqz	a0, 0x10152 <_start+0x40>
+   10146: 17 15 00 00  	auipc	a0, 0x1
+   1014a: 13 05 65 25  	addi	a0, a0, 0x256
+   1014e: ef 10 40 24  	jal	ra, 0x11392 <atexit>
+   10152: ef 00 50 77  	jal	ra, 0x110c6 <__libc_init_array>
+   10156: 02 45        	c.lwsp	a0, 0x0(sp)
+   10158: 4c 00        	c.addi4spn	a1, sp, 0x4
+   1015a: 13 16 25 00  	slli	a2, a0, 0x2
+   1015e: 11 06        	c.addi	a2, 0x4
+   10160: 2e 96        	c.add	a2, a1
+   10162: bd 37        	c.jal	0x100d0 <main>
+   10164: 81 bf        	c.j	0x100b4 <exit>
+
+00010166 <__do_global_dtors_aux>:
+   10166: 41 11        	c.addi	sp, -0x10
+   10168: 22 c4        	c.swsp	s0, 0x8(sp)
+   1016a: 83 c7 41 9d  	lbu	a5, -0x62c(gp)
+   1016e: 06 c6        	c.swsp	ra, 0xc(sp)
+   10170: 91 ef        	c.bnez	a5, 0x1018c <__do_global_dtors_aux+0x26>
+   10172: 93 07 00 00  	addi	a5, zero, 0x0
+   10176: 81 cb        	c.beqz	a5, 0x10186 <__do_global_dtors_aux+0x20>
+   10178: 45 65        	c.lui	a0, 0x11
+   1017a: 13 05 05 46  	addi	a0, a0, 0x460
+   1017e: 97 00 00 00  	auipc	ra, 0x0
+   10182: e7 00 00 00  	jalr	ra, 0x0(zero)
+   10186: 85 47        	c.li	a5, 0x1
+   10188: 23 8a f1 9c  	sb	a5, -0x62c(gp)
+   1018c: b2 40        	c.lwsp	ra, 0xc(sp)
+   1018e: 22 44        	c.lwsp	s0, 0x8(sp)
+   10190: 41 01        	c.addi	sp, 0x10
+   10192: 82 80        	c.jr	ra
+
+00010194 <frame_dummy>:
+   10194: 93 07 00 00  	addi	a5, zero, 0x0
+   10198: 91 cb        	c.beqz	a5, 0x101ac <frame_dummy+0x18>
+   1019a: 45 65        	c.lui	a0, 0x11
+   1019c: 93 85 81 9d  	addi	a1, gp, -0x628
+   101a0: 13 05 05 46  	addi	a0, a0, 0x460
+   101a4: 17 03 00 00  	auipc	t1, 0x0
+   101a8: 67 00 00 00  	jalr	zero, 0x0(zero)
+   101ac: 82 80        	c.jr	ra
+
+000101ae <generic_KINDERSICHERUNG_CTRL.part.0>:
+   101ae: 83 c7 01 93  	lbu	a5, -0x6d0(gp)
+   101b2: 89 46        	c.li	a3, 0x2
+   101b4: 63 82 d7 06  	beq	a5, a3, 0x10218 <generic_KINDERSICHERUNG_CTRL.part.0+0x6a>
+   101b8: 0d 46        	c.li	a2, 0x3
+   101ba: 63 87 c7 02  	beq	a5, a2, 0x101e8 <generic_KINDERSICHERUNG_CTRL.part.0+0x3a>
+   101be: 85 46        	c.li	a3, 0x1
+   101c0: 63 97 d7 04  	bne	a5, a3, 0x1020e <generic_KINDERSICHERUNG_CTRL.part.0+0x60>
+   101c4: 83 c6 c1 96  	lbu	a3, -0x694(gp)
+   101c8: d1 e2        	c.bnez	a3, 0x1024c <generic_KINDERSICHERUNG_CTRL.part.0+0x9e>
+   101ca: 83 c6 01 97  	lbu	a3, -0x690(gp)
+   101ce: 63 95 06 0e  	bne	a3, zero, 0x102b8 <generic_KINDERSICHERUNG_CTRL.part.0+0x10a>
+   101d2: 23 88 c1 92  	sb	a2, -0x6d0(gp)
+   101d6: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   101da: 23 81 01 96  	sb	zero, -0x69e(gp)
+   101de: a3 8f 01 94  	sb	zero, -0x6a1(gp)
+   101e2: 23 89 01 92  	sb	zero, -0x6ce(gp)
+   101e6: 82 80        	c.jr	ra
+   101e8: 83 c7 81 96  	lbu	a5, -0x698(gp)
+   101ec: bd ef        	c.bnez	a5, 0x1026a <generic_KINDERSICHERUNG_CTRL.part.0+0xbc>
+   101ee: 83 c7 e1 96  	lbu	a5, -0x692(gp)
+   101f2: 03 c6 a1 96  	lbu	a2, -0x696(gp)
+   101f6: c9 e7        	c.bnez	a5, 0x10280 <generic_KINDERSICHERUNG_CTRL.part.0+0xd2>
+   101f8: 63 18 06 0e  	bne	a2, zero, 0x102e8 <generic_KINDERSICHERUNG_CTRL.part.0+0x13a>
+   101fc: 83 c7 01 97  	lbu	a5, -0x690(gp)
+   10200: 63 90 07 12  	bne	a5, zero, 0x10320 <generic_KINDERSICHERUNG_CTRL.part.0+0x172>
+   10204: 83 c7 c1 96  	lbu	a5, -0x694(gp)
+   10208: 63 97 07 12  	bne	a5, zero, 0x10336 <generic_KINDERSICHERUNG_CTRL.part.0+0x188>
+   1020c: 82 80        	c.jr	ra
+   1020e: 23 88 c1 92  	sb	a2, -0x6d0(gp)
+   10212: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10216: 82 80        	c.jr	ra
+   10218: 83 c7 a1 96  	lbu	a5, -0x696(gp)
+   1021c: 85 e3        	c.bnez	a5, 0x1023c <generic_KINDERSICHERUNG_CTRL.part.0+0x8e>
+   1021e: 83 c7 e1 96  	lbu	a5, -0x692(gp)
+   10222: b5 eb        	c.bnez	a5, 0x10296 <generic_KINDERSICHERUNG_CTRL.part.0+0xe8>
+   10224: 8d 46        	c.li	a3, 0x3
+   10226: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1022a: 23 81 01 96  	sb	zero, -0x69e(gp)
+   1022e: a3 8f 01 94  	sb	zero, -0x6a1(gp)
+   10232: 23 88 d1 92  	sb	a3, -0x6d0(gp)
+   10236: a3 88 01 92  	sb	zero, -0x6cf(gp)
+   1023a: 82 80        	c.jr	ra
+   1023c: 03 c7 11 93  	lbu	a4, -0x6cf(gp)
+   10240: 85 46        	c.li	a3, 0x1
+   10242: 63 05 d7 0c  	beq	a4, a3, 0x1030c <generic_KINDERSICHERUNG_CTRL.part.0+0x15e>
+   10246: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1024a: 82 80        	c.jr	ra
+   1024c: 83 c6 21 93  	lbu	a3, -0x6ce(gp)
+   10250: e3 9b f6 fe  	bne	a3, a5, 0x10246 <generic_KINDERSICHERUNG_CTRL.part.0+0x98>
+   10254: 83 c7 b1 96  	lbu	a5, -0x695(gp)
+   10258: 63 97 07 0e  	bne	a5, zero, 0x10346 <generic_KINDERSICHERUNG_CTRL.part.0+0x198>
+   1025c: 23 89 d1 92  	sb	a3, -0x6ce(gp)
+   10260: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10264: a3 8f d1 94  	sb	a3, -0x6a1(gp)
+   10268: 82 80        	c.jr	ra
+   1026a: 83 c7 01 97  	lbu	a5, -0x690(gp)
+   1026e: 81 cb        	c.beqz	a5, 0x1027e <generic_KINDERSICHERUNG_CTRL.part.0+0xd0>
+   10270: 83 c7 c1 96  	lbu	a5, -0x694(gp)
+   10274: d1 e3        	c.bnez	a5, 0x102f8 <generic_KINDERSICHERUNG_CTRL.part.0+0x14a>
+   10276: 82 80        	c.jr	ra
+   10278: 03 c7 d1 96  	lbu	a4, -0x693(gp)
+   1027c: 15 c7        	c.beqz	a4, 0x102a8 <generic_KINDERSICHERUNG_CTRL.part.0+0xfa>
+   1027e: 82 80        	c.jr	ra
+   10280: 21 ce        	c.beqz	a2, 0x102d8 <generic_KINDERSICHERUNG_CTRL.part.0+0x12a>
+   10282: 85 47        	c.li	a5, 0x1
+   10284: 23 88 d1 92  	sb	a3, -0x6d0(gp)
+   10288: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1028c: 23 81 f1 96  	sb	a5, -0x69e(gp)
+   10290: a3 8f f1 94  	sb	a5, -0x6a1(gp)
+   10294: 82 80        	c.jr	ra
+   10296: 03 c7 11 93  	lbu	a4, -0x6cf(gp)
+   1029a: 85 46        	c.li	a3, 0x1
+   1029c: e3 15 d7 fa  	bne	a4, a3, 0x10246 <generic_KINDERSICHERUNG_CTRL.part.0+0x98>
+   102a0: 83 c6 d1 96  	lbu	a3, -0x693(gp)
+   102a4: 63 99 06 0e  	bne	a3, zero, 0x10396 <generic_KINDERSICHERUNG_CTRL.part.0+0x1e8>
+   102a8: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   102ac: 05 47        	c.li	a4, 0x1
+   102ae: 23 81 e1 96  	sb	a4, -0x69e(gp)
+   102b2: a3 88 e1 92  	sb	a4, -0x6cf(gp)
+   102b6: 82 80        	c.jr	ra
+   102b8: 83 c6 21 93  	lbu	a3, -0x6ce(gp)
+   102bc: e3 95 f6 f8  	bne	a3, a5, 0x10246 <generic_KINDERSICHERUNG_CTRL.part.0+0x98>
+   102c0: 83 c7 f1 96  	lbu	a5, -0x691(gp)
+   102c4: 63 9e 07 0a  	bne	a5, zero, 0x10380 <generic_KINDERSICHERUNG_CTRL.part.0+0x1d2>
+   102c8: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   102cc: 85 47        	c.li	a5, 0x1
+   102ce: 23 81 f1 96  	sb	a5, -0x69e(gp)
+   102d2: 23 89 f1 92  	sb	a5, -0x6ce(gp)
+   102d6: 82 80        	c.jr	ra
+   102d8: 05 46        	c.li	a2, 0x1
+   102da: 23 88 d1 92  	sb	a3, -0x6d0(gp)
+   102de: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   102e2: 23 81 c1 96  	sb	a2, -0x69e(gp)
+   102e6: 82 80        	c.jr	ra
+   102e8: 05 46        	c.li	a2, 0x1
+   102ea: 23 88 d1 92  	sb	a3, -0x6d0(gp)
+   102ee: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   102f2: a3 8f c1 94  	sb	a2, -0x6a1(gp)
+   102f6: 82 80        	c.jr	ra
+   102f8: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   102fc: 85 47        	c.li	a5, 0x1
+   102fe: a3 8f f1 94  	sb	a5, -0x6a1(gp)
+   10302: 23 88 f1 92  	sb	a5, -0x6d0(gp)
+   10306: 23 81 f1 96  	sb	a5, -0x69e(gp)
+   1030a: 82 80        	c.jr	ra
+   1030c: 83 c6 91 96  	lbu	a3, -0x697(gp)
+   10310: a9 ea        	c.bnez	a3, 0x10362 <generic_KINDERSICHERUNG_CTRL.part.0+0x1b4>
+   10312: a3 88 e1 92  	sb	a4, -0x6cf(gp)
+   10316: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1031a: a3 8f e1 94  	sb	a4, -0x6a1(gp)
+   1031e: 82 80        	c.jr	ra
+   10320: 83 c7 c1 96  	lbu	a5, -0x694(gp)
+   10324: f1 fb        	c.bnez	a5, 0x102f8 <generic_KINDERSICHERUNG_CTRL.part.0+0x14a>
+   10326: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1032a: 85 47        	c.li	a5, 0x1
+   1032c: 23 81 f1 96  	sb	a5, -0x69e(gp)
+   10330: 23 88 f1 92  	sb	a5, -0x6d0(gp)
+   10334: 82 80        	c.jr	ra
+   10336: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1033a: 85 47        	c.li	a5, 0x1
+   1033c: a3 8f f1 94  	sb	a5, -0x6a1(gp)
+   10340: 23 88 f1 92  	sb	a5, -0x6d0(gp)
+   10344: 82 80        	c.jr	ra
+   10346: 83 c7 01 97  	lbu	a5, -0x690(gp)
+   1034a: ad e3        	c.bnez	a5, 0x103ac <generic_KINDERSICHERUNG_CTRL.part.0+0x1fe>
+   1034c: 83 c7 f1 96  	lbu	a5, -0x691(gp)
+   10350: e3 87 07 f2  	beq	a5, zero, 0x1027e <generic_KINDERSICHERUNG_CTRL.part.0+0xd0>
+   10354: 23 89 d1 92  	sb	a3, -0x6ce(gp)
+   10358: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1035c: 23 81 01 96  	sb	zero, -0x69e(gp)
+   10360: 82 80        	c.jr	ra
+   10362: 83 c6 e1 96  	lbu	a3, -0x692(gp)
+   10366: e3 99 06 f0  	bne	a3, zero, 0x10278 <generic_KINDERSICHERUNG_CTRL.part.0+0xca>
+   1036a: 83 c6 d1 96  	lbu	a3, -0x693(gp)
+   1036e: e3 88 06 f0  	beq	a3, zero, 0x1027e <generic_KINDERSICHERUNG_CTRL.part.0+0xd0>
+   10372: a3 88 e1 92  	sb	a4, -0x6cf(gp)
+   10376: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1037a: 23 81 01 96  	sb	zero, -0x69e(gp)
+   1037e: 82 80        	c.jr	ra
+   10380: 83 c7 b1 96  	lbu	a5, -0x695(gp)
+   10384: e3 8d 07 ee  	beq	a5, zero, 0x1027e <generic_KINDERSICHERUNG_CTRL.part.0+0xd0>
+   10388: 23 89 d1 92  	sb	a3, -0x6ce(gp)
+   1038c: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10390: a3 8f 01 94  	sb	zero, -0x6a1(gp)
+   10394: 82 80        	c.jr	ra
+   10396: 83 c6 91 96  	lbu	a3, -0x697(gp)
+   1039a: e3 82 06 ee  	beq	a3, zero, 0x1027e <generic_KINDERSICHERUNG_CTRL.part.0+0xd0>
+   1039e: a3 88 e1 92  	sb	a4, -0x6cf(gp)
+   103a2: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   103a6: a3 8f 01 94  	sb	zero, -0x6a1(gp)
+   103aa: 82 80        	c.jr	ra
+   103ac: 83 c7 f1 96  	lbu	a5, -0x691(gp)
+   103b0: e3 8c 07 f0  	beq	a5, zero, 0x102c8 <generic_KINDERSICHERUNG_CTRL.part.0+0x11a>
+   103b4: 82 80        	c.jr	ra
+
+000103b6 <generic_FH_TUERMODUL_CTRL.part.0>:
+   103b6: 93 87 01 9f  	addi	a5, gp, -0x610
+   103ba: 03 c7 a7 00  	lbu	a4, 0xa(a5)
+   103be: 01 e7        	c.bnez	a4, 0x103c6 <generic_FH_TUERMODUL_CTRL.part.0+0x10>
+   103c0: 8d 46        	c.li	a3, 0x3
+   103c2: 23 88 d1 92  	sb	a3, -0x6d0(gp)
+   103c6: 03 c7 37 01  	lbu	a4, 0x13(a5)
+   103ca: 11 e7        	c.bnez	a4, 0x103d6 <generic_FH_TUERMODUL_CTRL.part.0+0x20>
+   103cc: 85 46        	c.li	a3, 0x1
+   103ce: 23 80 07 00  	sb	zero, 0x0(a5)
+   103d2: 23 82 d1 92  	sb	a3, -0x6dc(gp)
+   103d6: 83 c6 f1 92  	lbu	a3, -0x6d1(gp)
+   103da: 05 47        	c.li	a4, 0x1
+   103dc: a3 85 e7 00  	sb	a4, 0xb(a5)
+   103e0: 23 8a e7 00  	sb	a4, 0x14(a5)
+   103e4: 89 45        	c.li	a1, 0x2
+   103e6: 63 8e b6 0c  	beq	a3, a1, 0x104c2 <generic_FH_TUERMODUL_CTRL.part.0+0x10c>
+   103ea: 0d 45        	c.li	a0, 0x3
+   103ec: 63 80 a6 04  	beq	a3, a0, 0x1042c <generic_FH_TUERMODUL_CTRL.part.0+0x76>
+   103f0: 63 96 e6 12  	bne	a3, a4, 0x1051c <generic_FH_TUERMODUL_CTRL.part.0+0x166>
+   103f4: 03 a7 01 9b  	lw	a4, -0x650(gp)
+   103f8: 93 06 b0 03  	addi	a3, zero, 0x3b
+   103fc: 63 0b d7 14  	beq	a4, a3, 0x10552 <generic_FH_TUERMODUL_CTRL.part.0+0x19c>
+   10400: 03 c6 e1 92  	lbu	a2, -0x6d2(gp)
+   10404: 05 47        	c.li	a4, 0x1
+   10406: 63 08 e6 08  	beq	a2, a4, 0x10496 <generic_FH_TUERMODUL_CTRL.part.0+0xe0>
+   1040a: 23 87 e1 92  	sb	a4, -0x6d2(gp)
+   1040e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10412: 23 a8 01 9a  	sw	zero, -0x650(gp)
+   10416: a3 86 e1 92  	sb	a4, -0x6d3(gp)
+   1041a: 83 c6 47 00  	lbu	a3, 0x4(a5)
+   1041e: 03 c7 67 00  	lbu	a4, 0x6(a5)
+   10422: a3 82 d7 00  	sb	a3, 0x5(a5)
+   10426: a3 83 e7 00  	sb	a4, 0x7(a5)
+   1042a: 82 80        	c.jr	ra
+   1042c: 83 a5 01 9b  	lw	a1, -0x650(gp)
+   10430: 93 06 c0 03  	addi	a3, zero, 0x3c
+   10434: 63 d5 b6 02  	bge	a3, a1, 0x1045e <generic_FH_TUERMODUL_CTRL.part.0+0xa8>
+   10438: 83 a5 c1 9a  	lw	a1, -0x654(gp)
+   1043c: 63 c1 b6 02  	blt	a3, a1, 0x1045e <generic_FH_TUERMODUL_CTRL.part.0+0xa8>
+   10440: 83 c6 21 97  	lbu	a3, -0x68e(gp)
+   10444: 83 c5 41 97  	lbu	a1, -0x68c(gp)
+   10448: cd 8e        	c.or	a3, a1
+   1044a: 91 ea        	c.bnez	a3, 0x1045e <generic_FH_TUERMODUL_CTRL.part.0+0xa8>
+   1044c: a3 87 e1 92  	sb	a4, -0x6d1(gp)
+   10450: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10454: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   10458: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   1045c: 55 b7        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1045e: 03 c7 71 96  	lbu	a4, -0x699(gp)
+   10462: 63 12 07 0c  	bne	a4, zero, 0x10526 <generic_FH_TUERMODUL_CTRL.part.0+0x170>
+   10466: 03 c7 c1 92  	lbu	a4, -0x6d4(gp)
+   1046a: 09 46        	c.li	a2, 0x2
+   1046c: 63 02 c7 22  	beq	a4, a2, 0x10690 <generic_FH_TUERMODUL_CTRL.part.0+0x2da>
+   10470: 8d 45        	c.li	a1, 0x3
+   10472: 63 07 b7 1e  	beq	a4, a1, 0x10660 <generic_FH_TUERMODUL_CTRL.part.0+0x2aa>
+   10476: 05 45        	c.li	a0, 0x1
+   10478: 63 15 a7 1a  	bne	a4, a0, 0x10622 <generic_FH_TUERMODUL_CTRL.part.0+0x26c>
+   1047c: 03 a8 01 9a  	lw	a6, -0x660(gp)
+   10480: 13 05 40 19  	addi	a0, zero, 0x194
+   10484: 63 5d 05 27  	bge	a0, a6, 0x106fe <generic_FH_TUERMODUL_CTRL.part.0+0x348>
+   10488: 23 86 b1 92  	sb	a1, -0x6d4(gp)
+   1048c: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10490: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   10494: b5 b7        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10496: 03 c7 41 93  	lbu	a4, -0x6cc(gp)
+   1049a: 63 06 c7 10  	beq	a4, a2, 0x105a6 <generic_FH_TUERMODUL_CTRL.part.0+0x1f0>
+   1049e: 83 c6 d1 92  	lbu	a3, -0x6d3(gp)
+   104a2: e3 8c c6 f6  	beq	a3, a2, 0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   104a6: 85 46        	c.li	a3, 0x1
+   104a8: a3 86 d1 92  	sb	a3, -0x6d3(gp)
+   104ac: 83 c6 47 00  	lbu	a3, 0x4(a5)
+   104b0: 03 c7 67 00  	lbu	a4, 0x6(a5)
+   104b4: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   104b8: a3 82 d7 00  	sb	a3, 0x5(a5)
+   104bc: a3 83 e7 00  	sb	a4, 0x7(a5)
+   104c0: 82 80        	c.jr	ra
+   104c2: 03 c7 71 96  	lbu	a4, -0x699(gp)
+   104c6: 0d c7        	c.beqz	a4, 0x104f0 <generic_FH_TUERMODUL_CTRL.part.0+0x13a>
+   104c8: 03 c7 51 96  	lbu	a4, -0x69b(gp)
+   104cc: 15 e3        	c.bnez	a4, 0x104f0 <generic_FH_TUERMODUL_CTRL.part.0+0x13a>
+   104ce: 03 c7 d1 95  	lbu	a4, -0x6a3(gp)
+   104d2: 19 cf        	c.beqz	a4, 0x104f0 <generic_FH_TUERMODUL_CTRL.part.0+0x13a>
+   104d4: 83 a8 81 93  	lw	a7, -0x6c8(gp)
+   104d8: 0d 47        	c.li	a4, 0x3
+   104da: 23 aa 11 9b  	sw	a7, -0x64c(gp)
+   104de: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   104e2: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   104e6: a3 87 e1 92  	sb	a4, -0x6d1(gp)
+   104ea: 23 86 e1 92  	sb	a4, -0x6d4(gp)
+   104ee: 09 bf        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   104f0: 03 c7 31 93  	lbu	a4, -0x6cd(gp)
+   104f4: 09 46        	c.li	a2, 0x2
+   104f6: 63 09 c7 06  	beq	a4, a2, 0x10568 <generic_FH_TUERMODUL_CTRL.part.0+0x1b2>
+   104fa: 8d 45        	c.li	a1, 0x3
+   104fc: 63 04 b7 10  	beq	a4, a1, 0x10604 <generic_FH_TUERMODUL_CTRL.part.0+0x24e>
+   10500: 05 46        	c.li	a2, 0x1
+   10502: 63 1c c7 0e  	bne	a4, a2, 0x105fa <generic_FH_TUERMODUL_CTRL.part.0+0x244>
+   10506: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   1050a: e3 1b 07 ee  	bne	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1050e: a3 89 b1 92  	sb	a1, -0x6cd(gp)
+   10512: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10516: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   1051a: dd b5        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1051c: a3 87 b1 92  	sb	a1, -0x6d1(gp)
+   10520: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10524: f1 bd        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10526: 03 c7 51 96  	lbu	a4, -0x69b(gp)
+   1052a: e3 1e 07 f2  	bne	a4, zero, 0x10466 <generic_FH_TUERMODUL_CTRL.part.0+0xb0>
+   1052e: 03 c7 a1 95  	lbu	a4, -0x6a6(gp)
+   10532: 39 c7        	c.beqz	a4, 0x10580 <generic_FH_TUERMODUL_CTRL.part.0+0x1ca>
+   10534: 03 a3 81 93  	lw	t1, -0x6c8(gp)
+   10538: 89 45        	c.li	a1, 0x2
+   1053a: 8d 46        	c.li	a3, 0x3
+   1053c: 23 ae 61 9a  	sw	t1, -0x644(gp)
+   10540: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10544: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   10548: a3 87 b1 92  	sb	a1, -0x6d1(gp)
+   1054c: a3 89 d1 92  	sb	a3, -0x6cd(gp)
+   10550: 45 bd        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10552: 83 a6 c1 9a  	lw	a3, -0x654(gp)
+   10556: e3 85 e6 ea  	beq	a3, a4, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1055a: a3 87 a1 92  	sb	a0, -0x6d1(gp)
+   1055e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10562: 23 86 a1 92  	sb	a0, -0x6d4(gp)
+   10566: 69 bd        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10568: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   1056c: e3 1a 07 e8  	bne	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10570: 0d 47        	c.li	a4, 0x3
+   10572: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10576: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   1057a: a3 89 e1 92  	sb	a4, -0x6cd(gp)
+   1057e: 49 b5        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10580: 03 c7 d1 95  	lbu	a4, -0x6a3(gp)
+   10584: e3 01 07 ee  	beq	a4, zero, 0x10466 <generic_FH_TUERMODUL_CTRL.part.0+0xb0>
+   10588: 03 a3 81 93  	lw	t1, -0x6c8(gp)
+   1058c: 89 45        	c.li	a1, 0x2
+   1058e: 8d 46        	c.li	a3, 0x3
+   10590: 23 ac 61 9a  	sw	t1, -0x648(gp)
+   10594: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10598: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   1059c: a3 87 b1 92  	sb	a1, -0x6d1(gp)
+   105a0: a3 89 d1 92  	sb	a3, -0x6cd(gp)
+   105a4: b1 bd        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   105a6: 03 a6 41 9c  	lw	a2, -0x63c(gp)
+   105aa: 19 c6        	c.beqz	a2, 0x105b8 <generic_FH_TUERMODUL_CTRL.part.0+0x202>
+   105ac: 83 a5 81 93  	lw	a1, -0x6c8(gp)
+   105b0: 33 86 c5 40  	sub	a2, a1, a2
+   105b4: 63 04 e6 08  	beq	a2, a4, 0x1063c <generic_FH_TUERMODUL_CTRL.part.0+0x286>
+   105b8: 83 c6 d1 92  	lbu	a3, -0x6d3(gp)
+   105bc: 05 46        	c.li	a2, 0x1
+   105be: e3 94 c6 ee  	bne	a3, a2, 0x104a6 <generic_FH_TUERMODUL_CTRL.part.0+0xf0>
+   105c2: 03 a6 01 9c  	lw	a2, -0x640(gp)
+   105c6: e3 0a 06 e4  	beq	a2, zero, 0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   105ca: 83 a5 81 93  	lw	a1, -0x6c8(gp)
+   105ce: f5 15        	c.addi	a1, -0x3
+   105d0: e3 95 c5 e4  	bne	a1, a2, 0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   105d4: 03 c6 d1 95  	lbu	a2, -0x6a3(gp)
+   105d8: 83 c5 a1 95  	lbu	a1, -0x6a6(gp)
+   105dc: 4d 8e        	c.or	a2, a1
+   105de: e3 1e 06 e2  	bne	a2, zero, 0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   105e2: 03 a6 01 9b  	lw	a2, -0x650(gp)
+   105e6: e3 5a c0 e2  	bge	zero, a2, 0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   105ea: 7d 16        	c.addi	a2, -0x1
+   105ec: 23 a8 c1 9a  	sw	a2, -0x650(gp)
+   105f0: a3 86 d1 92  	sb	a3, -0x6d3(gp)
+   105f4: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   105f8: 0d b5        	c.j	0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   105fa: a3 89 b1 92  	sb	a1, -0x6cd(gp)
+   105fe: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10602: fd bb        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10604: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   10608: 15 e3        	c.bnez	a4, 0x1062c <generic_FH_TUERMODUL_CTRL.part.0+0x276>
+   1060a: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   1060e: e3 09 07 de  	beq	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10612: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10616: 05 47        	c.li	a4, 0x1
+   10618: 23 8e e1 94  	sb	a4, -0x6a4(gp)
+   1061c: a3 89 e1 92  	sb	a4, -0x6cd(gp)
+   10620: c5 b3        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10622: 23 86 b1 92  	sb	a1, -0x6d4(gp)
+   10626: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1062a: d9 bb        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1062c: 85 45        	c.li	a1, 0x1
+   1062e: a3 89 c1 92  	sb	a2, -0x6cd(gp)
+   10632: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10636: a3 8c b1 94  	sb	a1, -0x6a7(gp)
+   1063a: d9 b3        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1063c: 03 c7 d1 95  	lbu	a4, -0x6a3(gp)
+   10640: 83 c5 a1 95  	lbu	a1, -0x6a6(gp)
+   10644: 4d 8f        	c.or	a4, a1
+   10646: 2d db        	c.beqz	a4, 0x105b8 <generic_FH_TUERMODUL_CTRL.part.0+0x202>
+   10648: 23 87 c1 92  	sb	a2, -0x6d2(gp)
+   1064c: 03 a7 01 9b  	lw	a4, -0x650(gp)
+   10650: 32 97        	c.add	a4, a2
+   10652: 23 a8 e1 9a  	sw	a4, -0x650(gp)
+   10656: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1065a: a3 86 c1 92  	sb	a2, -0x6d3(gp)
+   1065e: 75 bb        	c.j	0x1041a <generic_FH_TUERMODUL_CTRL.part.0+0x64>
+   10660: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   10664: 21 cf        	c.beqz	a4, 0x106bc <generic_FH_TUERMODUL_CTRL.part.0+0x306>
+   10666: 03 c7 11 96  	lbu	a4, -0x69f(gp)
+   1066a: 29 eb        	c.bnez	a4, 0x106bc <generic_FH_TUERMODUL_CTRL.part.0+0x306>
+   1066c: 03 a7 01 9a  	lw	a4, -0x660(gp)
+   10670: 63 56 e0 04  	bge	zero, a4, 0x106bc <generic_FH_TUERMODUL_CTRL.part.0+0x306>
+   10674: 05 47        	c.li	a4, 0x1
+   10676: 23 86 c1 92  	sb	a2, -0x6d4(gp)
+   1067a: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1067e: 23 84 c1 92  	sb	a2, -0x6d8(gp)
+   10682: 23 85 c1 92  	sb	a2, -0x6d6(gp)
+   10686: a3 88 e7 00  	sb	a4, 0x11(a5)
+   1068a: 23 8e e1 94  	sb	a4, -0x6a4(gp)
+   1068e: 8d bb        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10690: 03 a6 01 9a  	lw	a2, -0x660(gp)
+   10694: 63 5d c0 04  	bge	zero, a2, 0x106ee <generic_FH_TUERMODUL_CTRL.part.0+0x338>
+   10698: 03 c6 81 92  	lbu	a2, -0x6d8(gp)
+   1069c: 85 45        	c.li	a1, 0x1
+   1069e: 63 0b b6 06  	beq	a2, a1, 0x10714 <generic_FH_TUERMODUL_CTRL.part.0+0x35e>
+   106a2: 63 04 e6 0a  	beq	a2, a4, 0x1074a <generic_FH_TUERMODUL_CTRL.part.0+0x394>
+   106a6: 23 84 e1 92  	sb	a4, -0x6d8(gp)
+   106aa: a3 88 b7 00  	sb	a1, 0x11(a5)
+   106ae: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   106b2: 23 85 e1 92  	sb	a4, -0x6d6(gp)
+   106b6: 23 8e b1 94  	sb	a1, -0x6a4(gp)
+   106ba: 99 b3        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   106bc: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   106c0: e3 00 07 d4  	beq	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   106c4: 03 c7 e1 95  	lbu	a4, -0x6a2(gp)
+   106c8: e3 1c 07 d2  	bne	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   106cc: 03 a6 01 9a  	lw	a2, -0x660(gp)
+   106d0: 13 07 40 19  	addi	a4, zero, 0x194
+   106d4: e3 46 c7 d2  	blt	a4, a2, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   106d8: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   106dc: 05 47        	c.li	a4, 0x1
+   106de: 89 45        	c.li	a1, 0x2
+   106e0: a3 8c e1 94  	sb	a4, -0x6a7(gp)
+   106e4: 23 86 e1 92  	sb	a4, -0x6d4(gp)
+   106e8: a3 84 b1 92  	sb	a1, -0x6d7(gp)
+   106ec: 11 bb        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   106ee: 0d 47        	c.li	a4, 0x3
+   106f0: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   106f4: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   106f8: 23 86 e1 92  	sb	a4, -0x6d4(gp)
+   106fc: 11 b3        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   106fe: 83 c5 91 92  	lbu	a1, -0x6d7(gp)
+   10702: 63 86 e5 08  	beq	a1, a4, 0x1078e <generic_FH_TUERMODUL_CTRL.part.0+0x3d8>
+   10706: 63 89 c5 06  	beq	a1, a2, 0x10778 <generic_FH_TUERMODUL_CTRL.part.0+0x3c2>
+   1070a: a3 84 c1 92  	sb	a2, -0x6d7(gp)
+   1070e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10712: fd b1        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10714: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   10718: 01 c7        	c.beqz	a4, 0x10720 <generic_FH_TUERMODUL_CTRL.part.0+0x36a>
+   1071a: 03 c7 e1 95  	lbu	a4, -0x6a2(gp)
+   1071e: 61 db        	c.beqz	a4, 0x106ee <generic_FH_TUERMODUL_CTRL.part.0+0x338>
+   10720: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   10724: 01 c7        	c.beqz	a4, 0x1072c <generic_FH_TUERMODUL_CTRL.part.0+0x376>
+   10726: 03 c7 11 96  	lbu	a4, -0x69f(gp)
+   1072a: 71 d3        	c.beqz	a4, 0x106ee <generic_FH_TUERMODUL_CTRL.part.0+0x338>
+   1072c: 83 c6 b1 92  	lbu	a3, -0x6d5(gp)
+   10730: 05 47        	c.li	a4, 0x1
+   10732: 63 80 e6 12  	beq	a3, a4, 0x10852 <generic_FH_TUERMODUL_CTRL.part.0+0x49c>
+   10736: 89 45        	c.li	a1, 0x2
+   10738: 63 86 b6 0e  	beq	a3, a1, 0x10824 <generic_FH_TUERMODUL_CTRL.part.0+0x46e>
+   1073c: a3 85 b1 92  	sb	a1, -0x6d5(gp)
+   10740: a3 88 e7 00  	sb	a4, 0x11(a5)
+   10744: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10748: 65 b9        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1074a: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   1074e: 01 e7        	c.bnez	a4, 0x10756 <generic_FH_TUERMODUL_CTRL.part.0+0x3a0>
+   10750: 03 c7 11 96  	lbu	a4, -0x69f(gp)
+   10754: 49 ff        	c.bnez	a4, 0x106ee <generic_FH_TUERMODUL_CTRL.part.0+0x338>
+   10756: 83 c6 a1 92  	lbu	a3, -0x6d6(gp)
+   1075a: 05 47        	c.li	a4, 0x1
+   1075c: 63 80 e6 0a  	beq	a3, a4, 0x107fc <generic_FH_TUERMODUL_CTRL.part.0+0x446>
+   10760: 89 45        	c.li	a1, 0x2
+   10762: 63 87 b6 06  	beq	a3, a1, 0x107d0 <generic_FH_TUERMODUL_CTRL.part.0+0x41a>
+   10766: 23 85 b1 92  	sb	a1, -0x6d6(gp)
+   1076a: a3 88 e7 00  	sb	a4, 0x11(a5)
+   1076e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10772: 23 8e e1 94  	sb	a4, -0x6a4(gp)
+   10776: 69 b1        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10778: 03 c6 31 96  	lbu	a2, -0x69d(gp)
+   1077c: 0d ca        	c.beqz	a2, 0x107ae <generic_FH_TUERMODUL_CTRL.part.0+0x3f8>
+   1077e: 03 c6 11 96  	lbu	a2, -0x69f(gp)
+   10782: 15 e6        	c.bnez	a2, 0x107ae <generic_FH_TUERMODUL_CTRL.part.0+0x3f8>
+   10784: a3 84 e1 92  	sb	a4, -0x6d7(gp)
+   10788: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   1078c: 95 b9        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1078e: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   10792: 15 c7        	c.beqz	a4, 0x107be <generic_FH_TUERMODUL_CTRL.part.0+0x408>
+   10794: 03 c7 11 96  	lbu	a4, -0x69f(gp)
+   10798: 1d e3        	c.bnez	a4, 0x107be <generic_FH_TUERMODUL_CTRL.part.0+0x408>
+   1079a: 0d 47        	c.li	a4, 0x3
+   1079c: a3 84 01 92  	sb	zero, -0x6d7(gp)
+   107a0: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   107a4: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   107a8: 23 86 e1 92  	sb	a4, -0x6d4(gp)
+   107ac: 91 b9        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   107ae: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   107b2: e3 17 07 c4  	bne	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   107b6: 03 c7 e1 95  	lbu	a4, -0x6a2(gp)
+   107ba: 65 f3        	c.bnez	a4, 0x1079a <generic_FH_TUERMODUL_CTRL.part.0+0x3e4>
+   107bc: 91 b1        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   107be: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   107c2: e3 0f 07 c2  	beq	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   107c6: 03 c7 e1 95  	lbu	a4, -0x6a2(gp)
+   107ca: e3 1b 07 c2  	bne	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   107ce: f1 b7        	c.j	0x1079a <generic_FH_TUERMODUL_CTRL.part.0+0x3e4>
+   107d0: 83 c6 87 01  	lbu	a3, 0x18(a5)
+   107d4: dd c2        	c.beqz	a3, 0x1087a <generic_FH_TUERMODUL_CTRL.part.0+0x4c4>
+   107d6: 83 a8 81 93  	lw	a7, -0x6c8(gp)
+   107da: 23 85 e1 92  	sb	a4, -0x6d6(gp)
+   107de: a3 8b e7 00  	sb	a4, 0x17(a5)
+   107e2: a3 88 07 00  	sb	zero, 0x11(a5)
+   107e6: 23 a2 11 9b  	sw	a7, -0x65c(gp)
+   107ea: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   107ee: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   107f2: a3 88 e1 96  	sb	a4, -0x68f(gp)
+   107f6: a3 8c e1 94  	sb	a4, -0x6a7(gp)
+   107fa: 19 b1        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   107fc: 03 c7 67 01  	lbu	a4, 0x16(a5)
+   10800: a3 8b 07 00  	sb	zero, 0x17(a5)
+   10804: e3 0e 07 be  	beq	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10808: 09 45        	c.li	a0, 0x2
+   1080a: a3 88 d7 00  	sb	a3, 0x11(a5)
+   1080e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10812: a3 88 01 96  	sb	zero, -0x68f(gp)
+   10816: 23 85 a1 92  	sb	a0, -0x6d6(gp)
+   1081a: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   1081e: 23 8e d1 94  	sb	a3, -0x6a4(gp)
+   10822: f9 be        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10824: 83 c6 87 01  	lbu	a3, 0x18(a5)
+   10828: e3 8c 06 bc  	beq	a3, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1082c: 83 a8 81 93  	lw	a7, -0x6c8(gp)
+   10830: a3 85 e1 92  	sb	a4, -0x6d5(gp)
+   10834: a3 8b e7 00  	sb	a4, 0x17(a5)
+   10838: a3 88 07 00  	sb	zero, 0x11(a5)
+   1083c: 23 a4 11 9b  	sw	a7, -0x658(gp)
+   10840: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10844: a3 89 e1 96  	sb	a4, -0x68d(gp)
+   10848: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   1084c: a3 8c e1 94  	sb	a4, -0x6a7(gp)
+   10850: 45 be        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10852: 03 c7 67 01  	lbu	a4, 0x16(a5)
+   10856: a3 8b 07 00  	sb	zero, 0x17(a5)
+   1085a: e3 03 07 ba  	beq	a4, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1085e: 89 45        	c.li	a1, 0x2
+   10860: a3 88 d7 00  	sb	a3, 0x11(a5)
+   10864: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10868: 23 8e d1 94  	sb	a3, -0x6a4(gp)
+   1086c: a3 89 01 96  	sb	zero, -0x68d(gp)
+   10870: a3 85 b1 92  	sb	a1, -0x6d5(gp)
+   10874: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   10878: 61 b6        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1087a: 83 c6 01 96  	lbu	a3, -0x6a0(gp)
+   1087e: e3 81 06 b8  	beq	a3, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   10882: 83 c6 e1 95  	lbu	a3, -0x6a2(gp)
+   10886: e3 9d 06 b6  	bne	a3, zero, 0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+   1088a: 23 84 e1 92  	sb	a4, -0x6d8(gp)
+   1088e: 23 85 01 92  	sb	zero, -0x6d6(gp)
+   10892: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10896: ad b6        	c.j	0x10400 <generic_FH_TUERMODUL_CTRL.part.0+0x4a>
+
+00010898 <interface>:
+   10898: 93 87 01 9f  	addi	a5, gp, -0x610
+   1089c: 03 c7 47 00  	lbu	a4, 0x4(a5)
+   108a0: 49 e7        	c.bnez	a4, 0x1092a <interface+0x92>
+   108a2: 03 c7 67 00  	lbu	a4, 0x6(a5)
+   108a6: 49 eb        	c.bnez	a4, 0x10938 <interface+0xa0>
+   108a8: 03 a7 c1 9b  	lw	a4, -0x644(gp)
+   108ac: 09 cb        	c.beqz	a4, 0x108be <interface+0x26>
+   108ae: 03 a6 81 93  	lw	a2, -0x6c8(gp)
+   108b2: 63 06 c7 00  	beq	a4, a2, 0x108be <interface+0x26>
+   108b6: 23 ae 01 9a  	sw	zero, -0x644(gp)
+   108ba: a3 8c 01 94  	sb	zero, -0x6a7(gp)
+   108be: 03 a7 81 9b  	lw	a4, -0x648(gp)
+   108c2: 09 cb        	c.beqz	a4, 0x108d4 <interface+0x3c>
+   108c4: 03 a6 81 93  	lw	a2, -0x6c8(gp)
+   108c8: 63 06 c7 00  	beq	a4, a2, 0x108d4 <interface+0x3c>
+   108cc: 23 ac 01 9a  	sw	zero, -0x648(gp)
+   108d0: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   108d4: 03 a7 41 9b  	lw	a4, -0x64c(gp)
+   108d8: 09 cb        	c.beqz	a4, 0x108ea <interface+0x52>
+   108da: 03 a6 81 93  	lw	a2, -0x6c8(gp)
+   108de: 63 06 c7 00  	beq	a4, a2, 0x108ea <interface+0x52>
+   108e2: 23 aa 01 9a  	sw	zero, -0x64c(gp)
+   108e6: 23 8e 01 94  	sb	zero, -0x6a4(gp)
+   108ea: 03 a7 81 9a  	lw	a4, -0x658(gp)
+   108ee: 19 c7        	c.beqz	a4, 0x108fc <interface+0x64>
+   108f0: 03 a6 81 93  	lw	a2, -0x6c8(gp)
+   108f4: 63 04 c7 00  	beq	a4, a2, 0x108fc <interface+0x64>
+   108f8: 23 a4 01 9a  	sw	zero, -0x658(gp)
+   108fc: 03 a7 41 9a  	lw	a4, -0x65c(gp)
+   10900: 19 c7        	c.beqz	a4, 0x1090e <interface+0x76>
+   10902: 03 a6 81 93  	lw	a2, -0x6c8(gp)
+   10906: 63 04 c7 00  	beq	a4, a2, 0x1090e <interface+0x76>
+   1090a: 23 a2 01 9a  	sw	zero, -0x65c(gp)
+   1090e: 83 c7 07 00  	lbu	a5, 0x0(a5)
+   10912: 99 e7        	c.bnez	a5, 0x10920 <interface+0x88>
+   10914: 03 a7 c1 97  	lw	a4, -0x684(gp)
+   10918: 83 a7 81 97  	lw	a5, -0x688(gp)
+   1091c: 63 06 f7 00  	beq	a4, a5, 0x10928 <interface+0x90>
+   10920: 03 a7 81 93  	lw	a4, -0x6c8(gp)
+   10924: 23 a4 e1 9c  	sw	a4, -0x638(gp)
+   10928: 82 80        	c.jr	ra
+   1092a: 03 a7 81 93  	lw	a4, -0x6c8(gp)
+   1092e: 23 a0 e1 9c  	sw	a4, -0x640(gp)
+   10932: 23 a2 e1 9c  	sw	a4, -0x63c(gp)
+   10936: 8d bf        	c.j	0x108a8 <interface+0x10>
+   10938: 03 a7 81 93  	lw	a4, -0x6c8(gp)
+   1093c: dd bf        	c.j	0x10932 <interface+0x9a>
+
+0001093e <init>:
+   1093e: 23 a4 01 9c  	sw	zero, -0x638(gp)
+   10942: 23 a2 01 9c  	sw	zero, -0x63c(gp)
+   10946: 23 a0 01 9c  	sw	zero, -0x640(gp)
+   1094a: a3 89 01 92  	sb	zero, -0x6cd(gp)
+   1094e: 23 89 01 92  	sb	zero, -0x6ce(gp)
+   10952: a3 88 01 92  	sb	zero, -0x6cf(gp)
+   10956: 23 88 01 92  	sb	zero, -0x6d0(gp)
+   1095a: a3 87 01 92  	sb	zero, -0x6d1(gp)
+   1095e: 23 87 01 92  	sb	zero, -0x6d2(gp)
+   10962: a3 86 01 92  	sb	zero, -0x6d3(gp)
+   10966: 23 86 01 92  	sb	zero, -0x6d4(gp)
+   1096a: a3 85 01 92  	sb	zero, -0x6d5(gp)
+   1096e: 23 85 01 92  	sb	zero, -0x6d6(gp)
+   10972: a3 84 01 92  	sb	zero, -0x6d7(gp)
+   10976: 23 84 01 92  	sb	zero, -0x6d8(gp)
+   1097a: a3 83 01 92  	sb	zero, -0x6d9(gp)
+   1097e: 23 83 01 92  	sb	zero, -0x6da(gp)
+   10982: a3 82 01 92  	sb	zero, -0x6db(gp)
+   10986: 23 82 01 92  	sb	zero, -0x6dc(gp)
+   1098a: 82 80        	c.jr	ra
+
+0001098c <generic_EINKLEMMSCHUTZ_CTRL>:
+   1098c: 93 87 01 9f  	addi	a5, gp, -0x610
+   10990: 03 c7 07 01  	lbu	a4, 0x10(a5)
+   10994: 0d c7        	c.beqz	a4, 0x109be <generic_EINKLEMMSCHUTZ_CTRL+0x32>
+   10996: 03 c7 61 92  	lbu	a4, -0x6da(gp)
+   1099a: 05 46        	c.li	a2, 0x1
+   1099c: 63 02 c7 02  	beq	a4, a2, 0x109c0 <generic_EINKLEMMSCHUTZ_CTRL+0x34>
+   109a0: 89 45        	c.li	a1, 0x2
+   109a2: 63 1a b7 00  	bne	a4, a1, 0x109b6 <generic_EINKLEMMSCHUTZ_CTRL+0x2a>
+   109a6: 03 c7 71 95  	lbu	a4, -0x6a9(gp)
+   109aa: 23 8c 07 00  	sb	zero, 0x18(a5)
+   109ae: 01 eb        	c.bnez	a4, 0x109be <generic_EINKLEMMSCHUTZ_CTRL+0x32>
+   109b0: 83 c7 61 95  	lbu	a5, -0x6aa(gp)
+   109b4: 89 c7        	c.beqz	a5, 0x109be <generic_EINKLEMMSCHUTZ_CTRL+0x32>
+   109b6: 23 83 c1 92  	sb	a2, -0x6da(gp)
+   109ba: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   109be: 82 80        	c.jr	ra
+   109c0: 03 c7 71 95  	lbu	a4, -0x6a9(gp)
+   109c4: 6d df        	c.beqz	a4, 0x109be <generic_EINKLEMMSCHUTZ_CTRL+0x32>
+   109c6: 03 c7 61 95  	lbu	a4, -0x6aa(gp)
+   109ca: 75 fb        	c.bnez	a4, 0x109be <generic_EINKLEMMSCHUTZ_CTRL+0x32>
+   109cc: 03 c7 31 96  	lbu	a4, -0x69d(gp)
+   109d0: 01 c7        	c.beqz	a4, 0x109d8 <generic_EINKLEMMSCHUTZ_CTRL+0x4c>
+   109d2: 03 c7 01 96  	lbu	a4, -0x6a0(gp)
+   109d6: 65 f7        	c.bnez	a4, 0x109be <generic_EINKLEMMSCHUTZ_CTRL+0x32>
+   109d8: 05 46        	c.li	a2, 0x1
+   109da: 09 47        	c.li	a4, 0x2
+   109dc: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   109e0: 23 8c c7 00  	sb	a2, 0x18(a5)
+   109e4: 23 83 e1 92  	sb	a4, -0x6da(gp)
+   109e8: 82 80        	c.jr	ra
+
+000109ea <generic_BLOCK_ERKENNUNG_CTRL>:
+   109ea: 93 87 01 9f  	addi	a5, gp, -0x610
+   109ee: 03 c7 37 01  	lbu	a4, 0x13(a5)
+   109f2: 39 cb        	c.beqz	a4, 0x10a48 <generic_BLOCK_ERKENNUNG_CTRL+0x5e>
+   109f4: 03 c7 41 92  	lbu	a4, -0x6dc(gp)
+   109f8: 85 46        	c.li	a3, 0x1
+   109fa: 63 05 d7 06  	beq	a4, a3, 0x10a64 <generic_BLOCK_ERKENNUNG_CTRL+0x7a>
+   109fe: 89 45        	c.li	a1, 0x2
+   10a00: 63 1d b7 04  	bne	a4, a1, 0x10a5a <generic_BLOCK_ERKENNUNG_CTRL+0x70>
+   10a04: 03 c7 a1 95  	lbu	a4, -0x6a6(gp)
+   10a08: 01 e7        	c.bnez	a4, 0x10a10 <generic_BLOCK_ERKENNUNG_CTRL+0x26>
+   10a0a: 03 c7 81 95  	lbu	a4, -0x6a8(gp)
+   10a0e: 59 e7        	c.bnez	a4, 0x10a9c <generic_BLOCK_ERKENNUNG_CTRL+0xb2>
+   10a10: 03 c7 d1 95  	lbu	a4, -0x6a3(gp)
+   10a14: 01 e7        	c.bnez	a4, 0x10a1c <generic_BLOCK_ERKENNUNG_CTRL+0x32>
+   10a16: 03 c7 b1 95  	lbu	a4, -0x6a5(gp)
+   10a1a: 49 e3        	c.bnez	a4, 0x10a9c <generic_BLOCK_ERKENNUNG_CTRL+0xb2>
+   10a1c: 03 c7 51 92  	lbu	a4, -0x6db(gp)
+   10a20: 09 46        	c.li	a2, 0x2
+   10a22: 63 05 c7 0a  	beq	a4, a2, 0x10acc <generic_BLOCK_ERKENNUNG_CTRL+0xe2>
+   10a26: 8d 45        	c.li	a1, 0x3
+   10a28: 63 02 b7 08  	beq	a4, a1, 0x10aac <generic_BLOCK_ERKENNUNG_CTRL+0xc2>
+   10a2c: 05 45        	c.li	a0, 0x1
+   10a2e: 63 0a a7 02  	beq	a4, a0, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10a32: a3 82 b1 92  	sb	a1, -0x6db(gp)
+   10a36: 23 80 a7 00  	sb	a0, 0x0(a5)
+   10a3a: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10a3e: 23 ae 01 96  	sw	zero, -0x684(gp)
+   10a42: 23 a0 c1 98  	sw	a2, -0x680(gp)
+   10a46: 82 80        	c.jr	ra
+   10a48: 03 c7 57 01  	lbu	a4, 0x15(a5)
+   10a4c: 19 cb        	c.beqz	a4, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10a4e: 03 c7 47 01  	lbu	a4, 0x14(a5)
+   10a52: 01 eb        	c.bnez	a4, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10a54: 23 80 07 00  	sb	zero, 0x0(a5)
+   10a58: 82 80        	c.jr	ra
+   10a5a: 23 82 d1 92  	sb	a3, -0x6dc(gp)
+   10a5e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10a62: 82 80        	c.jr	ra
+   10a64: 83 a5 c1 99  	lw	a1, -0x664(gp)
+   10a68: 83 a6 81 99  	lw	a3, -0x668(gp)
+   10a6c: 33 25 b0 00  	slt	a0, zero, a1
+   10a70: 8d 8e        	c.sub	a3, a1
+   10a72: b3 36 d0 00  	sltu	a3, zero, a3
+   10a76: e9 8e        	c.and	a3, a0
+   10a78: ed d6        	c.beqz	a3, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10a7a: 89 46        	c.li	a3, 0x2
+   10a7c: 0d 45        	c.li	a0, 0x3
+   10a7e: 23 80 e7 00  	sb	a4, 0x0(a5)
+   10a82: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10a86: 23 83 01 96  	sb	zero, -0x69a(gp)
+   10a8a: 23 82 d1 92  	sb	a3, -0x6dc(gp)
+   10a8e: 23 a0 d1 98  	sw	a3, -0x680(gp)
+   10a92: 23 ae 01 96  	sw	zero, -0x684(gp)
+   10a96: a3 82 a1 92  	sb	a0, -0x6db(gp)
+   10a9a: 82 80        	c.jr	ra
+   10a9c: 05 47        	c.li	a4, 0x1
+   10a9e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10aa2: 23 82 e1 92  	sb	a4, -0x6dc(gp)
+   10aa6: a3 82 01 92  	sb	zero, -0x6db(gp)
+   10aaa: 82 80        	c.jr	ra
+   10aac: 23 80 07 00  	sb	zero, 0x0(a5)
+   10ab0: 83 a7 c1 97  	lw	a5, -0x684(gp)
+   10ab4: 2d 47        	c.li	a4, 0xb
+   10ab6: e3 96 e7 fa  	bne	a5, a4, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10aba: 03 a7 81 97  	lw	a4, -0x688(gp)
+   10abe: e3 02 f7 fa  	beq	a4, a5, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10ac2: a3 82 c1 92  	sb	a2, -0x6db(gp)
+   10ac6: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10aca: 82 80        	c.jr	ra
+   10acc: 83 a7 01 98  	lw	a5, -0x680(gp)
+   10ad0: 03 a7 c1 99  	lw	a4, -0x664(gp)
+   10ad4: fd 17        	c.addi	a5, -0x1
+   10ad6: e3 46 f7 f8  	blt	a4, a5, 0x10a62 <generic_BLOCK_ERKENNUNG_CTRL+0x78>
+   10ada: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10ade: 85 47        	c.li	a5, 0x1
+   10ae0: 23 83 f1 96  	sb	a5, -0x69a(gp)
+   10ae4: a3 82 f1 92  	sb	a5, -0x6db(gp)
+   10ae8: 82 80        	c.jr	ra
+
+00010aea <FH_DU>:
+   10aea: 83 c6 d1 94  	lbu	a3, -0x6b3(gp)
+   10aee: 03 cf c1 94  	lbu	t5, -0x6b4(gp)
+   10af2: 39 71        	c.addi16sp	sp, -0x40
+   10af4: 03 c8 91 94  	lbu	a6, -0x6b7(gp)
+   10af8: 22 dc        	c.swsp	s0, 0x38(sp)
+   10afa: 26 da        	c.swsp	s1, 0x34(sp)
+   10afc: 4a d8        	c.swsp	s2, 0x30(sp)
+   10afe: 4e d6        	c.swsp	s3, 0x2c(sp)
+   10b00: 52 d4        	c.swsp	s4, 0x28(sp)
+   10b02: 56 d2        	c.swsp	s5, 0x24(sp)
+   10b04: 5a d0        	c.swsp	s6, 0x20(sp)
+   10b06: 5e ce        	c.swsp	s7, 0x1c(sp)
+   10b08: 62 cc        	c.swsp	s8, 0x18(sp)
+   10b0a: 66 ca        	c.swsp	s9, 0x14(sp)
+   10b0c: 6e c6        	c.swsp	s11, 0xc(sp)
+   10b0e: 06 de        	c.swsp	ra, 0x3c(sp)
+   10b10: 6a c8        	c.swsp	s10, 0x10(sp)
+   10b12: 93 87 01 9f  	addi	a5, gp, -0x610
+   10b16: 83 c3 81 94  	lbu	t2, -0x6b8(gp)
+   10b1a: 83 c2 e1 94  	lbu	t0, -0x6b2(gp)
+   10b1e: 83 c5 b1 94  	lbu	a1, -0x6b5(gp)
+   10b22: 83 ce a7 00  	lbu	t4, 0xa(a5)
+   10b26: 03 ce 07 01  	lbu	t3, 0x10(a5)
+   10b2a: 03 c3 37 01  	lbu	t1, 0x13(a5)
+   10b2e: 83 c8 d7 00  	lbu	a7, 0xd(a5)
+   10b32: 03 c7 f1 94  	lbu	a4, -0x6b1(gp)
+   10b36: 83 cf a1 94  	lbu	t6, -0x6b6(gp)
+   10b3a: 05 46        	c.li	a2, 0x1
+   10b3c: 23 ac c1 92  	sw	a2, -0x6c8(gp)
+   10b40: 01 45        	c.li	a0, 0x0
+   10b42: 05 05        	c.addi	a0, 0x1
+   10b44: 23 8a a1 92  	sb	a0, -0x6cc(gp)
+   10b48: 03 c5 71 92  	lbu	a0, -0x6d9(gp)
+   10b4c: a3 8a c1 92  	sb	a2, -0x6cb(gp)
+   10b50: 09 4d        	c.li	s10, 0x2
+   10b52: 63 00 a5 3d  	beq	a0, s10, 0x10f12 <FH_DU+0x428>
+   10b56: 0d 4d        	c.li	s10, 0x3
+   10b58: 63 04 a5 3b  	beq	a0, s10, 0x10f00 <FH_DU+0x416>
+   10b5c: 63 18 c5 00  	bne	a0, a2, 0x10b6c <FH_DU+0x82>
+   10b60: 03 c5 11 94  	lbu	a0, -0x6bf(gp)
+   10b64: 19 e9        	c.bnez	a0, 0x10b7a <FH_DU+0x90>
+   10b66: 03 c5 f1 93  	lbu	a0, -0x6c1(gp)
+   10b6a: 01 c9        	c.beqz	a0, 0x10b7a <FH_DU+0x90>
+   10b6c: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10b70: 23 aa 01 98  	sw	zero, -0x66c(gp)
+   10b74: 09 4d        	c.li	s10, 0x2
+   10b76: a3 83 a1 93  	sb	s10, -0x6d9(gp)
+   10b7a: 63 95 0e 00  	bne	t4, zero, 0x10b84 <FH_DU+0x9a>
+   10b7e: 8d 4e        	c.li	t4, 0x3
+   10b80: 23 88 d1 93  	sb	t4, -0x6d0(gp)
+   10b84: 63 14 0e 00  	bne	t3, zero, 0x10b8c <FH_DU+0xa2>
+   10b88: 23 83 c1 92  	sb	a2, -0x6da(gp)
+   10b8c: 63 16 03 00  	bne	t1, zero, 0x10b98 <FH_DU+0xae>
+   10b90: 23 80 07 00  	sb	zero, 0x0(a5)
+   10b94: 23 82 c1 92  	sb	a2, -0x6dc(gp)
+   10b98: 63 91 08 02  	bne	a7, zero, 0x10bba <FH_DU+0xd0>
+   10b9c: 23 a8 01 9a  	sw	zero, -0x650(gp)
+   10ba0: 89 48        	c.li	a7, 0x2
+   10ba2: a3 87 11 93  	sb	a7, -0x6d1(gp)
+   10ba6: 23 87 c1 92  	sb	a2, -0x6d2(gp)
+   10baa: 13 05 00 10  	addi	a0, zero, 0x100
+   10bae: 23 92 a7 00  	sh	a0, 0x4(a5)
+   10bb2: 23 83 07 00  	sb	zero, 0x6(a5)
+   10bb6: a3 86 c1 92  	sb	a2, -0x6d3(gp)
+   10bba: a3 85 c7 00  	sb	a2, 0xb(a5)
+   10bbe: a3 88 c7 00  	sb	a2, 0x11(a5)
+   10bc2: 23 8a c7 00  	sb	a2, 0x14(a5)
+   10bc6: 23 87 c7 00  	sb	a2, 0xe(a5)
+   10bca: 63 89 e6 2d  	beq	a3, t5, 0x10e9c <FH_DU+0x3b2>
+   10bce: 03 c5 51 94  	lbu	a0, -0x6bb(gp)
+   10bd2: 63 19 05 30  	bne	a0, zero, 0x10ee4 <FH_DU+0x3fa>
+   10bd6: 23 8a d1 94  	sb	a3, -0x6ac(gp)
+   10bda: 63 8b f5 2d  	beq	a1, t6, 0x10eb0 <FH_DU+0x3c6>
+   10bde: 63 03 57 2e  	beq	a4, t0, 0x10ec4 <FH_DU+0x3da>
+   10be2: a3 89 e1 94  	sb	a4, -0x6ad(gp)
+   10be6: 03 c5 27 01  	lbu	a0, 0x12(a5)
+   10bea: 83 c5 57 01  	lbu	a1, 0x15(a5)
+   10bee: 03 c8 c7 00  	lbu	a6, 0xc(a5)
+   10bf2: 83 c3 f7 00  	lbu	t2, 0xf(a5)
+   10bf6: 23 88 a7 00  	sb	a0, 0x10(a5)
+   10bfa: a3 89 b7 00  	sb	a1, 0x13(a5)
+   10bfe: 03 c5 61 94  	lbu	a0, -0x6ba(gp)
+   10c02: 83 c5 71 94  	lbu	a1, -0x6b9(gp)
+   10c06: 23 86 e1 96  	sb	a4, -0x694(gp)
+   10c0a: 23 88 d1 96  	sb	a3, -0x690(gp)
+   10c0e: 23 85 07 01  	sb	a6, 0xa(a5)
+   10c12: a3 86 77 00  	sb	t2, 0xd(a5)
+   10c16: 23 85 a1 96  	sb	a0, -0x696(gp)
+   10c1a: 23 87 b1 96  	sb	a1, -0x692(gp)
+   10c1e: 76 8d        	c.mv	s10, t4
+   10c20: 63 00 08 02  	beq	a6, zero, 0x10c40 <FH_DU+0x156>
+   10c24: ef f0 af d8  	jal	ra, 0x101ae <generic_KINDERSICHERUNG_CTRL.part.0>
+   10c28: 93 87 01 9f  	addi	a5, gp, -0x610
+   10c2c: 03 c5 a1 96  	lbu	a0, -0x696(gp)
+   10c30: 03 c7 c1 96  	lbu	a4, -0x694(gp)
+   10c34: 83 c5 e1 96  	lbu	a1, -0x692(gp)
+   10c38: 83 c6 01 97  	lbu	a3, -0x690(gp)
+   10c3c: 83 c3 d7 00  	lbu	t2, 0xd(a5)
+   10c40: 83 c2 a1 95  	lbu	t0, -0x6a6(gp)
+   10c44: 83 cf d1 95  	lbu	t6, -0x6a3(gp)
+   10c48: 83 ce 71 95  	lbu	t4, -0x6a9(gp)
+   10c4c: 03 af c1 99  	lw	t5, -0x664(gp)
+   10c50: 03 c3 41 96  	lbu	t1, -0x69c(gp)
+   10c54: 03 ae 01 9a  	lw	t3, -0x660(gp)
+   10c58: 83 c8 81 96  	lbu	a7, -0x698(gp)
+   10c5c: 03 c8 71 96  	lbu	a6, -0x699(gp)
+   10c60: 23 a4 e1 99  	sw	t5, -0x678(gp)
+   10c64: 23 83 a1 94  	sb	a0, -0x6ba(gp)
+   10c68: a3 89 e1 94  	sb	a4, -0x6ad(gp)
+   10c6c: a3 83 b1 94  	sb	a1, -0x6b9(gp)
+   10c70: 23 8a d1 94  	sb	a3, -0x6ac(gp)
+   10c74: 23 8f 51 92  	sb	t0, -0x6c2(gp)
+   10c78: a3 80 f1 95  	sb	t6, -0x6bf(gp)
+   10c7c: a3 88 d1 95  	sb	t4, -0x6af(gp)
+   10c80: 23 a6 c1 99  	sw	t3, -0x674(gp)
+   10c84: 23 89 61 94  	sb	t1, -0x6ae(gp)
+   10c88: a3 8a 11 95  	sb	a7, -0x6ab(gp)
+   10c8c: 23 82 01 95  	sb	a6, -0x6bc(gp)
+   10c90: 63 8d 03 22  	beq	t2, zero, 0x10eca <FH_DU+0x3e0>
+   10c94: ef f0 2f f2  	jal	ra, 0x103b6 <generic_FH_TUERMODUL_CTRL.part.0>
+   10c98: 03 ae 01 9a  	lw	t3, -0x660(gp)
+   10c9c: 03 c5 a1 96  	lbu	a0, -0x696(gp)
+   10ca0: 83 c2 a1 95  	lbu	t0, -0x6a6(gp)
+   10ca4: 03 c7 c1 96  	lbu	a4, -0x694(gp)
+   10ca8: 83 cf d1 95  	lbu	t6, -0x6a3(gp)
+   10cac: 83 ce 71 95  	lbu	t4, -0x6a9(gp)
+   10cb0: 83 c5 e1 96  	lbu	a1, -0x692(gp)
+   10cb4: 03 c3 41 96  	lbu	t1, -0x69c(gp)
+   10cb8: 03 af c1 99  	lw	t5, -0x664(gp)
+   10cbc: 83 c6 01 97  	lbu	a3, -0x690(gp)
+   10cc0: 83 c8 81 96  	lbu	a7, -0x698(gp)
+   10cc4: 03 c8 71 96  	lbu	a6, -0x699(gp)
+   10cc8: 32 8d        	c.mv	s10, a2
+   10cca: a3 88 d1 95  	sb	t4, -0x6af(gp)
+   10cce: 23 8f 51 92  	sb	t0, -0x6c2(gp)
+   10cd2: 23 a4 e1 99  	sw	t5, -0x678(gp)
+   10cd6: 23 83 a1 94  	sb	a0, -0x6ba(gp)
+   10cda: a3 80 f1 95  	sb	t6, -0x6bf(gp)
+   10cde: 23 a6 c1 99  	sw	t3, -0x674(gp)
+   10ce2: 23 89 61 94  	sb	t1, -0x6ae(gp)
+   10ce6: a3 89 e1 94  	sb	a4, -0x6ad(gp)
+   10cea: a3 83 b1 94  	sb	a1, -0x6b9(gp)
+   10cee: 23 8a d1 94  	sb	a3, -0x6ac(gp)
+   10cf2: a3 8a 11 95  	sb	a7, -0x6ab(gp)
+   10cf6: 23 82 01 95  	sb	a6, -0x6bc(gp)
+   10cfa: 49 39        	c.jal	0x1098c <generic_EINKLEMMSCHUTZ_CTRL>
+   10cfc: 83 c5 a1 95  	lbu	a1, -0x6a6(gp)
+   10d00: 03 a7 c1 99  	lw	a4, -0x664(gp)
+   10d04: 83 c6 d1 95  	lbu	a3, -0x6a3(gp)
+   10d08: 23 a4 e1 98  	sw	a4, -0x678(gp)
+   10d0c: 23 8f b1 92  	sb	a1, -0x6c2(gp)
+   10d10: 03 c7 41 96  	lbu	a4, -0x69c(gp)
+   10d14: 83 c5 71 95  	lbu	a1, -0x6a9(gp)
+   10d18: a3 80 d1 94  	sb	a3, -0x6bf(gp)
+   10d1c: 83 a6 01 9a  	lw	a3, -0x660(gp)
+   10d20: a3 88 b1 94  	sb	a1, -0x6af(gp)
+   10d24: 23 a6 d1 98  	sw	a3, -0x674(gp)
+   10d28: 83 c5 a1 96  	lbu	a1, -0x696(gp)
+   10d2c: 83 c6 c1 96  	lbu	a3, -0x694(gp)
+   10d30: 23 89 e1 94  	sb	a4, -0x6ae(gp)
+   10d34: 03 c7 e1 96  	lbu	a4, -0x692(gp)
+   10d38: 23 83 b1 94  	sb	a1, -0x6ba(gp)
+   10d3c: a3 89 d1 94  	sb	a3, -0x6ad(gp)
+   10d40: 83 c5 01 97  	lbu	a1, -0x690(gp)
+   10d44: 83 c6 81 96  	lbu	a3, -0x698(gp)
+   10d48: a3 83 e1 94  	sb	a4, -0x6b9(gp)
+   10d4c: 03 c7 71 96  	lbu	a4, -0x699(gp)
+   10d50: 7a 8d        	c.mv	s10, t5
+   10d52: 23 8a b1 94  	sb	a1, -0x6ac(gp)
+   10d56: a3 8a d1 94  	sb	a3, -0x6ab(gp)
+   10d5a: 23 82 e1 94  	sb	a4, -0x6bc(gp)
+   10d5e: 71 31        	c.jal	0x109ea <generic_BLOCK_ERKENNUNG_CTRL>
+   10d60: 83 a5 01 9a  	lw	a1, -0x660(gp)
+   10d64: 83 c6 41 96  	lbu	a3, -0x69c(gp)
+   10d68: 03 c7 81 96  	lbu	a4, -0x698(gp)
+   10d6c: 23 a6 b1 98  	sw	a1, -0x674(gp)
+   10d70: 83 a5 01 9b  	lw	a1, -0x650(gp)
+   10d74: 23 89 d1 94  	sb	a3, -0x6ae(gp)
+   10d78: 83 a6 01 99  	lw	a3, -0x670(gp)
+   10d7c: a3 8a e1 94  	sb	a4, -0x6ab(gp)
+   10d80: 03 a7 c1 99  	lw	a4, -0x664(gp)
+   10d84: 93 87 01 9f  	addi	a5, gp, -0x610
+   10d88: 23 a6 b1 9a  	sw	a1, -0x654(gp)
+   10d8c: 83 c5 71 95  	lbu	a1, -0x6a9(gp)
+   10d90: 83 c3 c1 96  	lbu	t2, -0x694(gp)
+   10d94: 03 c5 e1 96  	lbu	a0, -0x692(gp)
+   10d98: 03 cf 01 97  	lbu	t5, -0x690(gp)
+   10d9c: 23 aa d1 98  	sw	a3, -0x66c(gp)
+   10da0: 83 ce a7 00  	lbu	t4, 0xa(a5)
+   10da4: 83 c6 a1 96  	lbu	a3, -0x696(gp)
+   10da8: 03 ce 07 01  	lbu	t3, 0x10(a5)
+   10dac: 83 c8 d7 00  	lbu	a7, 0xd(a5)
+   10db0: 03 c3 37 01  	lbu	t1, 0x13(a5)
+   10db4: 23 ac e1 98  	sw	a4, -0x668(gp)
+   10db8: 23 a4 e1 98  	sw	a4, -0x678(gp)
+   10dbc: 23 a2 e1 98  	sw	a4, -0x67c(gp)
+   10dc0: a3 88 b1 94  	sb	a1, -0x6af(gp)
+   10dc4: 23 83 d1 94  	sb	a3, -0x6ba(gp)
+   10dc8: a3 89 71 94  	sb	t2, -0x6ad(gp)
+   10dcc: a3 83 a1 94  	sb	a0, -0x6b9(gp)
+   10dd0: 23 8a e1 95  	sb	t5, -0x6ac(gp)
+   10dd4: a3 85 d7 01  	sb	t4, 0xb(a5)
+   10dd8: 23 87 17 01  	sb	a7, 0xe(a5)
+   10ddc: a3 88 c7 01  	sb	t3, 0x11(a5)
+   10de0: 23 8a 67 00  	sb	t1, 0x14(a5)
+   10de4: 03 a7 c1 97  	lw	a4, -0x684(gp)
+   10de8: 83 cf 21 96  	lbu	t6, -0x69e(gp)
+   10dec: 23 ac e1 96  	sw	a4, -0x688(gp)
+   10df0: 83 c2 f1 95  	lbu	t0, -0x6a1(gp)
+   10df4: a3 87 e1 97  	sb	t5, -0x691(gp)
+   10df8: a3 86 a1 96  	sb	a0, -0x693(gp)
+   10dfc: 03 c8 61 96  	lbu	a6, -0x69a(gp)
+   10e00: a3 85 71 96  	sb	t2, -0x695(gp)
+   10e04: 03 c7 f1 94  	lbu	a4, -0x6b1(gp)
+   10e08: 03 c5 91 95  	lbu	a0, -0x6a7(gp)
+   10e0c: a3 84 d1 96  	sb	a3, -0x697(gp)
+   10e10: 83 c6 d1 94  	lbu	a3, -0x6b3(gp)
+   10e14: a3 83 01 97  	sb	a6, -0x699(gp)
+   10e18: 23 8b b1 94  	sb	a1, -0x6aa(gp)
+   10e1c: a3 82 01 97  	sb	a6, -0x69b(gp)
+   10e20: a3 81 f1 97  	sb	t6, -0x69d(gp)
+   10e24: 23 8d a1 94  	sb	a0, -0x6a6(gp)
+   10e28: 23 88 b1 94  	sb	a1, -0x6b0(gp)
+   10e2c: 03 cf c1 95  	lbu	t5, -0x6a4(gp)
+   10e30: a3 80 f1 97  	sb	t6, -0x69f(gp)
+   10e34: 23 8c a1 94  	sb	a0, -0x6a8(gp)
+   10e38: 83 c5 b1 94  	lbu	a1, -0x6b5(gp)
+   10e3c: 23 80 51 96  	sb	t0, -0x6a0(gp)
+   10e40: 03 c8 91 94  	lbu	a6, -0x6b7(gp)
+   10e44: 23 87 e1 94  	sb	a4, -0x6b2(gp)
+   10e48: 83 cf 31 94  	lbu	t6, -0x6bd(gp)
+   10e4c: 23 8f 51 94  	sb	t0, -0x6a2(gp)
+   10e50: 23 86 d1 94  	sb	a3, -0x6b4(gp)
+   10e54: a3 8e e1 95  	sb	t5, -0x6a3(gp)
+   10e58: 23 85 b1 94  	sb	a1, -0x6b6(gp)
+   10e5c: a3 8d e1 95  	sb	t5, -0x6a5(gp)
+   10e60: 23 84 01 95  	sb	a6, -0x6b8(gp)
+   10e64: 23 82 f1 95  	sb	t6, -0x6bc(gp)
+   10e68: 03 cf 01 94  	lbu	t5, -0x6c0(gp)
+   10e6c: 03 c5 d1 93  	lbu	a0, -0x6c3(gp)
+   10e70: 83 c2 51 93  	lbu	t0, -0x6cb(gp)
+   10e74: 23 81 f1 95  	sb	t6, -0x6be(gp)
+   10e78: a3 8f e1 93  	sb	t5, -0x6c1(gp)
+   10e7c: a3 80 e1 95  	sb	t5, -0x6bf(gp)
+   10e80: 23 8f a1 92  	sb	a0, -0x6c2(gp)
+   10e84: 23 8e a1 92  	sb	a0, -0x6c4(gp)
+   10e88: 63 96 02 0c  	bne	t0, zero, 0x10f54 <FH_DU+0x46a>
+   10e8c: 03 c5 41 93  	lbu	a0, -0x6cc(gp)
+   10e90: ae 8f        	c.mv	t6, a1
+   10e92: ba 82        	c.mv	t0, a4
+   10e94: c2 83        	c.mv	t2, a6
+   10e96: 36 8f        	c.mv	t5, a3
+   10e98: 05 46        	c.li	a2, 0x1
+   10e9a: 65 b1        	c.j	0x10b42 <FH_DU+0x58>
+   10e9c: 83 c6 41 95  	lbu	a3, -0x6ac(gp)
+   10ea0: 63 88 f5 01  	beq	a1, t6, 0x10eb0 <FH_DU+0x3c6>
+   10ea4: 03 c5 51 94  	lbu	a0, -0x6bb(gp)
+   10ea8: e3 0b 05 d2  	beq	a0, zero, 0x10bde <FH_DU+0xf4>
+   10eac: a3 86 b1 94  	sb	a1, -0x6b3(gp)
+   10eb0: 63 00 57 04  	beq	a4, t0, 0x10ef0 <FH_DU+0x406>
+   10eb4: 83 c5 51 94  	lbu	a1, -0x6bb(gp)
+   10eb8: e3 85 05 d2  	beq	a1, zero, 0x10be2 <FH_DU+0xf8>
+   10ebc: 63 04 78 00  	beq	a6, t2, 0x10ec4 <FH_DU+0x3da>
+   10ec0: a3 87 01 95  	sb	a6, -0x6b1(gp)
+   10ec4: 03 c7 31 95  	lbu	a4, -0x6ad(gp)
+   10ec8: 39 bb        	c.j	0x10be6 <FH_DU+0xfc>
+   10eca: 83 c3 f7 00  	lbu	t2, 0xf(a5)
+   10ece: e3 8d 03 de  	beq	t2, zero, 0x10cc8 <FH_DU+0x1de>
+   10ed2: 83 c3 e7 00  	lbu	t2, 0xe(a5)
+   10ed6: e3 99 03 de  	bne	t2, zero, 0x10cc8 <FH_DU+0x1de>
+   10eda: 23 82 07 00  	sb	zero, 0x4(a5)
+   10ede: 23 83 07 00  	sb	zero, 0x6(a5)
+   10ee2: dd b3        	c.j	0x10cc8 <FH_DU+0x1de>
+   10ee4: 83 c6 41 95  	lbu	a3, -0x6ac(gp)
+   10ee8: e3 92 f5 fd  	bne	a1, t6, 0x10eac <FH_DU+0x3c2>
+   10eec: e3 18 57 fc  	bne	a4, t0, 0x10ebc <FH_DU+0x3d2>
+   10ef0: 03 c7 31 95  	lbu	a4, -0x6ad(gp)
+   10ef4: e3 09 78 ce  	beq	a6, t2, 0x10be6 <FH_DU+0xfc>
+   10ef8: 83 c5 51 94  	lbu	a1, -0x6bb(gp)
+   10efc: f1 f1        	c.bnez	a1, 0x10ec0 <FH_DU+0x3d6>
+   10efe: e5 b1        	c.j	0x10be6 <FH_DU+0xfc>
+   10f00: 03 c5 e1 93  	lbu	a0, -0x6c2(gp)
+   10f04: e3 1b 05 c6  	bne	a0, zero, 0x10b7a <FH_DU+0x90>
+   10f08: 03 c5 c1 93  	lbu	a0, -0x6c4(gp)
+   10f0c: e3 10 05 c6  	bne	a0, zero, 0x10b6c <FH_DU+0x82>
+   10f10: ad b1        	c.j	0x10b7a <FH_DU+0x90>
+   10f12: 03 c5 11 94  	lbu	a0, -0x6bf(gp)
+   10f16: 09 cd        	c.beqz	a0, 0x10f30 <FH_DU+0x446>
+   10f18: 03 c5 f1 93  	lbu	a0, -0x6c1(gp)
+   10f1c: 11 e9        	c.bnez	a0, 0x10f30 <FH_DU+0x446>
+   10f1e: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10f22: 13 05 c0 f9  	addi	a0, zero, -0x64
+   10f26: a3 83 c1 92  	sb	a2, -0x6d9(gp)
+   10f2a: 23 aa a1 98  	sw	a0, -0x66c(gp)
+   10f2e: b1 b1        	c.j	0x10b7a <FH_DU+0x90>
+   10f30: 03 c5 e1 93  	lbu	a0, -0x6c2(gp)
+   10f34: e3 03 05 c4  	beq	a0, zero, 0x10b7a <FH_DU+0x90>
+   10f38: 03 c5 c1 93  	lbu	a0, -0x6c4(gp)
+   10f3c: e3 1f 05 c2  	bne	a0, zero, 0x10b7a <FH_DU+0x90>
+   10f40: 13 05 40 06  	addi	a0, zero, 0x64
+   10f44: a3 8a 01 92  	sb	zero, -0x6cb(gp)
+   10f48: 23 aa a1 98  	sw	a0, -0x66c(gp)
+   10f4c: 0d 45        	c.li	a0, 0x3
+   10f4e: a3 83 a1 92  	sb	a0, -0x6d9(gp)
+   10f52: 25 b1        	c.j	0x10b7a <FH_DU+0x90>
+   10f54: f2 50        	c.lwsp	ra, 0x3c(sp)
+   10f56: 62 54        	c.lwsp	s0, 0x38(sp)
+   10f58: d2 54        	c.lwsp	s1, 0x34(sp)
+   10f5a: 42 59        	c.lwsp	s2, 0x30(sp)
+   10f5c: b2 59        	c.lwsp	s3, 0x2c(sp)
+   10f5e: 22 5a        	c.lwsp	s4, 0x28(sp)
+   10f60: 92 5a        	c.lwsp	s5, 0x24(sp)
+   10f62: 02 5b        	c.lwsp	s6, 0x20(sp)
+   10f64: f2 4b        	c.lwsp	s7, 0x1c(sp)
+   10f66: 62 4c        	c.lwsp	s8, 0x18(sp)
+   10f68: d2 4c        	c.lwsp	s9, 0x14(sp)
+   10f6a: 42 4d        	c.lwsp	s10, 0x10(sp)
+   10f6c: b2 4d        	c.lwsp	s11, 0xc(sp)
+   10f6e: 21 61        	c.addi16sp	sp, 0x40
+   10f70: 82 80        	c.jr	ra
+
+00010f72 <benchmark_body.isra.0>:
+   10f72: 01 11        	c.addi	sp, -0x20
+   10f74: 26 ca        	c.swsp	s1, 0x14(sp)
+   10f76: 06 ce        	c.swsp	ra, 0x1c(sp)
+   10f78: ae 84        	c.mv	s1, a1
+   10f7a: a1 c1        	c.beqz	a1, 0x10fba <benchmark_body.isra.0+0x48>
+   10f7c: 4a c8        	c.swsp	s2, 0x10(sp)
+   10f7e: 4e c6        	c.swsp	s3, 0xc(sp)
+   10f80: 52 c4        	c.swsp	s4, 0x8(sp)
+   10f82: 22 cc        	c.swsp	s0, 0x18(sp)
+   10f84: 2a 8a        	c.mv	s4, a0
+   10f86: 13 89 01 9f  	addi	s2, gp, -0x610
+   10f8a: 81 49        	c.li	s3, 0x0
+   10f8c: 01 44        	c.li	s0, 0x0
+   10f8e: 13 06 00 04  	addi	a2, zero, 0x40
+   10f92: 81 45        	c.li	a1, 0x0
+   10f94: 4a 85        	c.mv	a0, s2
+   10f96: 49 2a        	c.jal	0x11128 <memset>
+   10f98: 5d 32        	c.jal	0x1093e <init>
+   10f9a: fd 38        	c.jal	0x10898 <interface>
+   10f9c: 05 04        	c.addi	s0, 0x1
+   10f9e: b1 36        	c.jal	0x10aea <FH_DU>
+   10fa0: e3 17 94 fe  	bne	s0, s1, 0x10f8e <benchmark_body.isra.0+0x1c>
+   10fa4: 85 09        	c.addi	s3, 0x1
+   10fa6: e3 13 3a ff  	bne	s4, s3, 0x10f8c <benchmark_body.isra.0+0x1a>
+   10faa: 62 44        	c.lwsp	s0, 0x18(sp)
+   10fac: 42 49        	c.lwsp	s2, 0x10(sp)
+   10fae: b2 49        	c.lwsp	s3, 0xc(sp)
+   10fb0: 22 4a        	c.lwsp	s4, 0x8(sp)
+   10fb2: f2 40        	c.lwsp	ra, 0x1c(sp)
+   10fb4: d2 44        	c.lwsp	s1, 0x14(sp)
+   10fb6: 05 61        	c.addi16sp	sp, 0x20
+   10fb8: 82 80        	c.jr	ra
+   10fba: 93 87 14 00  	addi	a5, s1, 0x1
+   10fbe: 89 04        	c.addi	s1, 0x2
+   10fc0: e3 89 a7 fe  	beq	a5, a0, 0x10fb2 <benchmark_body.isra.0+0x40>
+   10fc4: e3 9b a4 fe  	bne	s1, a0, 0x10fba <benchmark_body.isra.0+0x48>
+   10fc8: ed b7        	c.j	0x10fb2 <benchmark_body.isra.0+0x40>
+
+00010fca <warm_caches>:
+   10fca: aa 85        	c.mv	a1, a0
+   10fcc: 05 45        	c.li	a0, 0x1
+   10fce: 55 b7        	c.j	0x10f72 <benchmark_body.isra.0>
+
+00010fd0 <benchmark>:
+   10fd0: 05 65        	c.lui	a0, 0x1
+   10fd2: 41 11        	c.addi	sp, -0x10
+   10fd4: 13 05 25 d0  	addi	a0, a0, -0x2fe
+   10fd8: 85 45        	c.li	a1, 0x1
+   10fda: 06 c6        	c.swsp	ra, 0xc(sp)
+   10fdc: 59 3f        	c.jal	0x10f72 <benchmark_body.isra.0>
+   10fde: b2 40        	c.lwsp	ra, 0xc(sp)
+   10fe0: 01 45        	c.li	a0, 0x0
+   10fe2: 41 01        	c.addi	sp, 0x10
+   10fe4: 82 80        	c.jr	ra
+
+00010fe6 <initialise_benchmark>:
+   10fe6: 82 80        	c.jr	ra
+
+00010fe8 <verify_benchmark>:
+   10fe8: 39 71        	c.addi16sp	sp, -0x40
+   10fea: 13 07 00 10  	addi	a4, zero, 0x100
+   10fee: 93 87 01 9f  	addi	a5, gp, -0x610
+   10ff2: 3a c2        	c.swsp	a4, 0x4(sp)
+   10ff4: 02 c0        	c.swsp	zero, 0x0(sp)
+   10ff6: 02 c4        	c.swsp	zero, 0x8(sp)
+   10ff8: 02 c6        	c.swsp	zero, 0xc(sp)
+   10ffa: 02 c8        	c.swsp	zero, 0x10(sp)
+   10ffc: 02 ca        	c.swsp	zero, 0x14(sp)
+   10ffe: 02 cc        	c.swsp	zero, 0x18(sp)
+   11000: 02 ce        	c.swsp	zero, 0x1c(sp)
+   11002: 02 d0        	c.swsp	zero, 0x20(sp)
+   11004: 02 d2        	c.swsp	zero, 0x24(sp)
+   11006: 02 d4        	c.swsp	zero, 0x28(sp)
+   11008: 02 d6        	c.swsp	zero, 0x2c(sp)
+   1100a: 02 d8        	c.swsp	zero, 0x30(sp)
+   1100c: 02 da        	c.swsp	zero, 0x34(sp)
+   1100e: 02 dc        	c.swsp	zero, 0x38(sp)
+   11010: 02 de        	c.swsp	zero, 0x3c(sp)
+   11012: 93 85 07 04  	addi	a1, a5, 0x40
+   11016: 0a 87        	c.mv	a4, sp
+   11018: 19 a0        	c.j	0x1101e <verify_benchmark+0x36>
+   1101a: 63 8d b7 00  	beq	a5, a1, 0x11034 <verify_benchmark+0x4c>
+   1101e: 03 c6 07 00  	lbu	a2, 0x0(a5)
+   11022: 83 46 07 00  	lbu	a3, 0x0(a4)
+   11026: 85 07        	c.addi	a5, 0x1
+   11028: 05 07        	c.addi	a4, 0x1
+   1102a: e3 08 d6 fe  	beq	a2, a3, 0x1101a <verify_benchmark+0x32>
+   1102e: 01 45        	c.li	a0, 0x0
+   11030: 21 61        	c.addi16sp	sp, 0x40
+   11032: 82 80        	c.jr	ra
+   11034: 83 a6 41 9c  	lw	a3, -0x63c(gp)
+   11038: 83 a7 81 9c  	lw	a5, -0x638(gp)
+   1103c: 03 a7 01 9c  	lw	a4, -0x640(gp)
+   11040: d5 8f        	c.or	a5, a3
+   11042: d9 8f        	c.or	a5, a4
+   11044: ed f7        	c.bnez	a5, 0x1102e <verify_benchmark+0x46>
+   11046: 03 c7 01 93  	lbu	a4, -0x6d0(gp)
+   1104a: 8d 47        	c.li	a5, 0x3
+   1104c: e3 11 f7 fe  	bne	a4, a5, 0x1102e <verify_benchmark+0x46>
+   11050: 03 c7 f1 92  	lbu	a4, -0x6d1(gp)
+   11054: 89 47        	c.li	a5, 0x2
+   11056: e3 1c f7 fc  	bne	a4, a5, 0x1102e <verify_benchmark+0x46>
+   1105a: 83 c6 e1 92  	lbu	a3, -0x6d2(gp)
+   1105e: 85 47        	c.li	a5, 0x1
+   11060: e3 97 f6 fc  	bne	a3, a5, 0x1102e <verify_benchmark+0x46>
+   11064: 83 c7 d1 92  	lbu	a5, -0x6d3(gp)
+   11068: e3 93 d7 fc  	bne	a5, a3, 0x1102e <verify_benchmark+0x46>
+   1106c: 83 c6 71 92  	lbu	a3, -0x6d9(gp)
+   11070: e3 9f e6 fa  	bne	a3, a4, 0x1102e <verify_benchmark+0x46>
+   11074: 03 c7 61 92  	lbu	a4, -0x6da(gp)
+   11078: e3 1b f7 fa  	bne	a4, a5, 0x1102e <verify_benchmark+0x46>
+   1107c: 83 c6 21 93  	lbu	a3, -0x6ce(gp)
+   11080: 83 c7 31 93  	lbu	a5, -0x6cd(gp)
+   11084: 83 c5 11 93  	lbu	a1, -0x6cf(gp)
+   11088: 03 c6 c1 92  	lbu	a2, -0x6d4(gp)
+   1108c: d5 8f        	c.or	a5, a3
+   1108e: 83 c6 b1 92  	lbu	a3, -0x6d5(gp)
+   11092: cd 8f        	c.or	a5, a1
+   11094: 83 c5 a1 92  	lbu	a1, -0x6d6(gp)
+   11098: d1 8f        	c.or	a5, a2
+   1109a: 03 c6 91 92  	lbu	a2, -0x6d7(gp)
+   1109e: d5 8f        	c.or	a5, a3
+   110a0: 83 c6 81 92  	lbu	a3, -0x6d8(gp)
+   110a4: 03 c7 51 92  	lbu	a4, -0x6db(gp)
+   110a8: cd 8f        	c.or	a5, a1
+   110aa: d1 8f        	c.or	a5, a2
+   110ac: d5 8f        	c.or	a5, a3
+   110ae: d9 8f        	c.or	a5, a4
+   110b0: bd ff        	c.bnez	a5, 0x1102e <verify_benchmark+0x46>
+   110b2: 03 c5 41 92  	lbu	a0, -0x6dc(gp)
+   110b6: 21 61        	c.addi16sp	sp, 0x40
+   110b8: 7d 15        	c.addi	a0, -0x1
+   110ba: 13 35 15 00  	sltiu	a0, a0, 0x1
+   110be: 82 80        	c.jr	ra
+
+000110c0 <initialise_board>:
+   110c0: 82 80        	c.jr	ra
+
+000110c2 <start_trigger>:
+   110c2: 82 80        	c.jr	ra
+
+000110c4 <stop_trigger>:
+   110c4: 82 80        	c.jr	ra
+
+000110c6 <__libc_init_array>:
+   110c6: 41 11        	c.addi	sp, -0x10
+   110c8: 22 c4        	c.swsp	s0, 0x8(sp)
+   110ca: 4a c0        	c.swsp	s2, 0x0(sp)
+   110cc: 49 64        	c.lui	s0, 0x12
+   110ce: 49 69        	c.lui	s2, 0x12
+   110d0: 06 c6        	c.swsp	ra, 0xc(sp)
+   110d2: 26 c2        	c.swsp	s1, 0x4(sp)
+   110d4: 13 09 49 46  	addi	s2, s2, 0x464
+   110d8: 13 04 44 46  	addi	s0, s0, 0x464
+   110dc: 63 0d 89 00  	beq	s2, s0, 0x110f6 <__libc_init_array+0x30>
+   110e0: 33 09 89 40  	sub	s2, s2, s0
+   110e4: 13 59 29 40  	srai	s2, s2, 0x2
+   110e8: 81 44        	c.li	s1, 0x0
+   110ea: 1c 40        	c.lw	a5, 0x0(s0)
+   110ec: 85 04        	c.addi	s1, 0x1
+   110ee: 11 04        	c.addi	s0, 0x4
+   110f0: 82 97        	c.jalr	a5
+   110f2: e3 ec 24 ff  	bltu	s1, s2, 0x110ea <__libc_init_array+0x24>
+   110f6: 49 69        	c.lui	s2, 0x12
+   110f8: 49 64        	c.lui	s0, 0x12
+   110fa: 13 09 c9 46  	addi	s2, s2, 0x46c
+   110fe: 13 04 44 46  	addi	s0, s0, 0x464
+   11102: 63 0d 89 00  	beq	s2, s0, 0x1111c <__libc_init_array+0x56>
+   11106: 33 09 89 40  	sub	s2, s2, s0
+   1110a: 13 59 29 40  	srai	s2, s2, 0x2
+   1110e: 81 44        	c.li	s1, 0x0
+   11110: 1c 40        	c.lw	a5, 0x0(s0)
+   11112: 85 04        	c.addi	s1, 0x1
+   11114: 11 04        	c.addi	s0, 0x4
+   11116: 82 97        	c.jalr	a5
+   11118: e3 ec 24 ff  	bltu	s1, s2, 0x11110 <__libc_init_array+0x4a>
+   1111c: b2 40        	c.lwsp	ra, 0xc(sp)
+   1111e: 22 44        	c.lwsp	s0, 0x8(sp)
+   11120: 92 44        	c.lwsp	s1, 0x4(sp)
+   11122: 02 49        	c.lwsp	s2, 0x0(sp)
+   11124: 41 01        	c.addi	sp, 0x10
+   11126: 82 80        	c.jr	ra
+
+00011128 <memset>:
+   11128: fd 47        	c.li	a5, 0x1f
+   1112a: aa 86        	c.mv	a3, a0
+   1112c: 63 fa c7 0e  	bgeu	a5, a2, 0x11220 <memset+0xf8>
+   11130: 13 f7 36 00  	andi	a4, a3, 0x3
+   11134: 19 cf        	c.beqz	a4, 0x11152 <memset+0x2a>
+   11136: 97 02 00 00  	auipc	t0, 0x0
+   1113a: 13 13 27 00  	slli	t1, a4, 0x2
+   1113e: 9a 92        	c.add	t0, t1
+   11140: 06 83        	c.mv	t1, ra
+   11142: e7 80 62 16  	jalr	ra, 0x166(t0)
+   11146: 9a 80        	c.mv	ra, t1
+   11148: 71 17        	c.addi	a4, -0x4
+   1114a: 3a 96        	c.add	a2, a4
+   1114c: 99 8e        	c.sub	a3, a4
+   1114e: 63 f9 c7 0c  	bgeu	a5, a2, 0x11220 <memset+0xf8>
+   11152: 99 e1        	c.bnez	a1, 0x11158 <memset+0x30>
+   11154: 21 a8        	c.j	0x1116c <memset+0x44>
+   11156: 01 00        	c.nop
+   11158: 93 f5 f5 0f  	andi	a1, a1, 0xff
+   1115c: 93 92 85 00  	slli	t0, a1, 0x8
+   11160: b3 e5 55 00  	or	a1, a1, t0
+   11164: 93 92 05 01  	slli	t0, a1, 0x10
+   11168: b3 e5 55 00  	or	a1, a1, t0
+   1116c: 93 72 c6 ff  	andi	t0, a2, -0x4
+   11170: 33 83 56 00  	add	t1, a3, t0
+   11174: 93 f2 c2 07  	andi	t0, t0, 0x7c
+   11178: 63 8e 02 00  	beq	t0, zero, 0x11194 <memset+0x6c>
+   1117c: b3 02 50 40  	sub	t0, zero, t0
+   11180: 93 82 02 08  	addi	t0, t0, 0x80
+   11184: b3 86 56 40  	sub	a3, a3, t0
+   11188: 97 03 00 00  	auipc	t2, 0x0
+   1118c: 96 93        	c.add	t2, t0
+   1118e: 67 80 c3 00  	jalr	zero, 0xc(t2)
+   11192: 01 00        	c.nop
+   11194: 23 a0 b6 00  	sw	a1, 0x0(a3)
+   11198: 23 a2 b6 00  	sw	a1, 0x4(a3)
+   1119c: 23 a4 b6 00  	sw	a1, 0x8(a3)
+   111a0: 23 a6 b6 00  	sw	a1, 0xc(a3)
+   111a4: 23 a8 b6 00  	sw	a1, 0x10(a3)
+   111a8: 23 aa b6 00  	sw	a1, 0x14(a3)
+   111ac: 23 ac b6 00  	sw	a1, 0x18(a3)
+   111b0: 23 ae b6 00  	sw	a1, 0x1c(a3)
+   111b4: 23 a0 b6 02  	sw	a1, 0x20(a3)
+   111b8: 23 a2 b6 02  	sw	a1, 0x24(a3)
+   111bc: 23 a4 b6 02  	sw	a1, 0x28(a3)
+   111c0: 23 a6 b6 02  	sw	a1, 0x2c(a3)
+   111c4: 23 a8 b6 02  	sw	a1, 0x30(a3)
+   111c8: 23 aa b6 02  	sw	a1, 0x34(a3)
+   111cc: 23 ac b6 02  	sw	a1, 0x38(a3)
+   111d0: 23 ae b6 02  	sw	a1, 0x3c(a3)
+   111d4: 23 a0 b6 04  	sw	a1, 0x40(a3)
+   111d8: 23 a2 b6 04  	sw	a1, 0x44(a3)
+   111dc: 23 a4 b6 04  	sw	a1, 0x48(a3)
+   111e0: 23 a6 b6 04  	sw	a1, 0x4c(a3)
+   111e4: 23 a8 b6 04  	sw	a1, 0x50(a3)
+   111e8: 23 aa b6 04  	sw	a1, 0x54(a3)
+   111ec: 23 ac b6 04  	sw	a1, 0x58(a3)
+   111f0: 23 ae b6 04  	sw	a1, 0x5c(a3)
+   111f4: 23 a0 b6 06  	sw	a1, 0x60(a3)
+   111f8: 23 a2 b6 06  	sw	a1, 0x64(a3)
+   111fc: 23 a4 b6 06  	sw	a1, 0x68(a3)
+   11200: 23 a6 b6 06  	sw	a1, 0x6c(a3)
+   11204: 23 a8 b6 06  	sw	a1, 0x70(a3)
+   11208: 23 aa b6 06  	sw	a1, 0x74(a3)
+   1120c: 23 ac b6 06  	sw	a1, 0x78(a3)
+   11210: 23 ae b6 06  	sw	a1, 0x7c(a3)
+   11214: 93 86 06 08  	addi	a3, a3, 0x80
+   11218: e3 ee 66 f6  	bltu	a3, t1, 0x11194 <memset+0x6c>
+   1121c: 0d 8a        	c.andi	a2, 0x3
+   1121e: 59 c6        	c.beqz	a2, 0x112ac <memset+0x184>
+   11220: 97 02 00 00  	auipc	t0, 0x0
+   11224: 33 86 c7 40  	sub	a2, a5, a2
+   11228: 0a 06        	c.slli	a2, 0x2
+   1122a: b2 92        	c.add	t0, a2
+   1122c: 67 80 02 01  	jalr	zero, 0x10(t0)
+   11230: 23 8f b6 00  	sb	a1, 0x1e(a3)
+   11234: a3 8e b6 00  	sb	a1, 0x1d(a3)
+   11238: 23 8e b6 00  	sb	a1, 0x1c(a3)
+   1123c: a3 8d b6 00  	sb	a1, 0x1b(a3)
+   11240: 23 8d b6 00  	sb	a1, 0x1a(a3)
+   11244: a3 8c b6 00  	sb	a1, 0x19(a3)
+   11248: 23 8c b6 00  	sb	a1, 0x18(a3)
+   1124c: a3 8b b6 00  	sb	a1, 0x17(a3)
+   11250: 23 8b b6 00  	sb	a1, 0x16(a3)
+   11254: a3 8a b6 00  	sb	a1, 0x15(a3)
+   11258: 23 8a b6 00  	sb	a1, 0x14(a3)
+   1125c: a3 89 b6 00  	sb	a1, 0x13(a3)
+   11260: 23 89 b6 00  	sb	a1, 0x12(a3)
+   11264: a3 88 b6 00  	sb	a1, 0x11(a3)
+   11268: 23 88 b6 00  	sb	a1, 0x10(a3)
+   1126c: a3 87 b6 00  	sb	a1, 0xf(a3)
+   11270: 23 87 b6 00  	sb	a1, 0xe(a3)
+   11274: a3 86 b6 00  	sb	a1, 0xd(a3)
+   11278: 23 86 b6 00  	sb	a1, 0xc(a3)
+   1127c: a3 85 b6 00  	sb	a1, 0xb(a3)
+   11280: 23 85 b6 00  	sb	a1, 0xa(a3)
+   11284: a3 84 b6 00  	sb	a1, 0x9(a3)
+   11288: 23 84 b6 00  	sb	a1, 0x8(a3)
+   1128c: a3 83 b6 00  	sb	a1, 0x7(a3)
+   11290: 23 83 b6 00  	sb	a1, 0x6(a3)
+   11294: a3 82 b6 00  	sb	a1, 0x5(a3)
+   11298: 23 82 b6 00  	sb	a1, 0x4(a3)
+   1129c: a3 81 b6 00  	sb	a1, 0x3(a3)
+   112a0: 23 81 b6 00  	sb	a1, 0x2(a3)
+   112a4: a3 80 b6 00  	sb	a1, 0x1(a3)
+   112a8: 23 80 b6 00  	sb	a1, 0x0(a3)
+   112ac: 82 80        	c.jr	ra
+
+000112ae <__call_exitprocs>:
+   112ae: 79 71        	c.addi16sp	sp, -0x30
+   112b0: 52 cc        	c.swsp	s4, 0x18(sp)
+   112b2: 4a d0        	c.swsp	s2, 0x20(sp)
+   112b4: 03 a9 01 9d  	lw	s2, -0x630(gp)
+   112b8: 06 d6        	c.swsp	ra, 0x2c(sp)
+   112ba: 63 0c 09 06  	beq	s2, zero, 0x11332 <__call_exitprocs+0x84>
+   112be: 4e ce        	c.swsp	s3, 0x1c(sp)
+   112c0: 56 ca        	c.swsp	s5, 0x14(sp)
+   112c2: 5a c8        	c.swsp	s6, 0x10(sp)
+   112c4: 5e c6        	c.swsp	s7, 0xc(sp)
+   112c6: 22 d4        	c.swsp	s0, 0x28(sp)
+   112c8: 26 d2        	c.swsp	s1, 0x24(sp)
+   112ca: 62 c4        	c.swsp	s8, 0x8(sp)
+   112cc: 2a 8b        	c.mv	s6, a0
+   112ce: ae 8b        	c.mv	s7, a1
+   112d0: fd 59        	c.li	s3, -0x1
+   112d2: 85 4a        	c.li	s5, 0x1
+   112d4: 83 24 49 00  	lw	s1, 0x4(s2)
+   112d8: 13 84 f4 ff  	addi	s0, s1, -0x1
+   112dc: 63 44 04 04  	blt	s0, zero, 0x11324 <__call_exitprocs+0x76>
+   112e0: 8a 04        	c.slli	s1, 0x2
+   112e2: ca 94        	c.add	s1, s2
+   112e4: 63 9c 0b 04  	bne	s7, zero, 0x1133c <__call_exitprocs+0x8e>
+   112e8: 83 27 49 00  	lw	a5, 0x4(s2)
+   112ec: d4 40        	c.lw	a3, 0x4(s1)
+   112ee: fd 17        	c.addi	a5, -0x1
+   112f0: 63 88 87 08  	beq	a5, s0, 0x11380 <__call_exitprocs+0xd2>
+   112f4: 23 a2 04 00  	sw	zero, 0x4(s1)
+   112f8: 95 c2        	c.beqz	a3, 0x1131c <__call_exitprocs+0x6e>
+   112fa: 83 27 89 18  	lw	a5, 0x188(s2)
+   112fe: 33 97 8a 00  	sll	a4, s5, s0
+   11302: 03 2c 49 00  	lw	s8, 0x4(s2)
+   11306: f9 8f        	c.and	a5, a4
+   11308: b9 eb        	c.bnez	a5, 0x1135e <__call_exitprocs+0xb0>
+   1130a: 82 96        	c.jalr	a3
+   1130c: 03 27 49 00  	lw	a4, 0x4(s2)
+   11310: 83 a7 01 9d  	lw	a5, -0x630(gp)
+   11314: 63 13 87 07  	bne	a4, s8, 0x1137a <__call_exitprocs+0xcc>
+   11318: 63 91 27 07  	bne	a5, s2, 0x1137a <__call_exitprocs+0xcc>
+   1131c: 7d 14        	c.addi	s0, -0x1
+   1131e: f1 14        	c.addi	s1, -0x4
+   11320: e3 12 34 fd  	bne	s0, s3, 0x112e4 <__call_exitprocs+0x36>
+   11324: 22 54        	c.lwsp	s0, 0x28(sp)
+   11326: 92 54        	c.lwsp	s1, 0x24(sp)
+   11328: f2 49        	c.lwsp	s3, 0x1c(sp)
+   1132a: d2 4a        	c.lwsp	s5, 0x14(sp)
+   1132c: 42 4b        	c.lwsp	s6, 0x10(sp)
+   1132e: b2 4b        	c.lwsp	s7, 0xc(sp)
+   11330: 22 4c        	c.lwsp	s8, 0x8(sp)
+   11332: b2 50        	c.lwsp	ra, 0x2c(sp)
+   11334: 02 59        	c.lwsp	s2, 0x20(sp)
+   11336: 62 4a        	c.lwsp	s4, 0x18(sp)
+   11338: 45 61        	c.addi16sp	sp, 0x30
+   1133a: 82 80        	c.jr	ra
+   1133c: 83 a7 44 10  	lw	a5, 0x104(s1)
+   11340: 13 07 f4 ff  	addi	a4, s0, -0x1
+   11344: e3 82 fb fa  	beq	s7, a5, 0x112e8 <__call_exitprocs+0x3a>
+   11348: 79 14        	c.addi	s0, -0x2
+   1134a: e3 0d 37 fd  	beq	a4, s3, 0x11324 <__call_exitprocs+0x76>
+   1134e: 83 a7 04 10  	lw	a5, 0x100(s1)
+   11352: 63 8a 77 03  	beq	a5, s7, 0x11386 <__call_exitprocs+0xd8>
+   11356: e1 14        	c.addi	s1, -0x8
+   11358: e3 12 34 ff  	bne	s0, s3, 0x1133c <__call_exitprocs+0x8e>
+   1135c: e1 b7        	c.j	0x11324 <__call_exitprocs+0x76>
+   1135e: 83 27 c9 18  	lw	a5, 0x18c(s2)
+   11362: 83 a5 44 08  	lw	a1, 0x84(s1)
+   11366: 7d 8f        	c.and	a4, a5
+   11368: 15 e3        	c.bnez	a4, 0x1138c <__call_exitprocs+0xde>
+   1136a: 5a 85        	c.mv	a0, s6
+   1136c: 82 96        	c.jalr	a3
+   1136e: 03 27 49 00  	lw	a4, 0x4(s2)
+   11372: 83 a7 01 9d  	lw	a5, -0x630(gp)
+   11376: e3 01 87 fb  	beq	a4, s8, 0x11318 <__call_exitprocs+0x6a>
+   1137a: cd d7        	c.beqz	a5, 0x11324 <__call_exitprocs+0x76>
+   1137c: 3e 89        	c.mv	s2, a5
+   1137e: 99 bf        	c.j	0x112d4 <__call_exitprocs+0x26>
+   11380: 23 22 89 00  	sw	s0, 0x4(s2)
+   11384: 95 bf        	c.j	0x112f8 <__call_exitprocs+0x4a>
+   11386: f1 14        	c.addi	s1, -0x4
+   11388: 3a 84        	c.mv	s0, a4
+   1138a: b9 bf        	c.j	0x112e8 <__call_exitprocs+0x3a>
+   1138c: 2e 85        	c.mv	a0, a1
+   1138e: 82 96        	c.jalr	a3
+   11390: b5 bf        	c.j	0x1130c <__call_exitprocs+0x5e>
+
+00011392 <atexit>:
+   11392: aa 85        	c.mv	a1, a0
+   11394: 81 46        	c.li	a3, 0x0
+   11396: 01 46        	c.li	a2, 0x0
+   11398: 01 45        	c.li	a0, 0x0
+   1139a: 1d a8        	c.j	0x113d0 <__register_exitproc>
+
+0001139c <__libc_fini_array>:
+   1139c: 41 11        	c.addi	sp, -0x10
+   1139e: 22 c4        	c.swsp	s0, 0x8(sp)
+   113a0: c9 67        	c.lui	a5, 0x12
+   113a2: 49 64        	c.lui	s0, 0x12
+   113a4: 93 87 07 47  	addi	a5, a5, 0x470
+   113a8: 13 04 c4 46  	addi	s0, s0, 0x46c
+   113ac: 81 8f        	c.sub	a5, s0
+   113ae: 26 c2        	c.swsp	s1, 0x4(sp)
+   113b0: 06 c6        	c.swsp	ra, 0xc(sp)
+   113b2: 93 d4 27 40  	srai	s1, a5, 0x2
+   113b6: 81 c8        	c.beqz	s1, 0x113c6 <__libc_fini_array+0x2a>
+   113b8: 71 14        	c.addi	s0, -0x4
+   113ba: 3e 94        	c.add	s0, a5
+   113bc: 1c 40        	c.lw	a5, 0x0(s0)
+   113be: fd 14        	c.addi	s1, -0x1
+   113c0: 71 14        	c.addi	s0, -0x4
+   113c2: 82 97        	c.jalr	a5
+   113c4: e5 fc        	c.bnez	s1, 0x113bc <__libc_fini_array+0x20>
+   113c6: b2 40        	c.lwsp	ra, 0xc(sp)
+   113c8: 22 44        	c.lwsp	s0, 0x8(sp)
+   113ca: 92 44        	c.lwsp	s1, 0x4(sp)
+   113cc: 41 01        	c.addi	sp, 0x10
+   113ce: 82 80        	c.jr	ra
+
+000113d0 <__register_exitproc>:
+   113d0: 83 a7 01 9d  	lw	a5, -0x630(gp)
+   113d4: b1 c3        	c.beqz	a5, 0x11418 <__register_exitproc+0x48>
+   113d6: d8 43        	c.lw	a4, 0x4(a5)
+   113d8: 7d 48        	c.li	a6, 0x1f
+   113da: 63 4d e8 02  	blt	a6, a4, 0x11414 <__register_exitproc+0x44>
+   113de: 13 18 27 00  	slli	a6, a4, 0x2
+   113e2: 1d c1        	c.beqz	a0, 0x11408 <__register_exitproc+0x38>
+   113e4: 33 83 07 01  	add	t1, a5, a6
+   113e8: 23 24 c3 08  	sw	a2, 0x88(t1)
+   113ec: 83 a8 87 18  	lw	a7, 0x188(a5)
+   113f0: 05 46        	c.li	a2, 0x1
+   113f2: 33 16 e6 00  	sll	a2, a2, a4
+   113f6: b3 e8 c8 00  	or	a7, a7, a2
+   113fa: 23 a4 17 19  	sw	a7, 0x188(a5)
+   113fe: 23 24 d3 10  	sw	a3, 0x108(t1)
+   11402: 89 46        	c.li	a3, 0x2
+   11404: 63 0f d5 00  	beq	a0, a3, 0x11422 <__register_exitproc+0x52>
+   11408: 05 07        	c.addi	a4, 0x1
+   1140a: d8 c3        	c.sw	a4, 0x4(a5)
+   1140c: c2 97        	c.add	a5, a6
+   1140e: 8c c7        	c.sw	a1, 0x8(a5)
+   11410: 01 45        	c.li	a0, 0x0
+   11412: 82 80        	c.jr	ra
+   11414: 7d 55        	c.li	a0, -0x1
+   11416: 82 80        	c.jr	ra
+   11418: 93 87 81 b6  	addi	a5, gp, -0x498
+   1141c: 23 a8 f1 9c  	sw	a5, -0x630(gp)
+   11420: 5d bf        	c.j	0x113d6 <__register_exitproc+0x6>
+   11422: 83 a6 c7 18  	lw	a3, 0x18c(a5)
+   11426: 05 07        	c.addi	a4, 0x1
+   11428: d8 c3        	c.sw	a4, 0x4(a5)
+   1142a: d1 8e        	c.or	a3, a2
+   1142c: 23 a6 d7 18  	sw	a3, 0x18c(a5)
+   11430: c2 97        	c.add	a5, a6
+   11432: 8c c7        	c.sw	a1, 0x8(a5)
+   11434: 01 45        	c.li	a0, 0x0
+   11436: 82 80        	c.jr	ra
+
+00011438 <_exit>:
+   11438: 93 08 d0 05  	addi	a7, zero, 0x5d
+   1143c: 73 00 00 00  	ecall
+   11440: 63 43 05 00  	blt	a0, zero, 0x11446 <_exit+0xe>
+   11444: 01 a0        	c.j	0x11444 <_exit+0xc>
+   11446: 01 11        	c.addi	sp, -0x20
+   11448: 06 ce        	c.swsp	ra, 0x1c(sp)
+   1144a: 2a c6        	c.swsp	a0, 0xc(sp)
+   1144c: 31 20        	c.jal	0x11458 <__errno>
+   1144e: b2 47        	c.lwsp	a5, 0xc(sp)
+   11450: b3 07 f0 40  	sub	a5, zero, a5
+   11454: 1c c1        	c.sw	a5, 0x0(a0)
+   11456: 01 a0        	c.j	0x11456 <_exit+0x1e>
+
+00011458 <__errno>:
+   11458: 03 a5 01 92  	lw	a0, -0x6e0(gp)
+   1145c: 82 80        	c.jr	ra

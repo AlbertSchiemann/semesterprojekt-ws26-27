@@ -1,44 +1,58 @@
 digraph block {
-  node [shape=box, fontname=monospace];
+  // Abstände: nodesep = nebeneinander, ranksep = untereinander (in Zoll)
+  graph [nodesep=1.0, ranksep=1.3, pad=0.6, fontname=monospace];
+  node  [shape=box, style=rounded, fontname=monospace, fontsize=16, margin="0.3,0.18"];
+  edge  [fontname=monospace, fontsize=13, arrowsize=0.9];
+
   n0 [label="#1 xor a4,s0,a3"];
-  "s0" [shape=ellipse]; "s0" -> n0;
-  "a3" [shape=ellipse]; "a3" -> n0;
   n1 [label="#2 xor a5,s2,a2"];
-  "s2" [shape=ellipse]; "s2" -> n1;
-  "a2" [shape=ellipse]; "a2" -> n1;
   n2 [label="#3 slli a6,a4,0x1f"];
-  n0 -> n2 [label="a4"];
   n3 [label="#4 srli a5,a5,0x1"];
-  n1 -> n3 [label="a5"];
   n4 [label="#5 add a5,a5,a6"];
-  n3 -> n4 [label="a5"];
-  n2 -> n4 [label="a6"];
   n5 [label="#6 slli t6,a1,0x1f"];
-  "a1" [shape=ellipse]; "a1" -> n5;
   n6 [label="#7 srli t4,a1,0x1"];
-  "a1" [shape=ellipse]; "a1" -> n6;
   n7 [label="#8 and a7,s2,a2"];
-  "s2" [shape=ellipse]; "s2" -> n7;
-  "a2" [shape=ellipse]; "a2" -> n7;
   n8 [label="#9 srli t5,a0,0x1"];
-  "a0" [shape=ellipse]; "a0" -> n8;
   n9 [label="#10 andi a6,a2,1"];
-  "a2" [shape=ellipse]; "a2" -> n9;
   n10 [label="#11 mv a1,t4"];
-  n6 -> n10 [label="t4"];
   n11 [label="#12 and t3,s0,a3"];
-  "s0" [shape=ellipse]; "s0" -> n11;
-  "a3" [shape=ellipse]; "a3" -> n11;
   n12 [label="#13 add a5,a5,a7"];
-  n4 -> n12 [label="a5"];
-  n7 -> n12 [label="a7"];
   n13 [label="#14 srli a4,a4,0x1"];
-  n0 -> n13 [label="a4"];
   n14 [label="#15 add a0,t6,t5"];
-  n5 -> n14 [label="t6"];
-  n8 -> n14 [label="t5"];
   n15 [label="#16 srli t4,a3,0x1"];
-  "a3" [shape=ellipse]; "a3" -> n15;
   n16 [label="#17 beqz a6,1052c"];
-  n9 -> n16 [label="a6"];
+
+  { rank=source;
+    "in_s0" [label="s0", shape=ellipse, style=filled, fillcolor=lightgrey];
+    "in_a3" [label="a3", shape=ellipse, style=filled, fillcolor=lightgrey];
+    "in_s2" [label="s2", shape=ellipse, style=filled, fillcolor=lightgrey];
+    "in_a2" [label="a2", shape=ellipse, style=filled, fillcolor=lightgrey];
+    "in_a1" [label="a1", shape=ellipse, style=filled, fillcolor=lightgrey];
+    "in_a0" [label="a0", shape=ellipse, style=filled, fillcolor=lightgrey];
+  }
+
+  "in_s0" -> n0;
+  "in_a3" -> n0;
+  "in_s2" -> n1;
+  "in_a2" -> n1;
+  n0 -> n2 [label="  a4  "];
+  n1 -> n3 [label="  a5  "];
+  n3 -> n4 [label="  a5  "];
+  n2 -> n4 [label="  a6  "];
+  "in_a1" -> n5;
+  "in_a1" -> n6;
+  "in_s2" -> n7;
+  "in_a2" -> n7;
+  "in_a0" -> n8;
+  "in_a2" -> n9;
+  n6 -> n10 [label="  t4  "];
+  "in_s0" -> n11;
+  "in_a3" -> n11;
+  n4 -> n12 [label="  a5  "];
+  n7 -> n12 [label="  a7  "];
+  n0 -> n13 [label="  a4  "];
+  n5 -> n14 [label="  t6  "];
+  n8 -> n14 [label="  t5  "];
+  "in_a3" -> n15;
+  n9 -> n16 [label="  a6  "];
 }

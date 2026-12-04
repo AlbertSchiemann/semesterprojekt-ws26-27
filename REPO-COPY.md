@@ -63,8 +63,12 @@ The script concatenates every `<path>.part-aa`, `.part-ab`, … in order, writes
 
 The original lab tree remains the working copy, including `extern/` and the unsplit traces.
 
-## ARISE comparison for aha-mont64 (4 December 2026)
+## ARISE results (4 December 2026, later update)
 
-Generated output lives at the original path `Identifikations-Tool/vergleich_arise/` (not under `extern/ROT`; the tool tree stays untracked). It includes the ARISE stdout (`arise_ausgabe.txt`), 32- and 48-bit CoreDSL descriptions, the llvm-objdump input, a check of the hits (`pruefung.txt`), and `pruefe_arise.py`. The large converted Spike trace (`aha-mont64_trace.txt`) is listed in `Identifikations-Tool/.gitignore` and was not left on disk after the run.
+ARISE is now part of the Identifikations-Tool pipeline (`idtool/arise.py`, `arise_helfer.py`, `familien.py`). Per-benchmark output for all 19 Embench programs lives at `Identifikations-Tool/ergebnisse/<benchmark>/arise/` (stdout, 32- and 48-bit CoreDSL, `*.etiss_asm`, `treffer.json`, `vergleich.md`). The earlier path `Identifikations-Tool/vergleich_arise/` was removed on the lab PC and is no longer in this copy. Converted Spike traces (`*_trace.txt`) were intermediate files and were not left on disk.
 
-The same commit also syncs later Identifikations-Tool work: `identifikation.py`, new `idtool/` modules, `kandidaten.*` and `.dot` graphs under `ergebnisse/`, and the comparison docs.
+The 19 `Identifikations-Tool/traces/*.trace.gz` files were regenerated in the same run (same sizes as the previous snapshot, new content hashes). `programme/*.elf` were unchanged and were not recopied.
+
+## Claude CLI and session logs
+
+Lab Claude CLI logs from 4 December 2026 are under `logs/claude/2026-12-04/`, with a README describing sources and the secret scan. `~/.claude/.credentials.json` was not copied.

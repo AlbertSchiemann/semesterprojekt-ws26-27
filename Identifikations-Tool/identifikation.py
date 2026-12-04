@@ -9,6 +9,7 @@
   ./identifikation.py alles   [NAME ...]     die drei Schritte nacheinander
   ./identifikation.py graph NAME ADRESSE     Datenflussgraph eines Hot Blocks, z. B. 0x1038a
   ./identifikation.py kandidaten [NAME ...]  Kandidaten für neue Befehle suchen (nach "alles")
+  ./identifikation.py arise NAME [NAME ...]  zum Vergleich ARISE ausführen und prüfen (optional)
 
 Ohne NAME werden alle Programme in programme/ bearbeitet.
 Statt eines Namens geht auch der Pfad zu einem eigenen RV32-ELF.
@@ -20,7 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from idtool import bauen, bericht, kandidaten, konfig, muster, trace
+from idtool import arise, bauen, bericht, kandidaten, konfig, muster, trace
 
 
 def programm(angabe):
@@ -43,6 +44,9 @@ def pruefen():
         da = Path(pfad).is_file() or shutil.which(pfad)
         fehlt += not da
         print(f"{'OK   ' if da else 'FEHLT'}  {titel:13} {pfad}")
+    print("Optional, nur für den Schritt arise:")
+    for zeile in arise.fehlt() or ["alles vorhanden"]:
+        print(f"       {zeile}")
     return 1 if fehlt else 0
 
 
@@ -69,12 +73,13 @@ def bearbeiten(schritt, eintrag):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("schritt", choices=["pruefen", "liste", "bauen", "trace", "analyse", "alles", "graph", "kandidaten"])
+    p.add_argument("schritt", choices=["pruefen", "liste", "bauen", "trace", "analyse", "alles", "graph", "kandidaten", "arise"])
     p.add_argument("namen", nargs="*")
     p.add_argument("--cc", default=konfig.CC, help="Compiler für den Schritt bauen/alles")
     p.add_argument("--cflags", default=konfig.CFLAGS)
     p.add_argument("--ldflags", default=konfig.LDFLAGS)
     p.add_argument("--max-groesse", type=int, default=muster.MAX_GROESSE, help="Befehle je Muster")
+    p.add_argument("--feste-konstanten", action="store_true", help="keine wählbare Konstante k")
     p.add_argument("--befehle", type=int, default=4, help="neue Befehle in der gemeinsamen Auswertung")
     p.add_argument("-j", "--jobs", type=int, default=4, help="Programme gleichzeitig")
     if len(sys.argv) == 1:
@@ -86,6 +91,16 @@ def main():
         sys.exit(pruefen())
     if a.schritt == "liste":
         return liste()
+    if a.schritt == "arise":
+        if not a.namen:
+            sys.exit("Aufruf: ./identifikation.py arise NAME")
+        if arise.fehlt():
+            sys.exit("Für ARISE fehlt:\n  " + "\n  ".join(arise.fehlt()))
+        for name, elf in map(programm, a.namen):
+            if not (konfig.TRACES / f"{name}.trace.gz").is_file():
+                sys.exit(f"Erst ausführen: ./identifikation.py alles {name}")
+            print(arise.vergleichen(name, elf, a.max_groesse), flush=True)
+        return
     if a.schritt == "graph":
         if len(a.namen) != 2:
             sys.exit("Aufruf: ./identifikation.py graph NAME ADRESSE")
@@ -96,7 +111,8 @@ def main():
         if fehlt:
             sys.exit(f"Erst ausführen: ./identifikation.py alles {' '.join(fehlt)}")
         with ProcessPoolExecutor(a.jobs) as pool:
-            for meldung in pool.map(partial(kandidaten.schreiben, max_groesse=a.max_groesse, anzahl=a.befehle), namen):
+            for meldung in pool.map(partial(kandidaten.schreiben, max_groesse=a.max_groesse, anzahl=a.befehle,
+                                           konstanten=not a.feste_konstanten), namen):
                 print(meldung, flush=True)
         return
     if a.schritt == "bauen" or (a.schritt == "alles" and not a.namen):

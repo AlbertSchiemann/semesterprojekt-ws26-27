@@ -1,18 +1,17 @@
-name,eingaenge,c,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
-k1,2,(uint32_t)((int32_t)rs1 >> (rs2 & 31)) & 1,2,7,134082,0.040205,1.041889,variabler Shifter,2,sra andi,0x10e90 0x10e9a
-k2,2,(rs2 >> 3) + rs1,2,3,61548,0.018455,1.018802,Addierer/Vergleicher,2,srli add,0x10e6a 0x10e6c
-k3,1,(~rs1) & 7,2,3,61548,0.018455,1.018802,nur Logik/Verdrahtung,2,not andi,0x10e6e 0x10e8c
-k4,2,((rs2 & 255) >> 3) + rs1,3,1,55296,0.016581,1.016860,Addierer/Vergleicher,3,zext.b srli add,0x10e66 0x10e6a 0x10e6c
-k5,1,(rs1 + 1) & 255,2,1,30366,0.009105,1.009189,Addierer/Vergleicher,2,addi zext.b,0x101c0 0x101c2
-k6,1,(rs1 + -1) | 1,2,2,30000,0.008996,1.009077,Addierer/Vergleicher,2,addi ori,0x10f5c 0x10f60
-k7,1,(rs1 & 255) >> 3,2,1,27648,0.008290,1.008360,nur Logik/Verdrahtung,2,zext.b srli,0x10e66 0x10e6a
-k8,2,(rs2 - rs1) & 7,2,1,27648,0.008290,1.008360,Addierer/Vergleicher,2,sub andi,0x10e72 0x10e94
-k9,2,(uint32_t)((int32_t)rs1 >> (((~rs2) & 7) & 31)) & 1,4,1,11700,0.003508,1.003521,variabler Shifter,4,not andi sra andi,0x105b4 0x105b8 0x105ba 0x105be
-k10,2,rs2 + (((rs1 * rs1) + rs1) >> 1),4,1,11700,0.003508,1.003521,Multiplizierer,4,mul add srli add,0x1059c 0x105a4 0x105a6 0x105a8
-k11,1,((rs1 * rs1) + rs1) >> 1,3,1,7800,0.002339,1.002344,Multiplizierer,3,mul add srli,0x1059c 0x105a4 0x105a6
-k12,2,(uint32_t)((int32_t)rs1 >> (((~rs2) & 7) & 31)),3,1,7800,0.002339,1.002344,variabler Shifter,3,not andi sra,0x105b4 0x105b8 0x105ba
-k13,2,(uint32_t)((int32_t)rs1 >> ((rs2 & 7) & 31)) & 1,3,1,7800,0.002339,1.002344,variabler Shifter,3,andi sra andi,0x105b8 0x105ba 0x105be
-k14,1,(rs1 * rs1) + rs1,2,1,3900,0.001169,1.001171,Multiplizierer,2,mul add,0x1059c 0x105a4
-k15,2,(rs1 + rs2) >> 1,2,1,3900,0.001169,1.001171,Addierer/Vergleicher,2,add srli,0x105a4 0x105a6
-k16,2,(uint32_t)((int32_t)rs1 >> ((rs2 & 7) & 31)),2,1,3900,0.001169,1.001171,variabler Shifter,2,andi sra,0x105b8 0x105ba
-k17,2,rs1 + (rs2 >> 1),2,1,3900,0.001169,1.001171,Addierer/Vergleicher,2,srli add,0x105a6 0x105a8
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,(uint32_t)((int32_t)rs1 >> (rs2 & 31)) & 1,,2,7,134082,0.040205,1.041889,variabler Shifter,2,sra andi,0x10e90 0x10e9a
+k2,2,rs1 + (rs2 >> k),"1, 3",2,4,65448,0.019625,1.020018,Addierer/Vergleicher + Shifter mit wählbarem k,2,srli add,0x10e6a 0x10e6c
+k3,1,(~rs1) & 7,,2,3,61548,0.018455,1.018802,nur Logik/Verdrahtung,2,not andi,0x10e6e 0x10e8c
+k4,2,((rs2 & 255) >> 3) + rs1,,3,1,55296,0.016581,1.016860,Addierer/Vergleicher,3,zext.b srli add,0x10e66 0x10e6a 0x10e6c
+k5,1,(rs1 + 1) & 255,,2,1,30366,0.009105,1.009189,Addierer/Vergleicher,2,addi zext.b,0x101c0 0x101c2
+k6,1,(rs1 + -1) | 1,,2,2,30000,0.008996,1.009077,Addierer/Vergleicher,2,addi ori,0x10f5c 0x10f60
+k7,1,(rs1 & 255) >> 3,,2,1,27648,0.008290,1.008360,nur Logik/Verdrahtung,2,zext.b srli,0x10e66 0x10e6a
+k8,2,(rs2 - rs1) & 7,,2,1,27648,0.008290,1.008360,Addierer/Vergleicher,2,sub andi,0x10e72 0x10e94
+k9,2,(uint32_t)((int32_t)rs1 >> (((~rs2) & 7) & 31)) & 1,,4,1,11700,0.003508,1.003521,variabler Shifter,4,not andi sra andi,0x105b4 0x105b8 0x105ba 0x105be
+k10,2,rs2 + (((rs1 * rs1) + rs1) >> 1),,4,1,11700,0.003508,1.003521,Multiplizierer,4,mul add srli add,0x1059c 0x105a4 0x105a6 0x105a8
+k11,1,((rs1 * rs1) + rs1) >> 1,,3,1,7800,0.002339,1.002344,Multiplizierer,3,mul add srli,0x1059c 0x105a4 0x105a6
+k12,2,(uint32_t)((int32_t)rs1 >> (((~rs2) & 7) & 31)),,3,1,7800,0.002339,1.002344,variabler Shifter,3,not andi sra,0x105b4 0x105b8 0x105ba
+k13,2,(uint32_t)((int32_t)rs1 >> ((rs2 & 7) & 31)) & 1,,3,1,7800,0.002339,1.002344,variabler Shifter,3,andi sra andi,0x105b8 0x105ba 0x105be
+k14,1,(rs1 * rs1) + rs1,,2,1,3900,0.001169,1.001171,Multiplizierer,2,mul add,0x1059c 0x105a4
+k15,2,(rs1 + rs2) >> 1,,2,1,3900,0.001169,1.001171,Addierer/Vergleicher,2,add srli,0x105a4 0x105a6
+k16,2,(uint32_t)((int32_t)rs1 >> ((rs2 & 7) & 31)),,2,1,3900,0.001169,1.001171,variabler Shifter,2,andi sra,0x105b8 0x105ba

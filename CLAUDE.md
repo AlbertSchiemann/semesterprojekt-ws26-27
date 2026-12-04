@@ -78,7 +78,7 @@ Soll mit jedem Compiler funktionieren, der ein RV32-ELF erzeugt. Start: `./ident
 ## Ordnerübersicht (Stand 2026-12-04)
 - `Identifikations-Tool/` unsere Arbeit (Einstieg: `ANLEITUNG.md`, `README.md`)
 - `extern/` fremde Werkzeuge: `ROT/`, `isaac-toolkit/`, `riscv-isa-sim/`, `riscv-pk/`, `mgclient/`,
-  `mgconsole/`, `venv-isaac/` (Python-Umgebung für isaac-toolkit)
+  `mgconsole/`, `venv-isaac/` (Python-Umgebung für isaac-toolkit), `venv-arise/` (Python für ARISE)
 - `hardware/`, `fpga-demos/` RISC-V-Kerne und Board-Beispiele (Zweck aus den Namen abgeleitet, nicht geprüft)
 - `archive/identifikation-2026-11-27/` früherer Stand (alte Skripte, Doku, Sessions); `archive/alte-staende/` gepackte Stände
 

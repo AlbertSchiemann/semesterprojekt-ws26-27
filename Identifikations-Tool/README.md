@@ -25,6 +25,7 @@ Anderer Compiler oder andere Flags (nur mit dem GCC-Standard getestet):
 `bauen` (auch in `alles` ohne Namen) übersetzt alle Benchmarks neu und überschreibt `programme/`.
 Werkzeugpfade lassen sich mit `RISCV_PRAEFIX`, `RISCV_CC`, `SPIKE`, `PK` ändern (`idtool/konfig.py`).
 Benötigt: RISC-V-GCC und binutils, Spike mit Proxy-Kernel, scons (nur zum Bauen).
+Nur für `arise` zusätzlich: `../extern/ROT/analysis`, `../extern/venv-arise`, `llvm-objdump`.
 
 ## Ordner
 
@@ -48,7 +49,8 @@ Benötigt: RISC-V-GCC und binutils, Spike mit Proxy-Kernel, scons (nur zum Bauen
 | 3 Histogramm | `histogramm.py` | Ausführungen je Adresse und je Befehl zählen |
 | 4 Hot Blocks | `hotblocks.py` | Basic Blocks bilden, Gewicht = Ausführungen × Befehle |
 | 5 Bericht | `bericht.py` | CSV-Dateien und `bericht.md` |
-| 6 Kandidaten | `kandidaten.py` mit `rv32.py`, `datenfluss.py`, `lebendig.py`, `muster.py`, `pruefung.py` | Muster suchen, bewerten, prüfen |
+| 6 Kandidaten | `kandidaten.py` mit `rv32.py`, `datenfluss.py`, `lebendig.py`, `muster.py`, `familien.py`, `pruefung.py` | Muster suchen, wählbares `k` bilden, bewerten, prüfen |
+| 7 Vergleich (optional) | `arise.py`, `arise_helfer.py` | ARISE ausführen und seine Treffer prüfen |
 
 Kandidatensuche: `./identifikation.py kandidaten [NAME]` → `ergebnisse/<name>/kandidaten.md`.
 Erklärung: [docs/handanalyse_0x1038a.md](docs/handanalyse_0x1038a.md), [docs/automatisierung.md](docs/automatisierung.md).
@@ -102,6 +104,6 @@ D=ergebnisse/aha-mont64/programm.objdump
 
 ## Stand
 
-Schritte 1–6 sind fertig. Für alle 19 Programme stimmen PC-Histogramm, Befehlszahlen, Funktionen
+Schritte 1–7 sind fertig. Für alle 19 Programme stimmen PC-Histogramm, Befehlszahlen, Funktionen
 und Hot Blocks mit der früheren Auswertung über isaac-toolkit überein (geprüft am 04.12.2026).
-ARISE-Vergleich: `docs/vergleich_arise.md` (nur `aha-mont64`). Noch offen: VHDL. Siehe `docs/naechste_sitzung.md`.
+ARISE-Vergleich: `docs/vergleich_arise.md` (alle 19 Programme). Noch offen: VHDL. Siehe `docs/naechste_sitzung.md`.
