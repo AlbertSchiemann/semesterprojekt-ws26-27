@@ -59,15 +59,26 @@ def liste():
         print(f"{name:16} {stand}")
 
 
+def veraltete_entfernen(name):
+    """Nach neuem Trace oder neuer Auswertung passen Kandidaten, Graphen und ARISE-Ergebnisse
+    nicht mehr dazu. Nur diese vom Tool selbst erzeugten Dateien werden gelöscht."""
+    ordner = konfig.ERGEBNISSE / name
+    for datei in [ordner / "kandidaten.md", ordner / "kandidaten.csv", *ordner.glob("graph_*.dot")]:
+        datei.unlink(missing_ok=True)
+    shutil.rmtree(ordner / "arise", ignore_errors=True)
+
+
 def bearbeiten(schritt, eintrag):
     name, elf = eintrag
     if schritt == "analyse" and not (konfig.TRACES / f"{name}.trace.gz").is_file():
         return f"{name:16} kein Trace vorhanden, zuerst: ./identifikation.py alles {name}"
     if schritt in ("trace", "alles"):
         trace.aufzeichnen(name, elf)
+        veraltete_entfernen(name)
     if schritt == "trace":
         return f"{name:16} Trace gespeichert"
     gesamt, top = bericht.analysieren(name, elf)
+    veraltete_entfernen(name)
     return f"{name:16} {gesamt:>10} Befehle, schwerster Block {100 * top:.2f} %"
 
 

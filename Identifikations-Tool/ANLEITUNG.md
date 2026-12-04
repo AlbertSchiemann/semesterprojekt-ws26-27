@@ -165,6 +165,20 @@ less ergebnisse/aha-mont64/arise/vergleich.md
 Gewinn": Nur diese Treffer lassen sich wirklich zu einem Befehl machen. `bei uns fehlend: 0` heißt,
 dass in den Hot Blocks keine Lücke gefunden wurde.
 
+## Alte Dateien werden ersetzt
+Jeder neue Lauf überschreibt seine alten Dateien, es sammelt sich nichts an.
+
+| Befehl | ersetzt | löscht zusätzlich, weil veraltet |
+| --- | --- | --- |
+| `bauen` | `programme/`, `build/` | – |
+| `trace`, `analyse`, `alles` | Trace bzw. Auswertung des Programms | `kandidaten.*`, `graph_*.dot`, `arise/` dieses Programms |
+| `kandidaten` | `kandidaten.md`, `kandidaten.csv` | – |
+| `graph` | die `.dot`-Datei dieses Blocks | – |
+| `arise` | Dateien in `arise/` | – |
+
+Danach also `kandidaten` (und ggf. `graph`, `arise`) neu ausführen. Wer ein Ergebnis behalten will,
+kopiert es vorher an einen anderen Ort.
+
 ## Alle Optionen
 Optionen werden hinten angehängt, z. B. `./identifikation.py kandidaten crc32 --befehle 8`.
 
