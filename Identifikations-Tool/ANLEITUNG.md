@@ -85,7 +85,18 @@ xdg-open ergebnisse/aha-mont64
 | Ausführungen | wie oft der Block lief |
 | Anteil | Befehle × Ausführungen, geteilt durch alle Befehle |
 
-## 7. Ein eigenes C-Programm untersuchen
+## 7. Vorschläge für neue Befehle suchen
+Nach Schritt 5:
+```bash
+./identifikation.py kandidaten aha-mont64
+less ergebnisse/aha-mont64/kandidaten.md
+```
+Jede Zeile ist ein möglicher neuer Befehl: `rs1`, `rs2` sind die zwei Eingaben, `rd` das Ergebnis.
+**Speedup 1,279** heißt: Das Programm wäre schätzungsweise 1,279-mal so schnell.
+Ohne Namen (`./identifikation.py kandidaten`) werden alle Programme durchsucht.
+Wie das funktioniert: [docs/handanalyse_0x1038a.md](docs/handanalyse_0x1038a.md).
+
+## 8. Ein eigenes C-Programm untersuchen
 Das Programm braucht eine `main`-Funktion. Erst übersetzen, dann auswerten
 (`meinprogramm.c` liegt im aktuellen Ordner):
 ```bash

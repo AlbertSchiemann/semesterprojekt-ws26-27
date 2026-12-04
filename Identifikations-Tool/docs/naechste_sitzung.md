@@ -5,22 +5,18 @@
 - Alles nachvollziehbar erklären: Schritte, Datei, getesteter Befehl, Beispiel mit echten Zahlen.
 
 ## Wo wir stehen
-Das Identifikations-Tool baut, tracet und wertet alle 19 Benchmarks aus (siehe `../README.md`).
+Pipeline und Kandidatensuche laufen für alle 19 Programme (`../README.md`, `automatisierung.md`).
 
 ## Plan
-1. Block `0x1038a`–`0x103ba` (`aha-mont64`) von Hand als Datenflussgraph zeichnen (Referenz).
-2. Modul für den Datenflussgraphen; muss denselben Graphen liefern.
-3. Mustersuche: höchstens 2 Registereingänge, 1 Ergebnis, kein Load/Store/Sprung; Zwischenwerte
-   auch in anderen Blöcken nicht mehr benutzt; zusammenziehbar; keine Doppelzählung.
-   Gegenprobe: `fsl1`, 544.896 Ausführungen.
-4. Je Kandidat: C-Funktion, VHDL, grober Hardwareaufwand, Speedup (Annahme 1 Takt je Befehl).
-5. C-Funktionen mit Zufallswerten gegen die Originalbefehle testen, später das VHDL.
-6. Mit ARISE vergleichen.
+1. Handanalyse (`handanalyse_0x1038a.md`) im Team durchgehen.
+2. Kandidaten auswählen; überlappende Varianten zusammenfassen.
+3. VHDL je Kandidat erzeugen und testen; Hardwareaufwand genauer schätzen.
+4. ARISE-Vergleich für `aha-mont64` erledigt (`vergleich_arise.md`); weitere Programme offen.
+5. Vergleich mit Zba/Zbb/Zknh: Welche Kandidaten gibt es schon?
 
 ## Offen
 - Für welchen Kern ist die VHDL gedacht?
-- ARISE sucht laut Code nur Ketten und erzwingt die Schnittstelle nicht; noch nie ausgeführt.
-- isaac-toolkit-Mustersuche braucht angepasstes LLVM und `memgraph_experiments` (nicht gefunden).
+- ABI-Regel bei `jal` würde weitere Kandidaten finden (z. B. ein `fsr1`); bisher bewusst vorsichtig.
 - Andere Compiler als GCC sind noch nicht getestet.
 - Aufgeräumt am 04.12.2026: alter Stand in `archive/identifikation-2026-11-27/`, Werkzeuge in `extern/`.
 - Leeren Platzhalter `Semesterprojekt/identifikation/` nach der Sitzung löschen.

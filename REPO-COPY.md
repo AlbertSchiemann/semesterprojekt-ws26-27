@@ -62,3 +62,9 @@ The script concatenates every `<path>.part-aa`, `.part-ab`, … in order, writes
 - `.env` files (the only one was `extern/ROT/.env`, path settings only)
 
 The original lab tree remains the working copy, including `extern/` and the unsplit traces.
+
+## ARISE comparison for aha-mont64 (4 December 2026)
+
+Generated output lives at the original path `Identifikations-Tool/vergleich_arise/` (not under `extern/ROT`; the tool tree stays untracked). It includes the ARISE stdout (`arise_ausgabe.txt`), 32- and 48-bit CoreDSL descriptions, the llvm-objdump input, a check of the hits (`pruefung.txt`), and `pruefe_arise.py`. The large converted Spike trace (`aha-mont64_trace.txt`) is listed in `Identifikations-Tool/.gitignore` and was not left on disk after the run.
+
+The same commit also syncs later Identifikations-Tool work: `identifikation.py`, new `idtool/` modules, `kandidaten.*` and `.dot` graphs under `ergebnisse/`, and the comparison docs.

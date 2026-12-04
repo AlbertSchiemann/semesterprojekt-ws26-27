@@ -48,6 +48,10 @@ Benötigt: RISC-V-GCC und binutils, Spike mit Proxy-Kernel, scons (nur zum Bauen
 | 3 Histogramm | `histogramm.py` | Ausführungen je Adresse und je Befehl zählen |
 | 4 Hot Blocks | `hotblocks.py` | Basic Blocks bilden, Gewicht = Ausführungen × Befehle |
 | 5 Bericht | `bericht.py` | CSV-Dateien und `bericht.md` |
+| 6 Kandidaten | `kandidaten.py` mit `rv32.py`, `datenfluss.py`, `lebendig.py`, `muster.py`, `pruefung.py` | Muster suchen, bewerten, prüfen |
+
+Kandidatensuche: `./identifikation.py kandidaten [NAME]` → `ergebnisse/<name>/kandidaten.md`.
+Erklärung: [docs/handanalyse_0x1038a.md](docs/handanalyse_0x1038a.md), [docs/automatisierung.md](docs/automatisierung.md).
 
 `disassembly.py` liest die Ausgabe von `objdump -d`, `konfig.py` enthält Pfade und Grenzwerte.
 
@@ -98,6 +102,6 @@ D=ergebnisse/aha-mont64/programm.objdump
 
 ## Stand
 
-Schritte 1–5 sind fertig. Für alle 19 Programme stimmen PC-Histogramm, Befehlszahlen, Funktionen
+Schritte 1–6 sind fertig. Für alle 19 Programme stimmen PC-Histogramm, Befehlszahlen, Funktionen
 und Hot Blocks mit der früheren Auswertung über isaac-toolkit überein (geprüft am 04.12.2026).
-Noch offen: Datenflussgraph, Mustersuche, Kandidatenliste. Siehe `docs/naechste_sitzung.md`.
+ARISE-Vergleich: `docs/vergleich_arise.md` (nur `aha-mont64`). Noch offen: VHDL. Siehe `docs/naechste_sitzung.md`.

@@ -7,6 +7,8 @@
   ./identifikation.py trace   [NAME ...]     in Spike ausführen, Trace speichern
   ./identifikation.py analyse [NAME ...]     Histogramme, Hot Blocks, Bericht
   ./identifikation.py alles   [NAME ...]     die drei Schritte nacheinander
+  ./identifikation.py graph NAME ADRESSE     Datenflussgraph eines Hot Blocks, z. B. 0x1038a
+  ./identifikation.py kandidaten [NAME ...]  Kandidaten für neue Befehle suchen (nach "alles")
 
 Ohne NAME werden alle Programme in programme/ bearbeitet.
 Statt eines Namens geht auch der Pfad zu einem eigenen RV32-ELF.
@@ -18,7 +20,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from idtool import bauen, bericht, konfig, trace
+from idtool import bauen, bericht, kandidaten, konfig, muster, trace
 
 
 def programm(angabe):
@@ -67,11 +69,13 @@ def bearbeiten(schritt, eintrag):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("schritt", choices=["pruefen", "liste", "bauen", "trace", "analyse", "alles"])
+    p.add_argument("schritt", choices=["pruefen", "liste", "bauen", "trace", "analyse", "alles", "graph", "kandidaten"])
     p.add_argument("namen", nargs="*")
     p.add_argument("--cc", default=konfig.CC, help="Compiler für den Schritt bauen/alles")
     p.add_argument("--cflags", default=konfig.CFLAGS)
     p.add_argument("--ldflags", default=konfig.LDFLAGS)
+    p.add_argument("--max-groesse", type=int, default=muster.MAX_GROESSE, help="Befehle je Muster")
+    p.add_argument("--befehle", type=int, default=4, help="neue Befehle in der gemeinsamen Auswertung")
     p.add_argument("-j", "--jobs", type=int, default=4, help="Programme gleichzeitig")
     if len(sys.argv) == 1:
         p.print_help()
@@ -82,6 +86,19 @@ def main():
         sys.exit(pruefen())
     if a.schritt == "liste":
         return liste()
+    if a.schritt == "graph":
+        if len(a.namen) != 2:
+            sys.exit("Aufruf: ./identifikation.py graph NAME ADRESSE")
+        return kandidaten.graph_zeigen(a.namen[0], int(a.namen[1], 16))
+    if a.schritt == "kandidaten":
+        namen = a.namen or sorted(x.parent.name for x in konfig.ERGEBNISSE.glob("*/bericht.md"))
+        fehlt = [n for n in namen if not (konfig.TRACES / f"{n}.trace.gz").is_file()]
+        if fehlt:
+            sys.exit(f"Erst ausführen: ./identifikation.py alles {' '.join(fehlt)}")
+        with ProcessPoolExecutor(a.jobs) as pool:
+            for meldung in pool.map(partial(kandidaten.schreiben, max_groesse=a.max_groesse, anzahl=a.befehle), namen):
+                print(meldung, flush=True)
+        return
     if a.schritt == "bauen" or (a.schritt == "alles" and not a.namen):
         bauen.bauen(a.cc, a.cflags, a.ldflags)
         if a.schritt == "bauen":
