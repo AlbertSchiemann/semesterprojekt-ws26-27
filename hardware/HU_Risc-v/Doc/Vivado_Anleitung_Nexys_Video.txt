@@ -1,0 +1,396 @@
+HU_Risc-v auf dem Nexys Video – Schritt für Schritt
+===================================================
+
+Diese Anleitung führt in neun Schritten vom Kursprojekt zum laufenden RISC-V-Prozessor auf
+dem Digilent Nexys Video, auf dem am Ende ein selbst übersetztes Lauflicht läuft. Jeder
+Schritt hat ein Ziel, das Vorgehen und eine Prüfung, an der Sie erkennen, ob der
+Schritt geklappt hat. Erst wenn die Prüfung stimmt, geht es weiter.
+
+Getestet mit Vivado 2023.2 unter Linux mit installierten Digilent-Board-Files (Nexys Video,
+Version 1.2). Internet wird für keinen Schritt gebraucht.
+
+  Schritt  Was passiert                                         Dauer
+  -------  ---------------------------------------------------  ----------
+  1        Arbeitsplatz prüfen                                  5 min
+  2        Vivado-Projekt und Block Design per Skript erzeugen  2 min
+  3        Block Design in der GUI ansehen und verstehen        15 min
+  4        Bitstream erzeugen                                   10 min
+  5        Board anschließen und programmieren                  5 min
+  6        Erstes Programm laden: Hello World                   5 min
+  7        Beispielprojekt Lauflicht bauen und laden            10 min
+  8        Lauflicht verstehen                                  10 min
+  9        Häufige Fehler                                       bei Bedarf
+
+Schritt 1: Arbeitsplatz prüfen
+------------------------------
+
+Ziel: Alles, was die folgenden Schritte brauchen, ist da.
+
+Hardware
+
+- Digilent Nexys Video mit Netzteil (12 V; das Board lässt sich nicht über USB versorgen).
+- Micro-USB-Kabel am Anschluss PROG des Boards. Über dieses eine Kabel laufen JTAG
+  (Programmieren) und die serielle Schnittstelle.
+- Jumper für den Programmiermodus (JP4, siehe Aufdruck auf der Platine) auf JTAG.
+
+Software
+
+- Vivado 2023.2 oder 2024.x mit den Digilent-Board-Files (im Kurs-Pool vorhanden).
+- Optional: RISC-V-Cross-Compiler riscv32-unknown-elf-gcc. Beide Beispielprogramme liegen
+  fertig übersetzt unter prebuilt/software/; der Compiler wird nur gebraucht, wer die
+  Quelltexte ändern will.
+- Python 3 mit pyserial (pip3 install pyserial) für software/uart_loader.py; der Loader
+  zeigt auch die UART-Ausgabe an, ein Terminalprogramm ist nicht nötig.
+
+Kursprojekt
+
+Das Kursprojekt (dieser Ordner mit README.md, prebuilt/, fpga/, software/) liegt in
+einem Verzeichnis, dessen Pfad keine Leerzeichen und keine Umlaute enthält. Alle
+Kommandos in dieser Anleitung werden in diesem Verzeichnis ausgeführt.
+
+Prüfung:
+
+    vivado -version | head -1          # Vivado v2023.2 (oder 2024.x)
+    python3 -c "import serial; print('pyserial ok')"
+    ls prebuilt/I/TopLevel.sv prebuilt/software/hello/instruction_mem.bin fpga/nexys_video/block_design/create_project.tcl
+
+Alle drei Zeilen antworten ohne Fehlermeldung.
+
+Schritt 2: Vivado-Projekt und Block Design per Skript erzeugen
+--------------------------------------------------------------
+
+Ziel: Ein fertiges Vivado-Projekt mit dem Prozessor als Block Design, ohne einen einzigen
+Klick in der GUI.
+
+Vorgehen:
+
+    vivado -mode batch -source fpga/nexys_video/block_design/create_project.tcl
+
+Das Skript läuft etwa eine Minute. Es legt das Projekt unter vivado_proj/ an, holt die
+Netzliste prebuilt/I/TopLevel.sv und die Verilog-Hülle hu_riscv_ip.v hinein, baut das
+Block Design design_1 aus sechs Blöcken, validiert es, erzeugt den HDL-Wrapper und fügt die
+Pin-Zuordnung nexys_video_bd.xdc als Constraint hinzu. Was jeder Block tut, ist Thema von
+Schritt 3.
+
+Prüfung: Die letzten Zeilen der Ausgabe lauten
+
+    ==> Projekt angelegt: .../vivado_proj/hu_riscv_nexys.xpr
+    ==> Oeffnen mit: vivado .../vivado_proj/hu_riscv_nexys.xpr   (Bitstream: -tclargs build)
+
+und davor steht keine Zeile, die mit ERROR: beginnt. Falls doch: Schritt 9.
+
+Schritt 3: Block Design ansehen und verstehen
+---------------------------------------------
+
+Ziel: Sie wissen, was zwischen dem Prozessor und den Pins des Boards liegt und warum.
+
+Vorgehen: Projekt in der GUI öffnen und das Diagramm anzeigen:
+
+    vivado vivado_proj/hu_riscv_nexys.xpr
+
+Flow Navigator → IP INTEGRATOR → Open Block Design. Es erscheint dieses Diagramm:
+
+                         ┌────────────┐  clk_out1 (50 MHz)
+     sys_clock ─────────►│ clk_wiz_0  ├───────────────┬──────────────────────────────┐
+     (100 MHz, Board)    │            │ locked        │                              │
+     reset ──────┬──────►│ resetn     ├────────┐      │                              │
+     (Taster,    │       └────────────┘        │      │   ┌──────────────────────┐   │
+      low-aktiv) │   ┌──────────────────────┐  │      └──►│ clock   hu_riscv_ip_0│   │
+                 └──►│ ext_reset_in         │  │          │         (TopLevel)   │   │
+                     │ dcm_locked ◄─────────┼──┘  ┌──────►│ reset                │   │
+                     │ aux_reset_in ◄───────┼─────┼───────┤ io_END               │   │
+                     │ peripheral_reset ────┼─────┘       │ io_GPO[15:0] ───────►│ xlslice_0 [7:0] ──► led[7:0]
+                     │ proc_sys_reset_0     │             │ io_uart16550_tx ────►│──────────────────► uart16550_tx
+                     └──────────────────────┘             │ io_uart16550_rx ◄────│◄────────────────── uart16550_rx
+                                                          │ io_faultIRQ ◄── 0    │
+                                                          │ io_spi_miso ◄── 0    │  (xlconstant)
+                                                          │ io_i2c_sda_i ◄── 1   │
+                                                          │ io_reset_vector ◄── 0│
+                                                          └──────────────────────┘
+
+Gehen Sie die Blöcke durch. Doppelklick auf einen Block zeigt seine Einstellungen; die
+Nummern in Klammern sind die Abschnitte im Skript create_project.tcl, in denen der Block
+angelegt wird.
+
+Der Prozessor hu_riscv_ip_0 (3.3). Das ist HU_Risc-v, eingefügt als "RTL Module".
+Der Block heißt nicht TopLevel, sondern hu_riscv_ip: Vivado verlangt, dass die oberste
+Datei eines RTL-Moduls Verilog oder VHDL ist, und TopLevel.sv ist SystemVerilog.
+hu_riscv_ip.v ist deshalb eine 1:1-Durchreichung aller Ports in Verilog-2001, plus zwei
+Attribute, die dem IP Integrator sagen, dass clock ein Takt und reset ein
+high-aktiver Reset ist.
+
+Takt clk_wiz_0 (3.1). HU_Risc-v ist für 50 MHz gebaut (Parameter clkHz), das
+Board liefert 100 MHz am Port sys_clock. Der Clocking Wizard teilt herunter. Die
+UART-Baudrate 115200 wird aus clkHz abgeleitet: läuft der Prozessor mit einem anderen
+Takt, kommt auf der seriellen Schnittstelle nur Zeichensalat. Doppelklick → Reiter
+Output Clocks: clk_out1 = 50.000 MHz.
+
+Reset proc_sys_reset_0 (3.2). Der Taster CPU_RESETN (Port reset) ist low-aktiv und
+asynchron, der Prozessor braucht einen high-aktiven, synchronen Reset. Der Processor System
+Reset hält den Reset, solange der Taster gedrückt ist (ext_reset_in) oder der Clocking
+Wizard noch nicht locked meldet (dcm_locked), und noch 16 Takte darüber hinaus.
+peripheral_reset (high-aktiv) geht an den Prozessor; peripheral_aresetn wäre falsch.
+Über aux_reset_in ist außerdem io_END des Prozessors zurückgeführt: schreibt ein Programm
+auf SIMULATION_END (0x64000F04), startet der Prozessor neu und landet im Bootloader.
+
+Konstanten const_zero, const_one, const_reset_vector (3.4). Regel im Block
+Design: jeder Eingang braucht eine Quelle, Ausgänge dürfen offen bleiben. Vier Eingänge
+des Prozessors werden auf dem Nexys Video nicht gebraucht:
+
+  Eingang                Pegel  Bedeutung
+  ---------------------  -----  ----------------------------------------------------------------------
+  io_faultIRQ            0      externer Fehler-Interrupt inaktiv
+  io_spi_miso            0      kein SPI-Gerät angeschlossen
+  io_i2c_sda_i           1      I2C-Datenleitung im Ruhezustand (Open-Drain, high)
+  io_reset_vector[31:0]  0      Start im Bootloader (0x8000_0000 wäre Start direkt im Befehlsspeicher)
+
+Die Ausgänge io_timerIRQ, io_seg, io_an, io_spi_*, io_i2c_* bleiben offen (das
+Board hat keine 7-Segment-Anzeige; SPI und I2C könnten auf einen Pmod-Stecker gelegt werden).
+
+LEDs xlslice_0 (3.5). io_GPO ist 16 Bit breit, das Board hat 8 LEDs. Der Slice
+schneidet Bits 7..0 heraus; sein Ausgang ist der externe Port led[7:0].
+
+UART (3.6). io_uart16550_tx und io_uart16550_rx gehen direkt auf die externen
+Ports uart16550_tx und uart16550_rx.
+
+Wrapper und Constraints (4, 5). Ein Block Design ist selbst kein HDL-Modul. Im Fenster
+Sources steht deshalb design_1_wrapper fett als Top-Modul; Vivado hat es erzeugt, seine
+Ports heißen wie die externen Ports des Diagramms. Unter Constraints → constrs_1 liegt
+nexys_video_bd.xdc, die diese Ports auf FPGA-Pins legt. sys_clock (R4) und reset (G4)
+kennt Vivado schon aus den Board-Files, die übrigen stehen in der XDC:
+
+Die Datei liegt im Projekt unter Constraints → constrs_1. Eine Zeile daraus:
+
+    set_property -dict { PACKAGE_PIN T14 IOSTANDARD LVCMOS25 } [get_ports { led[0] }];
+
+- PACKAGE_PIN T14: der FPGA-Pin, durch die Platine vorgegeben.
+- IOSTANDARD LVCMOS25: Spannungspegel der I/O-Bank, ebenfalls durch die Platine
+  vorgegeben (LEDs 2,5 V, UART 3,3 V, Schalter/Taster 1,2 V). Nicht ändern.
+- get_ports { led[0] }: der Portname des Top-Moduls, also des externen Ports im Block
+  Design. Stimmt er nicht exakt (Groß-/Kleinschreibung, Index), meldet Vivado eine Critical
+  Warning und der Pin bleibt unbelegt.
+- Die vollständige Liste aller Pins des Boards steht in fpga/nexys_video/Nexys-Video-Master.xdc;
+  dort nennt der Kommentar Sch=led[0] hinter jeder Zeile den Netznamen im Digilent-Schaltplan.
+
+Was ist wohin verbunden:
+
+  Board                    Pin                              Port im Block Design  Herkunft der Pinzuordnung  Prozessor
+  -----------------------  -------------------------------  --------------------  -------------------------  ------------------------------------------
+  Quarz 100 MHz            R4                               sys_clock             Board-Files                clk_wiz_0 → clock (50 MHz)
+  Taster CPU_RESETN        G4                               reset                 Board-Files                clk_wiz_0/resetn, proc_sys_reset_0 → reset
+  LED0..LED7               T14 T15 T16 U16 V15 W16 W15 Y13  led[7:0]              XDC                        io_GPO[7:0] über xlslice_0
+  USB-UART, FTDI empfängt  AA19                             uart16550_tx          XDC                        io_uart16550_tx
+  USB-UART, FTDI sendet    V18                              uart16550_rx          XDC                        io_uart16550_rx
+
+Beim UART sind die Netznamen im Schaltplan aus Sicht des FTDI-Chips benannt (uart_rx_out,
+uart_tx_in). Der Sendeausgang des Prozessors muss an uart_rx_out (AA19); die
+mitgelieferte XDC macht das richtig.
+
+Prüfung: Werkzeugleiste des Diagramms → Validate Design (F6) meldet
+Validation successful. Sie können für jeden der fünf externen Ports sagen, an welchem
+Pin er hängt und woher Vivado das weiß.
+
+Schritt 4: Bitstream erzeugen
+-----------------------------
+
+Ziel: Die Datei, die das FPGA in HU_Risc-v verwandelt.
+
+Vorgehen: Flow Navigator → PROGRAM AND DEBUG → Generate Bitstream. Die Frage, ob
+Synthese und Implementierung vorher laufen sollen, mit Yes beantworten; im Dialog
+Launch Runs die Anzahl Jobs auf die Zahl der CPU-Kerne stellen → OK. Beim ersten Mal
+erzeugt Vivado vorher die Ausgabeprodukte des Block Designs (Dialog *Generate Output
+Products*, Standardwerte lassen, Generate). Fortschritt oben rechts und im Fenster
+Design Runs; rechnen Sie mit 5–10 Minuten. Am Ende Bitstream Generation Completed →
+Open Implemented Design.
+
+Ohne GUI geht dasselbe mit vivado -mode batch -source
+fpga/nexys_video/block_design/create_project.tcl -tclargs build (Schritt 2 und 4 in einem).
+
+Prüfung:
+
+- Fenster Messages: keine Critical Warnings. Nicht harmlos wären port ... not found
+  (Name in der XDC falsch) oder Meldungen zu unbelegten Pins.
+- Report Timing Summary (im Implemented Design): WNS (Worst Negative Slack) ist
+  positiv, All user specified timing constraints are met. Referenz aus dem Testlauf dieser
+  Anleitung: WNS = +3,13 ns bei 20 ns Periode, also reichlich Reserve.
+- Report Utilization: Referenz 3425 LUTs, 1642 Flipflops, 64 Block-RAM-Kacheln
+  (Befehls- und Datenspeicher je 128 KiB), 0 DSPs; unter 3 % der Logik und 18 % des
+  Block-RAMs des XC7A200T.
+- Die Datei vivado_proj/hu_riscv_nexys.runs/impl_1/design_1_wrapper.bit existiert.
+
+Schritt 5: Board anschließen und programmieren
+----------------------------------------------
+
+Ziel: HU_Risc-v läuft auf dem FPGA.
+
+Vorgehen:
+
+1. Board einschalten, USB-Kabel an PROG, Programmiermodus-Jumper auf JTAG.
+2. Flow Navigator → PROGRAM AND DEBUG → Open Hardware Manager.
+3. Grüner Balken → Open target → Auto Connect. Nach einigen Sekunden erscheint
+   xc7a200t_0 im Fenster Hardware.
+4. Program device → die .bit-Datei des Projekts ist bereits eingetragen → Program.
+5. Nach ca. 10 s leuchtet die LED DONE. Der Prozessor läuft.
+
+Der Bitstream geht beim Ausschalten verloren; nach jedem Einschalten neu programmieren.
+
+Prüfung: Die LED DONE leuchtet. Die acht Benutzer-LEDs sind aus (GPO ist nach dem
+Reset 0).
+
+Schritt 6: Erstes Programm laden: Hello World
+---------------------------------------------
+
+Ziel: Der Weg vom C-Quelltext in den laufenden Prozessor funktioniert, und damit auch
+Takt, Reset, UART-Verdrahtung und Baudrate.
+
+Direkt nach dem Programmieren (und nach jedem Druck auf CPU_RESETN) läuft der Bootloader aus
+dem BootROM. Er sendet ein B über die serielle Schnittstelle und wartet auf ein Programm:
+erst einen Rahmen IMEM + Länge + Befehlsworte, dann DMEM + Länge + Datenbytes. Beide
+quittiert er (I bzw. O), dann springt er nach 0x8000_0000. software/uart_loader.py schickt
+genau das und zeigt danach die UART-Ausgabe des Programms im selben Fenster an. Ein
+separates Terminalprogramm wird nicht gebraucht.
+
+Vorgehen: Der FT2232 auf dem Board meldet sich am PC als zwei serielle Ports
+hintereinander; der zweite davon ist die UART. Welche Nummern das sind, hängt davon ab,
+was sonst noch am Rechner steckt: ohne andere USB-Seriell-Geräte /dev/ttyUSB0 und
+/dev/ttyUSB1 (UART = ttyUSB1), sonst z. B. ttyUSB2 und ttyUSB3 (UART = ttyUSB3). Deshalb
+vor und nach dem Anstecken des Boards nachsehen:
+
+    ls /dev/ttyUSB*
+
+Die beiden neu hinzugekommenen Einträge gehören zum Board, der höhere ist die UART. Diese
+Nummer in allen folgenden Kommandos an Stelle von /dev/ttyUSB1 einsetzen. Dann:
+
+    python3 software/uart_loader.py prebuilt/software/hello --port /dev/ttyUSB1
+
+prebuilt/software/hello/ enthält das fertig übersetzte Programm (instruction_mem.bin und
+data_mem.bin, gebaut für RV32I). Der Quelltext liegt in software/hello/; wer ihn ändert,
+übersetzt mit make -C software/hello neu und lädt dann aus software/hello.
+
+Falls der Loader bei Waiting for 'I' hängt: CPU_RESETN drücken, damit der Bootloader
+frisch wartet, und den Loader neu starten.
+
+Prüfung: Die Quittung I nach dem ersten Rahmen ist das Lebenszeichen des Bootloaders: Sie
+kommt nur, wenn Takt, Baudrate und TX/RX-Verdrahtung stimmen. Die vollständige Ausgabe:
+
+    [HOST] Sending IMEM (... bytes)...
+    [HOST] Waiting for 'I'...
+    [HOST] Sending DMEM (... bytes)...
+    [HOST] Waiting for 'O'...
+    RISC-V Processor from the Humboldt-University of Berlin
+    Dep. of Computer Eng.
+    Hallo From Main
+
+Danach schreibt das Programm auf SIMULATION_END, io_END geht auf 1, der Processor System
+Reset startet den Prozessor neu und der Bootloader meldet sich mit einem neuen B. Loader
+mit Strg-C beenden.
+
+Schritt 7: Beispielprojekt Lauflicht bauen und laden
+----------------------------------------------------
+
+Ziel: Ein Programm, das die Hardware sichtbar benutzt: ein Lichtpunkt wandert über die
+acht LEDs hin und her, nach jeder Runde kommt eine Zeile über die UART.
+
+Vorgehen:
+
+    python3 software/uart_loader.py prebuilt/software/lauflicht --port /dev/ttyUSB1
+
+Auch hier liegt das fertige Programm unter prebuilt/software/lauflicht/, der Quelltext in
+software/lauflicht/ (neu übersetzen: make -C software/lauflicht, dann aus software/lauflicht
+laden).
+
+Prüfung: Nach den vier [HOST]-Zeilen erscheint HU_Risc-v Lauflicht: 100 ms pro
+Schritt, der Lichtpunkt läuft von LED0 nach LED7 und zurück, und etwa alle 1,5 Sekunden
+kommt Runde 1, Runde 2, … Das Programm läuft endlos; Loader mit Strg-C beenden, das
+Lauflicht läuft weiter. CPU_RESETN beendet es (zurück zum Bootloader, B).
+
+Schritt 8: Lauflicht verstehen
+------------------------------
+
+Ziel: Sie wissen, wie ein Programm den Prozessor benutzt: Peripherie über Adressen,
+Zeit über den Timer.
+
+Der Quelltext in software/lauflicht/ besteht aus fünf Dateien:
+
+  Datei             Zweck
+  ----------------  -------------------------------------------------------------------------------
+  main.c            das Lauflicht
+  start.S           Einsprung _start: Stackpointer setzen, UART auf 115200 Baud, main aufrufen
+  linker_script.ld  Code nach 0x8000_0000 (Befehlsspeicher), Daten nach 0x0000_0000 (Datenspeicher)
+  mini_printf.c/.h  mini_printf über die UART (%d %u %x %s %c)
+  Makefile          übersetzt alles und erzeugt instruction_mem.bin + data_mem.bin für den Loader
+
+Peripherie ist Speicher. HU_Risc-v hat keine speziellen I/O-Befehle; jedes Gerät liegt
+an einer Adresse. Ein Zeiger auf diese Adresse, volatile, damit der Compiler den Zugriff
+nicht wegoptimiert:
+
+    #define GPO       (*(volatile uint32_t*)0x64000FF8u)   // 16 Bit Ausgang, Bits 0..7 = LEDs
+    #define MTIME_LO  (*(volatile uint32_t*)0x0200BFF8u)   // Timer, untere 32 Bit
+    #define MTIME_HI  (*(volatile uint32_t*)0x0200BFFCu)   // Timer, obere 32 Bit
+
+GPO = 1u << pos; schaltet genau eine LED ein. Der Weg vom Schreibbefehl zur LED:
+Prozessor → io_GPO[15:0] → xlslice_0 → Port led[7:0] → XDC → Pins T14…Y13.
+
+Zeit kommt vom Timer. mtime ist ein 64-Bit-Zähler des ACLINT, der mit 1 MHz zählt
+(50 MHz Takt geteilt durch timerTickCompare = 50). delay_ms() liest ihn und wartet, bis
+er um ms · 1000 weiter ist. Die Schleife in mtime() liest beide Hälften so lange, bis die
+obere sich zwischen zwei Lesungen nicht geändert hat; sonst wäre der Wert beim Überlauf der
+unteren Hälfte falsch. Eine Warteschleife mit nop (wie in hello) ginge auch, hinge dann
+aber von Takt und Compiler-Optimierung ab.
+
+Kein SIMULATION_END. Hello World beendet sich damit und löst über io_END einen Reset
+aus. Das Lauflicht darf das nicht, sonst wäre es nach einem Schritt wieder weg.
+
+Speicherkarte für eigene Programme (alle Konfigurationen):
+
+  Adresse      Was
+  -----------  -----------------------------------------------------------------------------------
+  0x0000_0000  Datenspeicher (der Bootloader lädt maximal 32 KiB), Stack wächst von 0x8000 abwärts
+  0x8000_0000  Befehlsspeicher (128 KiB)
+  0x0200_0000  ACLINT: mtime bei +0xBFF8, mtimecmp bei +0x4000
+  0x6400_0FF8  GPO, 16 Bit
+  0x6400_0F04  SIMULATION_END: ein Schreibzugriff löst den Reset aus
+  0x6900_0000  UART 16550 (THR +0, LSR +0x14)
+
+Schritt 9: Häufige Fehler
+-------------------------
+
+  Symptom                                                           Ursache / Abhilfe
+  ----------------------------------------------------------------  ---------------------------------------------------------------------------------------------------------------------------------
+  Skript (Schritt 2) bricht ab: Netzliste ... fehlt                 Konfiguration aus HU_RISCV_CFG gibt es nicht unter prebuilt/. Name prüfen.
+  Skript bricht ab: board_part ... not found                        Digilent-Board-Files fehlen in dieser Vivado-Installation (Vivado Store oder data/boards/board_files).
+  Fehler filemgmt 56-195 ... SystemVerilog                          Es wurde versucht, TopLevel direkt als Modul einzufügen statt über hu_riscv_ip.v (Schritt 3).
+  Validate: Critical Warning ... input pin ... is not connected     Ein Eingang von hu_riscv_ip_0 ohne Quelle (Schritt 3, Konstanten).
+  Validate: Polaritäts-Warnung am Reset                             peripheral_aresetn statt peripheral_reset verwendet. HU_Risc-v braucht den high-aktiven.
+  Critical Warning: ... port 'led[0]' not found beim Lesen der XDC  Externer Port im Block Design heißt anders. Port umbenennen (F2) und Wrapper neu erzeugen lassen.
+  [DRC NSTD-1] / [DRC UCIO-1] beim Bitstream                        Ein Port hat keinen Pin oder keinen IOSTANDARD. Alle fünf Ports gegen die XDC prüfen.
+  Hardware Manager findet kein Target                               USB-Kabel nicht an PROG, Jumper nicht auf JTAG, Board aus.
+  Loader zeigt Zeichensalat                                         Baudrate (115200) oder Takt falsch: clk_out1 muss 50 MHz sein.
+  Gar keine Ausgabe                                                 TX/RX vertauscht (AA19 muss uart16550_tx sein), falscher ttyUSB-Port (Schritt 6: ls /dev/ttyUSB*, der höhere der beiden neuen), ein anderes Programm hält den Port (z. B. ein zweiter Loader).
+  Loader hängt bei Waiting for 'I'                                  Bootloader lief nicht (CPU_RESETN drücken, dann Loader starten) oder Takt/Baudrate stimmen nicht (clk_out1 muss 50 MHz sein).
+  Prozessor startet nach Reset nicht (kein B)                       io_reset_vector nicht 0, oder reset dauerhaft aktiv: dcm_locked am locked des Clocking Wizard? ext_reset_in am Port reset?
+  Lauflicht läuft, aber zu schnell/langsam                          clk_out1 ist nicht 50 MHz; mtime zählt dann nicht mit 1 MHz.
+  Programm läuft nur einen Moment, dann wieder B                    Das Programm schreibt auf SIMULATION_END (siehe Hello World).
+  make: riscv32-unknown-elf-gcc: command not found                  Cross-Compiler nicht im PATH. make PREFIX=/pfad/zur/toolchain/bin/riscv32-unknown-elf-.
+  make: unrecognized opcode oder Illegal-Instruction auf dem Board  ARCH passt nicht zur Konfiguration: rv32i_zicsr für I, rv32im_zba_zbb_zbc_zbs_zicsr für IMB.
+
+Weiterführend
+-------------
+
+- Andere Konfiguration: HU_RISCV_CFG=IMB beim Skriptaufruf in Schritt 2
+  (Multiplikation/Division und Bit-Manipulation; dieselbe Portliste, Block Design und Hülle
+  unverändert). Programme dann mit ARCH=rv32im_zba_zbb_zbc_zbs_zicsr übersetzen.
+- Eigene Konfiguration: sbt "runMain hu_riscv.TopLevel <Name>", siehe README (einmalig
+  Internet für die Chisel-Abhängigkeiten), Ergebnis nach prebuilt/<Name>/ kopieren.
+- Ein Schalter als Eingang: Schalter SW0 soll entscheiden, ob der Prozessor im
+  Bootloader (0) oder direkt im Befehlsspeicher (0x8000_0000) startet. Im Skript, Abschnitt
+  3.4, const_reset_vector durch einen 31-Bit-Nullblock plus Concat (xlconcat)
+  ersetzen, dessen In1 ein neuer externer Port sw0 ist; dout an io_reset_vector. In
+  der XDC die Zeile für sw0 einkommentieren (PACKAGE_PIN E22 IOSTANDARD LVCMOS12), Skript
+  neu laufen lassen. Dasselbe Muster, Port anlegen + Zeile in der XDC, gilt für jeden Pin aus
+  fpga/nexys_video/Nexys-Video-Master.xdc.
+- Schnellerer Takt: CLKOUT1_REQUESTED_OUT_FREQ im Skript ändern und clkHz in
+  TopParams.scala gleich setzen, dann neu generieren. Die Timing-Reserve (WNS) zeigt, wie
+  weit das geht.
+- Ohne Block Design: fpga/nexys_video/rtl_wrapper/ enthält einen handgeschriebenen
+  Verilog-Wrapper mit eigener Reset-Logik plus XDC für den klassischen RTL-Weg.

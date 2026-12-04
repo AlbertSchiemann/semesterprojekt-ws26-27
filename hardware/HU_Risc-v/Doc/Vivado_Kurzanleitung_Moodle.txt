@@ -1,0 +1,64 @@
+HU_Risc-v auf dem Nexys Video – Kurzanleitung
+
+Ziel: Der RISC-V-Prozessor HU_Risc-v kommt als Block Design auf das Digilent Nexys Video, dann wird ein Lauflicht über UART geladen. Die ausführliche Fassung mit Erklärungen ist Doc/Vivado_Anleitung_Nexys_Video.txt im Kursprojekt. Getestet mit Vivado 2023.2 (Linux).
+
+Sie brauchen: das Kursprojekt in einem Verzeichnis ohne Leerzeichen/Umlaute, Vivado mit Digilent-Board-Files, Python 3 mit pyserial (pip3 install pyserial; der Loader zeigt auch die UART-Ausgabe an, ein Terminalprogramm ist nicht nötig). Nexys Video mit 12-V-Netzteil, Micro-USB am Anschluss PROG, Jumper JP4 auf JTAG.
+Alle Kommandos werden im Kursprojekt-Verzeichnis ausgeführt.
+
+1. VIVADO-PROJEKT UND BLOCK DESIGN ERZEUGEN
+  vivado -mode batch -source fpga/nexys_video/block_design/create_project.tcl
+Dauer ca. 1 Minute. Ergebnis: vivado_proj/hu_riscv_nexys.xpr mit dem fertigen, validierten Block Design, HDL-Wrapper und Pin-Zuordnung. Letzte Zeile der Ausgabe: "==> Projekt angelegt: ...". Keine Zeile darf mit ERROR: beginnen.
+Das Skript verwendet drei Dateien: prebuilt/I/TopLevel.sv (der Prozessor), fpga/nexys_video/block_design/hu_riscv_ip.v (Verilog-Hülle, weil Vivado keine SystemVerilog-Datei als oberste Datei eines RTL-Moduls zulässt) und nexys_video_bd.xdc (Pins für LEDs und UART).
+
+2. BLOCK DESIGN ANSEHEN
+  vivado vivado_proj/hu_riscv_nexys.xpr
+IP Integrator -> Open Block Design. Sechs Blöcke, fünf Ports:
+  clk_wiz_0           100 MHz vom Board (sys_clock) -> 50 MHz clk_out1; der Prozessor ist für 50 MHz gebaut, davon hängt die UART-Baudrate ab
+  proc_sys_reset_0    Taster CPU_RESETN (Port reset, low-aktiv) -> peripheral_reset (high-aktiv) an den Prozessor; io_END des Prozessors geht auf aux_reset_in (Neustart bei SIMULATION_END)
+  hu_riscv_ip_0       der Prozessor (TopLevel in der Verilog-Hülle)
+  const_zero/one/reset_vector   feste Pegel für io_faultIRQ=0, io_spi_miso=0, io_i2c_sda_i=1, io_reset_vector=0 (jeder Eingang braucht eine Quelle)
+  xlslice_0           io_GPO[7:0] -> Port led[7:0]
+  Ports uart16550_tx / uart16550_rx direkt vom Prozessor
+Validate Design (F6) meldet "Validation successful".
+Pins: sys_clock R4 und reset G4 aus den Board-Files; led T14 T15 T16 U16 V15 W16 W15 Y13, uart16550_tx AA19, uart16550_rx V18 aus der XDC. Der Portname in get_ports muss exakt dem Portnamen im Block Design entsprechen.
+
+3. BITSTREAM
+GUI: Program and Debug -> Generate Bitstream -> Synthese/Implementierung mit "Yes" starten (Dialog "Generate Output Products": Generate). Dauer 5-10 min.
+Oder ohne GUI, Schritt 1 und 3 in einem:
+  vivado -mode batch -source fpga/nexys_video/block_design/create_project.tcl -tclargs build
+Prüfen: Messages ohne Critical Warnings; Report Timing Summary: WNS positiv (Referenz +3,1 ns). Datei: vivado_proj/hu_riscv_nexys.runs/impl_1/design_1_wrapper.bit
+
+4. BOARD PROGRAMMIEREN
+- Board an, USB an PROG, Jumper auf JTAG
+- Open Hardware Manager -> Open target -> Auto Connect -> Program device -> Program
+- LED DONE leuchtet nach ca. 10 s. Der Bitstream geht beim Ausschalten verloren.
+
+5. HELLO WORLD LADEN
+Der FT2232 meldet zwei serielle Ports hintereinander, der zweite ist die UART. Die Nummern hängen davon ab, was sonst am Rechner steckt (ttyUSB0/1, ttyUSB2/3, ...): ls /dev/ttyUSB* vor und nach dem Anstecken vergleichen, der höhere der beiden neuen Einträge ist die UART; diesen statt /dev/ttyUSB1 einsetzen. Nach dem Programmieren und nach jedem CPU_RESETN wartet der Bootloader auf ein Programm; der Loader schickt es und zeigt danach die UART-Ausgabe an.
+  python3 software/uart_loader.py prebuilt/software/hello --port /dev/ttyUSB1
+(fertig übersetzt für RV32I; Quelltext in software/hello/, neu übersetzen mit make -C software/hello, braucht riscv32-unknown-elf-gcc)
+Die Quittung "I" nach dem ersten Rahmen ist das Lebenszeichen des Bootloaders (Takt, Baudrate, TX/RX stimmen). Erwartete Ausgabe nach den vier [HOST]-Zeilen: "RISC-V Processor from the Humboldt-University of Berlin ... Hallo From Main". Danach startet der Prozessor über SIMULATION_END neu und meldet wieder "B". Loader mit Strg-C beenden.
+Hängt der Loader bei "Waiting for 'I'": CPU_RESETN drücken, Loader neu starten.
+
+6. LAUFLICHT
+  python3 software/uart_loader.py prebuilt/software/lauflicht --port /dev/ttyUSB1
+Ein Lichtpunkt wandert über LED0..LED7 und zurück, pro Runde eine Zeile "Runde n" über UART. Läuft endlos (kein SIMULATION_END); CPU_RESETN beendet es.
+So spricht das Programm die Hardware an (software/lauflicht/main.c):
+  #define GPO      (*(volatile uint32_t*)0x64000FF8u)   GPO-Register, Bits 0..7 = LEDs
+  #define MTIME_LO (*(volatile uint32_t*)0x0200BFF8u)   Timer mtime, zählt mit 1 MHz
+  GPO = 1u << pos;                                       eine LED ein
+
+7. HÄUFIGE FEHLER
+- Skript bricht ab "Netzliste ... fehlt": HU_RISCV_CFG nennt eine Konfiguration, die nicht unter prebuilt/ liegt.
+- Skript bricht ab "board_part ... not found": Digilent-Board-Files fehlen in Vivado.
+- Validate: "input pin ... is not connected": ein Eingang ohne Quelle (Schritt 2, Konstanten).
+- "port 'led[0]' not found": Port im Block Design heißt anders als in der XDC.
+- DRC NSTD-1 / UCIO-1: ein Port ohne Pin, alle fünf Ports gegen die XDC prüfen.
+- Loader zeigt Zeichensalat oder bekommt kein "I": clk_out1 nicht 50 MHz oder Baudrate falsch.
+- Keine Ausgabe: falscher ttyUSB-Port (ls /dev/ttyUSB*, der höhere der beiden neuen), oder ein anderes Programm hält den Port.
+- Loader hängt bei "Waiting for 'I'": vorher CPU_RESETN drücken, dann Loader neu starten.
+- Kein "B" nach Reset: dcm_locked an locked? ext_reset_in am Port reset? peripheral_reset (nicht aresetn) am Prozessor?
+- Lauflicht zu schnell/langsam: clk_out1 nicht 50 MHz, mtime zählt dann nicht mit 1 MHz.
+- make: "riscv32-unknown-elf-gcc: command not found": Toolchain nicht im PATH, make PREFIX=/pfad/bin/riscv32-unknown-elf-
+
+Weiterführend: HU_RISCV_CFG=IMB vor den Skriptaufruf setzt die Konfiguration mit Multiplikation/Division und Bit-Manipulation ein (gleiche Portliste); Programme dann mit make ARCH=rv32im_zba_zbb_zbc_zbs_zicsr übersetzen. Eigene Konfigurationen: sbt "runMain hu_riscv.TopLevel <Name>", siehe README.
