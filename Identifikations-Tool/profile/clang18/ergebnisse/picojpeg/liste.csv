@@ -1,0 +1,14 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = (rs1 << 1) + (rs2 + -412);,,120348,3.49,1.036209,2,2,Addierer/Vergleicher,ja,1,1.036209,3,addi slli add,1,(rs1 << (32'h00000001 & 32'd31)) + (rs2 + 32'hfffffe64),0x10708 0x1070c 0x1070e
+2,k2,"rs1, rs2 -> rd",rd = (rs1 * rs2) >> 8;,,86016,2.50,1.025615,4,2,Multiplizierer,,2,1.063738,2,mul srli,4,(rs1 * rs2) >> (32'h00000008 & 32'd31),0x10c9a 0x10c9e
+3,k3,"rs1, rs2 -> rd",rd = (rs1 << 1) + rs2;,,69210,2.01,1.020508,2,2,Addierer/Vergleicher,,,,2,slli add,2,(rs1 << (32'h00000001 & 32'd31)) + rs2,0x1070c 0x1070e
+4,k4,"rs1, rs2 -> rd",rd = rs2 + (rs1 + -412);,,60174,1.75,1.017783,2,2,Addierer/Vergleicher,,,,2,addi add,1,rs2 + (rs1 + 32'hfffffe64),0x10708 0x1070e
+5,k5,"rs1, rs2 -> rd",rd = (((uint32_t)((int32_t)(rs2 << 16) >> 16) * rs1) + 128) >> 8;,,53376,1.55,1.015742,4,5,Multiplizierer,,3,1.081568,5,slli srai mul addi srli,9,(($unsigned($signed((rs2 << (32'h00000010 & 32'd31))) >>> (32'h00000010 & 32'd31)) * rs1) + 32'h00000080) >> (32'h00000008 & 32'd31),0x10926 0x10928 0x1092a 0x1092e 0x10932
+6,k6,"rs1, rs2 -> rd",rd = (((uint32_t)((int32_t)rs1 >> 16) * rs2) + 128) >> 8;,,47520,1.38,1.013991,4,4,Multiplizierer,,,,4,srai mul addi srli,10,(($unsigned($signed(rs1) >>> (32'h00000010 & 32'd31)) * rs2) + 32'h00000080) >> (32'h00000008 & 32'd31),0x10928 0x1092a 0x1092e 0x10932
+7,k7,"rs1, rs2 -> rd",rd = rs1 - (rs2 >> 8);,,46176,1.34,1.013590,2,2,Addierer/Vergleicher,,,,2,srli sub,4,rs1 - (rs2 >> (32'h00000008 & 32'd31)),0x10cba 0x10cbc
+8,k8,rs1 -> rd,rd = (rs1 + -412) + 128;,,43008,1.25,1.012645,2,2,Addierer/Vergleicher,,4,1.096376,2,addi addi,2,(rs1 + 32'hfffffe64) + 32'h00000080,0x10c84 0x10c88
+9,k9,"rs1, rs2 -> rd",rd = rs1 + (rs2 >> 8);,,43008,1.25,1.012645,2,2,Addierer/Vergleicher,,,,2,srli add,2,rs1 + (rs2 >> (32'h00000008 & 32'd31)),0x10c9e 0x10ca2
+10,k10,"rs1, rs2 -> rd",rd = (rs1 + (rs2 >> 8)) + -179;,,43008,1.25,1.012645,2,3,Addierer/Vergleicher,,,,3,srli add addi,1,(rs1 + (rs2 >> (32'h00000008 & 32'd31))) + 32'hffffff4d,0x10c9e 0x10ca2 0x10ca4
+11,k11,"rs1, rs2 -> rd",rd = (rs1 + (rs2 >> 8)) + -227;,,43008,1.25,1.012645,2,3,Addierer/Vergleicher,,,,3,srli add addi,1,(rs1 + (rs2 >> (32'h00000008 & 32'd31))) + 32'hffffff1d,0x1105a 0x1105e 0x11060
+12,k12,"rs1, rs2 -> rd",rd = (rs1 - (rs2 >> 8)) + 44;,,43008,1.25,1.012645,2,3,Addierer/Vergleicher,,,,3,srli sub addi,1,(rs1 - (rs2 >> (32'h00000008 & 32'd31))) + 32'h0000002c,0x11040 0x11042 0x11044
+13,k13,"rs1, rs2 -> rd",rd = ((uint32_t)((int32_t)(rs2 << 16) >> 16) * rs1) + 128;,,40032,1.16,1.011760,4,4,Multiplizierer,,,,4,slli srai mul addi,9,($unsigned($signed((rs2 << (32'h00000010 & 32'd31))) >>> (32'h00000010 & 32'd31)) * rs1) + 32'h00000080,0x10926 0x10928 0x1092a 0x1092e

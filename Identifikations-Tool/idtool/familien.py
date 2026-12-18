@@ -10,8 +10,8 @@ Erlaubt ist höchstens EINE freie Konstante je Befehl; weitere müssen daraus fo
 from . import muster, rv32
 
 MAX_BITS = 7                      # so viele Bit hat das Feld funct7 eines R-Typ-Befehls
-KOMMUTATIV = {"add", "and", "or", "xor", "mul", "mulh", "mulhu"}
-SCHIEBEN = {"sll", "srl", "sra"}
+KOMMUTATIV = {"add", "and", "or", "xor", "mul", "mulh", "mulhu", "xnor", "max", "maxu", "min", "minu"}
+SCHIEBEN = {"sll", "srl", "sra", "rol", "ror", "bclr", "bext", "binv", "bset"}   # 2. Operand: 5 Bit
 
 
 def baum(graph, treffer):
@@ -88,7 +88,7 @@ def parameter(vektoren, schiebe):
     return (texte, sorted(set(k)), bits) if bits <= MAX_BITS else None
 
 
-def als_c(gestalt, texte):
+def als_c(gestalt, texte, formel=muster.c_ausdruck):
     """C-Ausdruck aus der Gestalt; die Konstanten werden der Reihe nach eingesetzt."""
     rest = iter(texte)
     pos = 0
@@ -107,7 +107,7 @@ def als_c(gestalt, texte):
             pos += 1
             teile.append(lies())
         pos += 1
-        return muster.c_ausdruck(wort, teile)
+        return formel(wort, teile)
 
     return muster.aussen_ohne_klammer(lies())
 
@@ -137,7 +137,8 @@ def aufwand(familie):
     teile = []
     if any(o.startswith("mul") for o in ops):
         teile.append("Multiplizierer")
-    if ops & {"add", "sub", "neg", "slt", "sltu", "seqz", "snez", "sltz", "sgtz"}:
+    if ops & {"add", "sub", "neg", "slt", "sltu", "seqz", "snez", "sltz", "sgtz",
+              "sh1add", "sh2add", "sh3add", "max", "maxu", "min", "minu", "clz", "ctz", "cpop"}:
         teile.append("Addierer/Vergleicher")
     if ops & SCHIEBEN:
         teile.append("Shifter mit wählbarem k")
@@ -169,6 +170,6 @@ def bilden(bloecke, treffer_je_block):
             je_block.setdefault(nr, []).append(t)
         texte, werte, bits = p
         familien.append({"gestalt": gestalt, "c": als_c(gestalt, texte), "werte": werte, "bits": bits,
-                         "je_block": je_block, "texte": texte,
+                         "je_block": je_block, "texte": texte, "ist_weite": schiebe[texte.index("k")],
                          "beispiele": [(z[1][texte.index("k")], bloecke[nr][1], t, z) for nr, t, z in liste]})
     return familien, rest

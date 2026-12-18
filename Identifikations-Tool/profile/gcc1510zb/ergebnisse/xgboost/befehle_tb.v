@@ -1,0 +1,71 @@
+`timescale 1ns/1ns
+module befehle_tb;
+  integer fehler = 0;
+  reg [31:0] xgboost_k1_rs1;
+  reg [31:0] xgboost_k1_rs2;
+  wire [31:0] xgboost_k1_rd;
+  xgboost_k1 u_xgboost_k1 (.rs1(xgboost_k1_rs1), .rs2(xgboost_k1_rs2), .rd(xgboost_k1_rd));
+  reg [31:0] xgboost_k2_rs1;
+  reg [31:0] xgboost_k2_rs2;
+  wire [31:0] xgboost_k2_rd;
+  xgboost_k2 u_xgboost_k2 (.rs1(xgboost_k2_rs1), .rs2(xgboost_k2_rs2), .rd(xgboost_k2_rd));
+  task pruefe; input [31:0] ist, soll;
+    if (ist !== soll) begin fehler = fehler + 1; $display("FEHLER %h statt %h bei %0t", ist, soll, $time); end
+  endtask
+  initial begin
+    xgboost_k1_rs1 = 32'h00000000; xgboost_k1_rs2 = 32'h00000000; #1; pruefe(xgboost_k1_rd, 32'h00000001);
+    xgboost_k1_rs1 = 32'h00000000; xgboost_k1_rs2 = 32'h80000000; #1; pruefe(xgboost_k1_rd, 32'h80000001);
+    xgboost_k1_rs1 = 32'h00000001; xgboost_k1_rs2 = 32'h00000002; #1; pruefe(xgboost_k1_rd, 32'h00000004);
+    xgboost_k1_rs1 = 32'h00000001; xgboost_k1_rs2 = 32'hffffffff; #1; pruefe(xgboost_k1_rd, 32'h00000001);
+    xgboost_k1_rs1 = 32'h00000002; xgboost_k1_rs2 = 32'h7fffffff; #1; pruefe(xgboost_k1_rd, 32'h80000002);
+    xgboost_k1_rs1 = 32'h0000001f; xgboost_k1_rs2 = 32'h00000001; #1; pruefe(xgboost_k1_rd, 32'h00000021);
+    xgboost_k1_rs1 = 32'h0000001f; xgboost_k1_rs2 = 32'h80000001; #1; pruefe(xgboost_k1_rd, 32'h80000021);
+    xgboost_k1_rs1 = 32'h7fffffff; xgboost_k1_rs2 = 32'h0000001f; #1; pruefe(xgboost_k1_rd, 32'h8000001f);
+    xgboost_k1_rs1 = 32'h80000000; xgboost_k1_rs2 = 32'h00000000; #1; pruefe(xgboost_k1_rd, 32'h80000001);
+    xgboost_k1_rs1 = 32'h80000000; xgboost_k1_rs2 = 32'h80000000; #1; pruefe(xgboost_k1_rd, 32'h00000001);
+    xgboost_k1_rs1 = 32'h80000001; xgboost_k1_rs2 = 32'h00000002; #1; pruefe(xgboost_k1_rd, 32'h80000004);
+    xgboost_k1_rs1 = 32'h80000001; xgboost_k1_rs2 = 32'hffffffff; #1; pruefe(xgboost_k1_rd, 32'h80000001);
+    xgboost_k1_rs1 = 32'hffffffff; xgboost_k1_rs2 = 32'h7fffffff; #1; pruefe(xgboost_k1_rd, 32'h7fffffff);
+    xgboost_k1_rs1 = 32'hd8f16adf; xgboost_k1_rs2 = 32'hcd613e30; #1; pruefe(xgboost_k1_rd, 32'ha652a910);
+    xgboost_k1_rs1 = 32'ha6cecc1b; xgboost_k1_rs2 = 32'h612e7696; #1; pruefe(xgboost_k1_rd, 32'h07fd42b2);
+    xgboost_k1_rs1 = 32'h6ec9d286; xgboost_k1_rs2 = 32'h9b810e76; #1; pruefe(xgboost_k1_rd, 32'h0a4ae0fd);
+    xgboost_k1_rs1 = 32'h3a902931; xgboost_k1_rs2 = 32'h9755d4c1; #1; pruefe(xgboost_k1_rd, 32'hd1e5fdf3);
+    xgboost_k1_rs1 = 32'h8a9a021e; xgboost_k1_rs2 = 32'h025b413f; #1; pruefe(xgboost_k1_rd, 32'h8cf5435e);
+    xgboost_k1_rs1 = 32'h076f3787; xgboost_k1_rs2 = 32'h8712b8bc; #1; pruefe(xgboost_k1_rd, 32'h8e81f044);
+    xgboost_k1_rs1 = 32'h3b1a11df; xgboost_k1_rs2 = 32'had45f23d; #1; pruefe(xgboost_k1_rd, 32'he860041d);
+    xgboost_k1_rs1 = 32'hd66b829e; xgboost_k1_rs2 = 32'hea90a8f0; #1; pruefe(xgboost_k1_rd, 32'hc0fc2b8f);
+    xgboost_k1_rs1 = 32'hdc2574bd; xgboost_k1_rs2 = 32'h4be03db0; #1; pruefe(xgboost_k1_rd, 32'h2805b26e);
+    xgboost_k1_rs1 = 32'hefba91fc; xgboost_k1_rs2 = 32'hf79b17ae; #1; pruefe(xgboost_k1_rd, 32'he755a9ab);
+    xgboost_k1_rs1 = 32'h966baea1; xgboost_k1_rs2 = 32'hf9341c68; #1; pruefe(xgboost_k1_rd, 32'h8f9fcb0a);
+    xgboost_k1_rs1 = 32'h08d6af57; xgboost_k1_rs2 = 32'h7af027bc; #1; pruefe(xgboost_k1_rd, 32'h83c6d714);
+    xgboost_k1_rs1 = 32'h8c7e134f; xgboost_k1_rs2 = 32'he1fab9d7; #1; pruefe(xgboost_k1_rd, 32'h6e78cd27);
+    xgboost_k2_rs1 = 32'h00000000; xgboost_k2_rs2 = 32'h00000000; #1; pruefe(xgboost_k2_rd, 32'h00000000);
+    xgboost_k2_rs1 = 32'h00000000; xgboost_k2_rs2 = 32'h80000000; #1; pruefe(xgboost_k2_rd, 32'h00000000);
+    xgboost_k2_rs1 = 32'h00000001; xgboost_k2_rs2 = 32'h00000002; #1; pruefe(xgboost_k2_rd, 32'h00000003);
+    xgboost_k2_rs1 = 32'h00000001; xgboost_k2_rs2 = 32'hffffffff; #1; pruefe(xgboost_k2_rd, 32'h00000080);
+    xgboost_k2_rs1 = 32'h00000002; xgboost_k2_rs2 = 32'h7fffffff; #1; pruefe(xgboost_k2_rd, 32'h00000081);
+    xgboost_k2_rs1 = 32'h0000001f; xgboost_k2_rs2 = 32'h00000001; #1; pruefe(xgboost_k2_rd, 32'h00000020);
+    xgboost_k2_rs1 = 32'h0000001f; xgboost_k2_rs2 = 32'h80000001; #1; pruefe(xgboost_k2_rd, 32'h00000020);
+    xgboost_k2_rs1 = 32'h7fffffff; xgboost_k2_rs2 = 32'h0000001f; #1; pruefe(xgboost_k2_rd, 32'h8000001e);
+    xgboost_k2_rs1 = 32'h80000000; xgboost_k2_rs2 = 32'h00000000; #1; pruefe(xgboost_k2_rd, 32'h80000000);
+    xgboost_k2_rs1 = 32'h80000000; xgboost_k2_rs2 = 32'h80000000; #1; pruefe(xgboost_k2_rd, 32'h80000000);
+    xgboost_k2_rs1 = 32'h80000001; xgboost_k2_rs2 = 32'h00000002; #1; pruefe(xgboost_k2_rd, 32'h80000003);
+    xgboost_k2_rs1 = 32'h80000001; xgboost_k2_rs2 = 32'hffffffff; #1; pruefe(xgboost_k2_rd, 32'h80000080);
+    xgboost_k2_rs1 = 32'hffffffff; xgboost_k2_rs2 = 32'h7fffffff; #1; pruefe(xgboost_k2_rd, 32'h0000007e);
+    xgboost_k2_rs1 = 32'hd8f16adf; xgboost_k2_rs2 = 32'hcd613e30; #1; pruefe(xgboost_k2_rd, 32'hd8f16b0f);
+    xgboost_k2_rs1 = 32'ha6cecc1b; xgboost_k2_rs2 = 32'h612e7696; #1; pruefe(xgboost_k2_rd, 32'ha6cecc31);
+    xgboost_k2_rs1 = 32'h6ec9d286; xgboost_k2_rs2 = 32'h9b810e76; #1; pruefe(xgboost_k2_rd, 32'h6ec9d2fc);
+    xgboost_k2_rs1 = 32'h3a902931; xgboost_k2_rs2 = 32'h9755d4c1; #1; pruefe(xgboost_k2_rd, 32'h3a902972);
+    xgboost_k2_rs1 = 32'h8a9a021e; xgboost_k2_rs2 = 32'h025b413f; #1; pruefe(xgboost_k2_rd, 32'h8a9a025d);
+    xgboost_k2_rs1 = 32'h076f3787; xgboost_k2_rs2 = 32'h8712b8bc; #1; pruefe(xgboost_k2_rd, 32'h076f37c3);
+    xgboost_k2_rs1 = 32'h3b1a11df; xgboost_k2_rs2 = 32'had45f23d; #1; pruefe(xgboost_k2_rd, 32'h3b1a121c);
+    xgboost_k2_rs1 = 32'hd66b829e; xgboost_k2_rs2 = 32'hea90a8f0; #1; pruefe(xgboost_k2_rd, 32'hd66b830e);
+    xgboost_k2_rs1 = 32'hdc2574bd; xgboost_k2_rs2 = 32'h4be03db0; #1; pruefe(xgboost_k2_rd, 32'hdc2574ed);
+    xgboost_k2_rs1 = 32'hefba91fc; xgboost_k2_rs2 = 32'hf79b17ae; #1; pruefe(xgboost_k2_rd, 32'hefba922a);
+    xgboost_k2_rs1 = 32'h966baea1; xgboost_k2_rs2 = 32'hf9341c68; #1; pruefe(xgboost_k2_rd, 32'h966baf09);
+    xgboost_k2_rs1 = 32'h08d6af57; xgboost_k2_rs2 = 32'h7af027bc; #1; pruefe(xgboost_k2_rd, 32'h08d6af93);
+    xgboost_k2_rs1 = 32'h8c7e134f; xgboost_k2_rs2 = 32'he1fab9d7; #1; pruefe(xgboost_k2_rd, 32'h8c7e13a6);
+    $display("ERGEBNIS 52 Tests, %0d Fehler", fehler);
+    $finish;
+  end
+endmodule

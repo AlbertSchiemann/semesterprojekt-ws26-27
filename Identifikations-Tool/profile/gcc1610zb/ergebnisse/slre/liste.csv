@@ -1,0 +1,7 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = (-((rs1 - rs2) != 0)) | 1;,,44577,1.63,1.016566,2,4,Addierer/Vergleicher,ja,1,1.016566,4,sub snez neg ori,1,"(32'd0 - {31'd0, (rs1 - rs2) != 32'd0}) | 32'h00000001",0x1026e 0x10272 0x10276 0x1027a
+2,k2,"rs1, rs2 -> rd",rd = (rs1 + 1) + rs2;,,37791,1.38,1.014009,2,2,Addierer/Vergleicher,ja,2,1.031047,2,addi add,2,(rs1 + 32'h00000001) + rs2,0x104b8 0x104bc
+3,k3,rs1 -> rd,rd = (-(rs1 != 0)) | 1;,,29718,1.09,1.010984,2,3,Addierer/Vergleicher,,,,3,snez neg ori,1,"(32'd0 - {31'd0, rs1 != 32'd0}) | 32'h00000001",0x10272 0x10276 0x1027a
+4,k4,"rs1, rs2 -> rd",rd = -((rs1 - rs2) != 0);,,29718,1.09,1.010984,2,3,Addierer/Vergleicher,,,,3,sub snez neg,1,"32'd0 - {31'd0, (rs1 - rs2) != 32'd0}",0x1026e 0x10272 0x10276
+5,k9,rs1 -> rd,rd = (~rs1) >> 31;,,13689,0.50,1.005030,1,2,nur Logik/Verdrahtung,ja,4,1.041798,2,not srli,1,(~rs1) >> (32'h0000001f & 32'd31),0x10338 0x1033e
+6,k8,"rs1, rs2 -> rd",rd = ((int32_t)rs1 > 0) & rs2;,,13689,0.50,1.005030,2,2,Addierer/Vergleicher,,3,1.036394,2,sgtz and,1,"{31'd0, $signed(rs1) > 32'sd0} & rs2",0x10342 0x1034a

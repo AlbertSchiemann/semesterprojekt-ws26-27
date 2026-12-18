@@ -1,0 +1,34 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,rs1 + (rs2 >> k),"1, 3, 27",2,9,104808,0.031511,1.032536,Addierer/Vergleicher + Shifter mit wählbarem k,2,srli add,0x107b2 0x107b6
+k2,2,rs1 + (rs2 & 255),,2,4,60000,0.018039,1.018371,Addierer/Vergleicher,2,zext.b add,0x10958 0x1095c
+k3,1,((rs1 != 0) + -1) | 1,,3,1,60000,0.018039,1.018371,Addierer/Vergleicher,3,snez addi ori,0x1085a 0x1085e 0x10864
+k4,2,rs1 + ((rs2 << 24) >> 27),,3,1,60000,0.018039,1.018371,Addierer/Vergleicher,3,slli srli add,0x1087c 0x10880 0x10886
+k5,2,"min_u((rs2 & 255), rs1) + (((max_u((rs2 & 255), rs1) + 1) * max_u((rs2 & 255), rs1)) >> 1)",,7,3,58536,0.017599,1.017914,Multiplizierer,6,zext.b minu maxu addi mul srli add,0x11198 0x1119c 0x111a0 0x111a4 0x111a8 0x111b0 0x111b2
+k6,2,0 | (1u << ((rs1 & ~rs2) & 31)),,2,2,55296,0.016625,1.016906,nur Logik/Verdrahtung,2,andn bset,0x107c0 0x107c4
+k7,2,"min_u(rs1, rs2) + (((max_u(rs1, rs2) + 1) * max_u(rs1, rs2)) >> 1)",,6,3,48780,0.014666,1.014884,Multiplizierer,5,minu maxu addi mul srli add,0x1119c 0x111a0 0x111a4 0x111a8 0x111b0 0x111b2
+k8,2,(k + rs1) & rs2,"-2, -1",2,4,41616,0.012512,1.012671,"Addierer/Vergleicher + Logik, k wählbar",2,addi and,0x113d6 0x113da
+k9,1,(rs1 < 5) + -1,,2,1,30366,0.009130,1.009214,Addierer/Vergleicher,2,sltiu addi,0x113d2 0x113d8
+k10,1,(rs1 != 0) + -1,,2,1,30000,0.009020,1.009102,Addierer/Vergleicher,2,snez addi,0x1085a 0x1085e
+k11,1,(rs1 + -1) | 1,,2,1,30000,0.009020,1.009102,Addierer/Vergleicher,2,addi ori,0x1085e 0x10864
+k12,1,(rs1 << 24) >> 27,,2,1,30000,0.009020,1.009102,nur Logik/Verdrahtung,2,slli srli,0x1087c 0x10880
+k13,2,((rs1 & 255) != 0) & (((rs1 & 255) ^ rs2) == 0),,5,2,30000,0.009020,1.009102,Addierer/Vergleicher,4,zext.b snez xor seqz and,0x110dc 0x110e0 0x110e4 0x110e8 0x110ec
+k14,2,"((max_u(rs1, rs2) + 1) * max_u(rs1, rs2)) >> 1",,4,3,29268,0.008800,1.008878,Multiplizierer,4,maxu addi mul srli,0x111a0 0x111a4 0x111a8 0x111b0
+k15,2,rs2 + (((rs1 + 1) * rs1) >> 1),,4,3,29268,0.008800,1.008878,Multiplizierer,4,addi mul srli add,0x111a4 0x111a8 0x111b0 0x111b2
+k16,2,"(((max_u((rs2 & 255), (rs1 & 255)) + 1) * max_u((rs2 & 255), (rs1 & 255))) >> 1) + min_u((rs2 & 255), (rs1 & 255))",,8,1,23478,0.007059,1.007109,Multiplizierer,6,zext.b zext.b minu maxu addi mul srli add,0x10b5a 0x10b5e 0x10b62 0x10b66 0x10b6a 0x10b6e 0x10b72 0x10b74
+k17,2,(rs1 != 0) & ((rs1 ^ rs2) == 0),,4,2,22500,0.006765,1.006811,Addierer/Vergleicher,3,snez xor seqz and,0x110e0 0x110e4 0x110e8 0x110ec
+k18,2,rs1 & ((rs2 == 0) + -1),,3,3,22500,0.006765,1.006811,Addierer/Vergleicher,3,seqz addi and,0x110d4 0x110d8 0x110da
+k19,1,((rs1 + 1) * rs1) >> 1,,3,3,19512,0.005866,1.005901,Multiplizierer,3,addi mul srli,0x111a4 0x111a8 0x111b0
+k20,2,"(max_u(rs1, rs2) + 1) * max_u(rs1, rs2)",,3,3,19512,0.005866,1.005901,Multiplizierer,3,maxu addi mul,0x111a0 0x111a4 0x111a8
+k21,1,(rs1 & 255) + -3,,2,3,11250,0.003382,1.003394,Addierer/Vergleicher,2,zext.b addi,0x110ce 0x110d2
+k22,1,(rs1 == 0) + -1,,2,3,11250,0.003382,1.003394,Addierer/Vergleicher,2,seqz addi,0x110d4 0x110d8
+k23,2,-(((rs1 & 255) != 0) & rs2),,4,1,11250,0.003382,1.003394,Addierer/Vergleicher,4,zext.b snez and neg,0x11260 0x11268 0x1126c 0x1126e
+k24,2,(rs1 * rs2) >> 1,,2,3,9756,0.002933,1.002942,Multiplizierer,2,mul srli,0x111a8 0x111b0
+k25,1,(rs1 + 1) * rs1,,2,3,9756,0.002933,1.002942,Multiplizierer,2,addi mul,0x111a4 0x111a8
+k26,2,(rs1 ^ rs2) == 0,,2,2,7500,0.002255,1.002260,Addierer/Vergleicher,2,xor seqz,0x110e4 0x110e8
+k27,2,rs1 & (rs2 == 0),,2,2,7500,0.002255,1.002260,Addierer/Vergleicher,2,seqz and,0x110e8 0x110ec
+k28,2,((rs1 & 255) != 0) & rs2,,3,1,7500,0.002255,1.002260,Addierer/Vergleicher,3,zext.b snez and,0x11260 0x11268 0x1126c
+k29,2,-((rs1 != 0) & rs2),,3,1,7500,0.002255,1.002260,Addierer/Vergleicher,3,snez and neg,0x11268 0x1126c 0x1126e
+k30,2,(rs1 != 0) & rs2,,2,1,3750,0.001127,1.001129,Addierer/Vergleicher,2,snez and,0x11268 0x1126c
+k31,1,(rs1 & 255) != 0,,2,1,3750,0.001127,1.001129,Addierer/Vergleicher,2,zext.b snez,0x11260 0x11268
+k32,2,(rs1 ^ rs2) & 1,,2,1,3750,0.001127,1.001129,nur Logik/Verdrahtung,2,xor andi,0x110f2 0x110f4
+k33,2,-(rs1 & rs2),,2,1,3750,0.001127,1.001129,Addierer/Vergleicher,2,and neg,0x1126c 0x1126e

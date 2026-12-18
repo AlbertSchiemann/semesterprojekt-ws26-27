@@ -1,0 +1,6 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = (rs1 >> ((-rs2) & 31)) | (rs1 << (rs2 & 31));,,205824,7.76,1.084148,3,3,variabler Shifter,ja,1,1.084148,4,sll neg srl or,1,(rs1 >> ((32'd0 - rs2) & 32'd31)) | (rs1 << (rs2 & 32'd31)),0x1028e 0x10292 0x10296 0x1029a
+2,k2,"rs1, rs2 -> rd",rd = (rs1 << 2) + rs2;,,68608,2.59,1.026559,2,2,Addierer/Vergleicher,ja,2,1.115435,2,slli add,1,(rs1 << (32'h00000002 & 32'd31)) + rs2,0x10280 0x10282
+3,k3,"rs1, rs2 -> rd",rd = rs1 >> ((-rs2) & 31);,,68608,2.59,1.026559,3,2,variabler Shifter,,,,2,neg srl,1,rs1 >> ((32'd0 - rs2) & 32'd31),0x10292 0x10296
+4,k4,"rs1, rs2 -> rd",rd = rs1 & (~rs2);,,34304,1.29,1.013106,1,2,nur Logik/Verdrahtung,ja,3,1.131766,2,not and,2,rs1 & (~rs2),0x102c8 0x102cc
+5,k5,"rs1, rs2 -> rd",rd = rs1 | (~rs2);,,17152,0.65,1.006510,1,2,nur Logik/Verdrahtung,,4,1.140112,2,not or,1,rs1 | (~rs2),0x102ec 0x102f0

@@ -15,7 +15,10 @@ SPRUENGE = {"beq", "bne", "blt", "bge", "bltu", "bgeu", "beqz", "bnez", "blez", 
 INTEGER = {"add", "addi", "sub", "neg", "and", "andi", "or", "ori", "xor", "xori", "not",
            "sll", "slli", "srl", "srli", "sra", "srai", "slt", "slti", "sltu", "sltiu",
            "seqz", "snez", "sltz", "sgtz", "mv", "li", "lui", "auipc", "zext.b",
-           "mul", "mulh", "mulhu", "mulhsu", "div", "divu", "rem", "remu"}
+           "mul", "mulh", "mulhu", "mulhsu", "div", "divu", "rem", "remu",
+           "sh1add", "sh2add", "sh3add", "andn", "orn", "xnor", "max", "maxu", "min", "minu",
+           "rol", "ror", "rori", "zext.h", "sext.b", "sext.h", "clz", "ctz", "cpop", "rev8", "orc.b",
+           "bclr", "bclri", "bext", "bexti", "binv", "binvi", "bset", "bseti"}
 
 
 class Befehl(NamedTuple):
@@ -35,7 +38,8 @@ def kategorie(name):
 
 def erzeugen(elf, ziel):
     with open(ziel, "w", encoding="utf-8") as datei:
-        subprocess.run([k.OBJDUMP, "-d", str(elf)], stdout=datei, check=True)
+        # -M max: Sonst bleiben Zb-Befehle hinter Bibliothekscode ohne Zb unlesbar (".insn"), z. B. bei Clang.
+        subprocess.run([k.OBJDUMP, "-d", "-M", "max", str(elf)], stdout=datei, check=True)
 
 
 def einlesen(pfad):

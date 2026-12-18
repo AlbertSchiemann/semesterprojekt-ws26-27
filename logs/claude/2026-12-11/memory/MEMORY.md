@@ -1,0 +1,1 @@
+- [Ort des Semesterprojekts](semesterprojekt-ort.md) — ~/Desktop/Semesterprojekt, nicht opt/riscv

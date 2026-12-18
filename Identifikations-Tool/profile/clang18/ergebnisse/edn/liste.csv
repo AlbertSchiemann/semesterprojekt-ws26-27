@@ -1,0 +1,7 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = rs2 * (uint32_t)((int32_t)(rs1 << 16) >> 16);,,146944,4.18,1.043627,4,3,Multiplizierer,ja,1,1.043627,3,slli srai mul,7,rs2 * $unsigned($signed((rs1 << (32'h00000010 & 32'd31))) >>> (32'h00000010 & 32'd31)),0x104ce 0x104d2 0x104d4
+2,k2,"rs1, rs2 -> rd",rd = rs2 * (uint32_t)((int32_t)rs1 >> 16);,,81590,2.32,1.023763,4,2,Multiplizierer,ja,,,2,srai mul,8,rs2 * $unsigned($signed(rs1) >>> (32'h00000010 & 32'd31)),0x104d2 0x104d4
+3,k3,rs1 -> rd,rd = (uint32_t)((int32_t)(rs1 << 16) >> 16);,,78720,2.24,1.022908,1,2,nur Logik/Verdrahtung,ja,,,2,slli srai,11,$unsigned($signed((rs1 << (32'h00000010 & 32'd31))) >>> (32'h00000010 & 32'd31)),0x104ce 0x104d2
+4,k4,rs1 -> rd,rd = (rs1 << 16) >> 16;,,66912,1.90,1.019405,1,2,nur Logik/Verdrahtung,,2,1.064780,2,slli srli,2,(rs1 << (32'h00000010 & 32'd31)) >> (32'h00000010 & 32'd31),0x104ea 0x104ee
+5,k5,"rs1, rs2 -> rd",rd = ((rs2 + (rs2 << 1)) >> 15) + rs1;,,36900,1.05,1.010609,2,4,Addierer/Vergleicher,,3,1.076816,4,slli add srli add,1,((rs2 + (rs2 << (32'h00000001 & 32'd31))) >> (32'h0000000f & 32'd31)) + rs1,0x10428 0x1042c 0x1042e 0x10430
+6,k9,"rs1, rs2 -> rd",rd = ((uint32_t)((int32_t)rs1 >> 16) * rs2) >> 16;,,16236,0.46,1.004640,4,3,Multiplizierer,,4,1.082199,3,srai mul srli,1,($unsigned($signed(rs1) >>> (32'h00000010 & 32'd31)) * rs2) >> (32'h00000010 & 32'd31),0x10554 0x10558 0x1055c

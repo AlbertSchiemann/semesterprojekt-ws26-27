@@ -1,0 +1,31 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,"ror32(rs1, k) ^ rs2","2, 6, 7, 11, 13, 17, 18, 19, 22, 25",2,128,396352,0.122817,1.140013,Shifter mit wählbarem k,2,rori xor,0x105e0 0x105e8
+k2,2,"((ror32(rs1, 6) ^ ror32(rs1, 11)) ^ ror32(rs1, 25)) + rs2",,6,24,360320,0.111652,1.125685,Addierer/Vergleicher,4,rori rori xor rori xor add,0x10720 0x10728 0x1072e 0x10732 0x1073e 0x1074a
+k3,2,"rs2 + ((ror32(rs1, 2) ^ ror32(rs1, 13)) ^ ror32(rs1, 22))",,6,24,360320,0.111652,1.125685,Addierer/Vergleicher,4,rori rori xor rori xor add,0x10750 0x10754 0x1075a 0x1075e 0x10766 0x10776
+k4,1,"(ror32(rs1, 2) ^ ror32(rs1, 13)) ^ ror32(rs1, 22)",,5,24,288256,0.089322,1.098083,nur Logik/Verdrahtung,3,rori rori xor rori xor,0x10750 0x10754 0x1075a 0x1075e 0x10766
+k5,1,"(ror32(rs1, 6) ^ ror32(rs1, 11)) ^ ror32(rs1, 25)",,5,24,288256,0.089322,1.098083,nur Logik/Verdrahtung,3,rori rori xor rori xor,0x10720 0x10728 0x1072e 0x10732 0x1073e
+k6,2,"rs2 + ((ror32(rs1, 17) ^ ror32(rs1, 19)) ^ (rs1 >> 10))",,6,15,253350,0.078505,1.085194,Addierer/Vergleicher,4,rori rori xor srli xor add,0x105e0 0x105e4 0x105e8 0x105ec 0x105f4 0x1060a
+k7,2,"((ror32(rs1, 7) ^ ror32(rs1, 18)) ^ (rs1 >> 3)) + rs2",,6,14,236460,0.073272,1.079065,Addierer/Vergleicher,4,rori rori xor srli xor add,0x105f0 0x105f8 0x105fc 0x10600 0x10604 0x1060a
+k8,2,"(ror32(rs1, 2) ^ ror32(rs1, 13)) ^ rs2",,4,24,216192,0.066991,1.071801,nur Logik/Verdrahtung,3,rori rori xor xor,0x10750 0x10754 0x1075a 0x10766
+k9,2,"(ror32(rs1, 2) ^ rs2) ^ ror32(rs1, 22)",,4,24,216192,0.066991,1.071801,nur Logik/Verdrahtung,3,rori xor rori xor,0x10754 0x1075a 0x1075e 0x10766
+k10,2,"(ror32(rs1, 6) ^ ror32(rs1, 11)) ^ rs2",,4,24,216192,0.066991,1.071801,nur Logik/Verdrahtung,3,rori rori xor xor,0x10720 0x10728 0x1072e 0x1073e
+k11,2,"(ror32(rs1, 6) ^ rs2) ^ ror32(rs1, 25)",,4,24,216192,0.066991,1.071801,nur Logik/Verdrahtung,3,rori xor rori xor,0x10720 0x1072e 0x10732 0x1073e
+k12,2,"(rs2 ^ ror32(rs1, 11)) ^ ror32(rs1, 25)",,4,24,216192,0.066991,1.071801,nur Logik/Verdrahtung,3,rori xor rori xor,0x10728 0x1072e 0x10732 0x1073e
+k13,2,"(rs2 ^ ror32(rs1, 13)) ^ ror32(rs1, 22)",,4,24,216192,0.066991,1.071801,nur Logik/Verdrahtung,3,rori xor rori xor,0x10750 0x1075a 0x1075e 0x10766
+k14,1,"(ror32(rs1, 17) ^ ror32(rs1, 19)) ^ (rs1 >> 10)",,5,15,202680,0.062804,1.067013,nur Logik/Verdrahtung,3,rori rori xor srli xor,0x105e0 0x105e4 0x105e8 0x105ec 0x105f4
+k15,1,"(ror32(rs1, 7) ^ ror32(rs1, 18)) ^ (rs1 >> 3)",,5,14,189168,0.058617,1.062267,nur Logik/Verdrahtung,3,rori rori xor srli xor,0x105f0 0x105f8 0x105fc 0x10600 0x10604
+k16,2,"(rs2 ^ ror32(rs1, 18)) ^ (rs1 >> 3)",,4,16,162144,0.050243,1.052901,nur Logik/Verdrahtung,3,rori xor srli xor,0x105f8 0x105fc 0x10600 0x10604
+k17,2,"(rs2 ^ ror32(rs1, 19)) ^ (rs1 >> 10)",,4,16,162144,0.050243,1.052901,nur Logik/Verdrahtung,3,rori xor srli xor,0x105e0 0x105e8 0x105ec 0x105f4
+k18,2,"(ror32(rs1, 17) ^ ror32(rs1, 19)) ^ rs2",,4,15,152010,0.047103,1.049432,nur Logik/Verdrahtung,3,rori rori xor xor,0x105e0 0x105e4 0x105e8 0x105f4
+k19,2,"(ror32(rs1, 17) ^ rs2) ^ (rs1 >> 10)",,4,15,152010,0.047103,1.049432,nur Logik/Verdrahtung,3,rori xor srli xor,0x105e4 0x105e8 0x105ec 0x105f4
+k20,1,"ror32(rs1, 2) ^ ror32(rs1, 13)",,3,24,144128,0.044661,1.046749,nur Logik/Verdrahtung,2,rori rori xor,0x10750 0x10754 0x1075a
+k21,1,"ror32(rs1, 6) ^ ror32(rs1, 11)",,3,24,144128,0.044661,1.046749,nur Logik/Verdrahtung,2,rori rori xor,0x10720 0x10728 0x1072e
+k22,2,"(ror32(rs1, 7) ^ ror32(rs1, 18)) ^ rs2",,4,14,141876,0.043963,1.045985,nur Logik/Verdrahtung,3,rori rori xor xor,0x105f0 0x105f8 0x105fc 0x10604
+k23,2,"(ror32(rs1, 7) ^ rs2) ^ (rs1 >> 3)",,4,14,141876,0.043963,1.045985,nur Logik/Verdrahtung,3,rori xor srli xor,0x105f0 0x105fc 0x10600 0x10604
+k24,2,rs1 ^ (rs2 >> k),"3, 10",2,32,108096,0.033496,1.034656,Shifter mit wählbarem k,2,srli xor,0x105ec 0x105f4
+k25,1,"ror32(rs1, 17) ^ ror32(rs1, 19)",,3,15,101340,0.031402,1.032420,nur Logik/Verdrahtung,2,rori rori xor,0x105e0 0x105e4 0x105e8
+k26,1,"ror32(rs1, 7) ^ ror32(rs1, 18)",,3,14,94584,0.029309,1.030194,nur Logik/Verdrahtung,2,rori rori xor,0x105f0 0x105f8 0x105fc
+k27,2,rs1 | (rs2 << k),"8, 16, 24",2,3,54048,0.016748,1.017033,Shifter mit wählbarem k,2,slli or,0x10254 0x10256
+k28,2,rev8(((rs2 << 24) | rs1)),,3,1,36032,0.011165,1.011291,nur Logik/Verdrahtung,3,slli or rev8,0x1025c 0x1025e 0x10260
+k29,2,"((ror32(rs1, 7) ^ ror32(rs1, 18)) ^ (rs1 >> 3)) + ((ror32(rs2, 17) ^ ror32(rs2, 19)) ^ (rs2 >> 10))",,11,1,33780,0.010467,1.010578,Addierer/Vergleicher,4,rori rori xor srli rori xor rori xor srli xor add,0x105e0 0x105e4 0x105e8 0x105ec 0x105f0 0x105f4 0x105f8 0x105fc 0x10600 0x10604 0x1060a
+k30,2,rev8((rs1 | rs2)),,2,1,18016,0.005583,1.005614,nur Logik/Verdrahtung,2,or rev8,0x1025e 0x10260

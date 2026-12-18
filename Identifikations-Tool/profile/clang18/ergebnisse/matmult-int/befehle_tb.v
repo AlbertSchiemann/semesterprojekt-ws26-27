@@ -1,0 +1,70 @@
+`timescale 1ns/1ns
+module befehle_tb;
+  integer fehler = 0;
+  reg [31:0] matmult_int_k2_rs1;
+  reg [31:0] matmult_int_k2_rs2;
+  wire [31:0] matmult_int_k2_rd;
+  matmult_int_k2 u_matmult_int_k2 (.rs1(matmult_int_k2_rs1), .rs2(matmult_int_k2_rs2), .rd(matmult_int_k2_rd));
+  reg [31:0] matmult_int_k1_rs1;
+  wire [31:0] matmult_int_k1_rd;
+  matmult_int_k1 u_matmult_int_k1 (.rs1(matmult_int_k1_rs1), .rd(matmult_int_k1_rd));
+  task pruefe; input [31:0] ist, soll;
+    if (ist !== soll) begin fehler = fehler + 1; $display("FEHLER %h statt %h bei %0t", ist, soll, $time); end
+  endtask
+  initial begin
+    matmult_int_k2_rs1 = 32'h00000000; matmult_int_k2_rs2 = 32'h00000000; #1; pruefe(matmult_int_k2_rd, 32'h00000050);
+    matmult_int_k2_rs1 = 32'h00000000; matmult_int_k2_rs2 = 32'h80000000; #1; pruefe(matmult_int_k2_rd, 32'h80000050);
+    matmult_int_k2_rs1 = 32'h00000001; matmult_int_k2_rs2 = 32'h00000002; #1; pruefe(matmult_int_k2_rd, 32'h00000053);
+    matmult_int_k2_rs1 = 32'h00000001; matmult_int_k2_rs2 = 32'hffffffff; #1; pruefe(matmult_int_k2_rd, 32'h00000050);
+    matmult_int_k2_rs1 = 32'h00000002; matmult_int_k2_rs2 = 32'h7fffffff; #1; pruefe(matmult_int_k2_rd, 32'h80000051);
+    matmult_int_k2_rs1 = 32'h0000001f; matmult_int_k2_rs2 = 32'h00000001; #1; pruefe(matmult_int_k2_rd, 32'h00000070);
+    matmult_int_k2_rs1 = 32'h0000001f; matmult_int_k2_rs2 = 32'h80000001; #1; pruefe(matmult_int_k2_rd, 32'h80000070);
+    matmult_int_k2_rs1 = 32'h7fffffff; matmult_int_k2_rs2 = 32'h0000001f; #1; pruefe(matmult_int_k2_rd, 32'h8000006e);
+    matmult_int_k2_rs1 = 32'h80000000; matmult_int_k2_rs2 = 32'h00000000; #1; pruefe(matmult_int_k2_rd, 32'h80000050);
+    matmult_int_k2_rs1 = 32'h80000000; matmult_int_k2_rs2 = 32'h80000000; #1; pruefe(matmult_int_k2_rd, 32'h00000050);
+    matmult_int_k2_rs1 = 32'h80000001; matmult_int_k2_rs2 = 32'h00000002; #1; pruefe(matmult_int_k2_rd, 32'h80000053);
+    matmult_int_k2_rs1 = 32'h80000001; matmult_int_k2_rs2 = 32'hffffffff; #1; pruefe(matmult_int_k2_rd, 32'h80000050);
+    matmult_int_k2_rs1 = 32'hffffffff; matmult_int_k2_rs2 = 32'h7fffffff; #1; pruefe(matmult_int_k2_rd, 32'h8000004e);
+    matmult_int_k2_rs1 = 32'hd8f16adf; matmult_int_k2_rs2 = 32'hcd613e30; #1; pruefe(matmult_int_k2_rd, 32'ha652a95f);
+    matmult_int_k2_rs1 = 32'ha6cecc1b; matmult_int_k2_rs2 = 32'h612e7696; #1; pruefe(matmult_int_k2_rd, 32'h07fd4301);
+    matmult_int_k2_rs1 = 32'h6ec9d286; matmult_int_k2_rs2 = 32'h9b810e76; #1; pruefe(matmult_int_k2_rd, 32'h0a4ae14c);
+    matmult_int_k2_rs1 = 32'h3a902931; matmult_int_k2_rs2 = 32'h9755d4c1; #1; pruefe(matmult_int_k2_rd, 32'hd1e5fe42);
+    matmult_int_k2_rs1 = 32'h8a9a021e; matmult_int_k2_rs2 = 32'h025b413f; #1; pruefe(matmult_int_k2_rd, 32'h8cf543ad);
+    matmult_int_k2_rs1 = 32'h076f3787; matmult_int_k2_rs2 = 32'h8712b8bc; #1; pruefe(matmult_int_k2_rd, 32'h8e81f093);
+    matmult_int_k2_rs1 = 32'h3b1a11df; matmult_int_k2_rs2 = 32'had45f23d; #1; pruefe(matmult_int_k2_rd, 32'he860046c);
+    matmult_int_k2_rs1 = 32'hd66b829e; matmult_int_k2_rs2 = 32'hea90a8f0; #1; pruefe(matmult_int_k2_rd, 32'hc0fc2bde);
+    matmult_int_k2_rs1 = 32'hdc2574bd; matmult_int_k2_rs2 = 32'h4be03db0; #1; pruefe(matmult_int_k2_rd, 32'h2805b2bd);
+    matmult_int_k2_rs1 = 32'hefba91fc; matmult_int_k2_rs2 = 32'hf79b17ae; #1; pruefe(matmult_int_k2_rd, 32'he755a9fa);
+    matmult_int_k2_rs1 = 32'h966baea1; matmult_int_k2_rs2 = 32'hf9341c68; #1; pruefe(matmult_int_k2_rd, 32'h8f9fcb59);
+    matmult_int_k2_rs1 = 32'h08d6af57; matmult_int_k2_rs2 = 32'h7af027bc; #1; pruefe(matmult_int_k2_rd, 32'h83c6d763);
+    matmult_int_k2_rs1 = 32'h8c7e134f; matmult_int_k2_rs2 = 32'he1fab9d7; #1; pruefe(matmult_int_k2_rd, 32'h6e78cd76);
+    matmult_int_k1_rs1 = 32'h00000000; #1; pruefe(matmult_int_k1_rd, 32'h00000000);
+    matmult_int_k1_rs1 = 32'h00000000; #1; pruefe(matmult_int_k1_rd, 32'h00000000);
+    matmult_int_k1_rs1 = 32'h00000001; #1; pruefe(matmult_int_k1_rd, 32'h00000050);
+    matmult_int_k1_rs1 = 32'h00000001; #1; pruefe(matmult_int_k1_rd, 32'h00000050);
+    matmult_int_k1_rs1 = 32'h00000002; #1; pruefe(matmult_int_k1_rd, 32'h000000a0);
+    matmult_int_k1_rs1 = 32'h0000001f; #1; pruefe(matmult_int_k1_rd, 32'h000009b0);
+    matmult_int_k1_rs1 = 32'h0000001f; #1; pruefe(matmult_int_k1_rd, 32'h000009b0);
+    matmult_int_k1_rs1 = 32'h7fffffff; #1; pruefe(matmult_int_k1_rd, 32'hffffffb0);
+    matmult_int_k1_rs1 = 32'h80000000; #1; pruefe(matmult_int_k1_rd, 32'h00000000);
+    matmult_int_k1_rs1 = 32'h80000000; #1; pruefe(matmult_int_k1_rd, 32'h00000000);
+    matmult_int_k1_rs1 = 32'h80000001; #1; pruefe(matmult_int_k1_rd, 32'h00000050);
+    matmult_int_k1_rs1 = 32'h80000001; #1; pruefe(matmult_int_k1_rd, 32'h00000050);
+    matmult_int_k1_rs1 = 32'hffffffff; #1; pruefe(matmult_int_k1_rd, 32'hffffffb0);
+    matmult_int_k1_rs1 = 32'hd8f16adf; #1; pruefe(matmult_int_k1_rd, 32'hcb7165b0);
+    matmult_int_k1_rs1 = 32'ha6cecc1b; #1; pruefe(matmult_int_k1_rd, 32'h209fc870);
+    matmult_int_k1_rs1 = 32'h6ec9d286; #1; pruefe(matmult_int_k1_rd, 32'h9f11c9e0);
+    matmult_int_k1_rs1 = 32'h3a902931; #1; pruefe(matmult_int_k1_rd, 32'h4d0cdf50);
+    matmult_int_k1_rs1 = 32'h8a9a021e; #1; pruefe(matmult_int_k1_rd, 32'h5020a960);
+    matmult_int_k1_rs1 = 32'h076f3787; #1; pruefe(matmult_int_k1_rd, 32'h52c15a30);
+    matmult_int_k1_rs1 = 32'h3b1a11df; #1; pruefe(matmult_int_k1_rd, 32'h782595b0);
+    matmult_int_k1_rs1 = 32'hd66b829e; #1; pruefe(matmult_int_k1_rd, 32'h0198d160);
+    matmult_int_k1_rs1 = 32'hdc2574bd; #1; pruefe(matmult_int_k1_rd, 32'hcbb47b10);
+    matmult_int_k1_rs1 = 32'hefba91fc; #1; pruefe(matmult_int_k1_rd, 32'hea4d9ec0);
+    matmult_int_k1_rs1 = 32'h966baea1; #1; pruefe(matmult_int_k1_rd, 32'h01a69250);
+    matmult_int_k1_rs1 = 32'h08d6af57; #1; pruefe(matmult_int_k1_rd, 32'hc316cb30);
+    matmult_int_k1_rs1 = 32'h8c7e134f; #1; pruefe(matmult_int_k1_rd, 32'he76608b0);
+    $display("ERGEBNIS 52 Tests, %0d Fehler", fehler);
+    $finish;
+  end
+endmodule

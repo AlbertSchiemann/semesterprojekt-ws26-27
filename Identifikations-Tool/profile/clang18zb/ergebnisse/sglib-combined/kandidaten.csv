@@ -1,0 +1,35 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,1,(((rs1 & 3) == 0) + -1) & (4 - (rs1 & 3)),,6,1,48000,0.018391,1.018736,Addierer/Vergleicher,4,andi seqz li sub addi and,0x10b00 0x10b04 0x10b08 0x10b0a 0x10b0c 0x10b14
+k2,1,((rs1 == 0) + -1) & (4 - rs1),,5,1,38400,0.014713,1.014932,Addierer/Vergleicher,3,seqz li sub addi and,0x10b04 0x10b08 0x10b0a 0x10b0c 0x10b14
+k3,2,(((rs1 & 3) == 0) + -1) & (rs2 - (rs1 & 3)),,5,1,38400,0.014713,1.014932,Addierer/Vergleicher,4,andi seqz sub addi and,0x10b00 0x10b04 0x10b0a 0x10b0c 0x10b14
+k4,2,(rs2 + -1) & (4 - rs1),,4,1,28800,0.011035,1.011158,Addierer/Vergleicher,2,li sub addi and,0x10b08 0x10b0a 0x10b0c 0x10b14
+k5,2,((rs1 == 0) + -1) & (rs2 - rs1),,4,1,28800,0.011035,1.011158,Addierer/Vergleicher,3,seqz sub addi and,0x10b04 0x10b0a 0x10b0c 0x10b14
+k6,2,(rs1 + 1) - (((uint32_t)((int32_t)(uint32_t)(((int64_t)(int32_t)(rs1 + 1) * (int64_t)(int32_t)rs2) >> 32) >> 4) + ((uint32_t)(((int64_t)(int32_t)(rs1 + 1) * (int64_t)(int32_t)rs2) >> 32) >> 31)) * 101),,8,1,22400,0.008582,1.008657,Multiplizierer,6,addi mulh srli srai add li mul sub,0x108a8 0x108aa 0x108ae 0x108b2 0x108b4 0x108b6 0x108ba 0x108be
+k7,2,rs1 & (4 - rs2),,3,1,19200,0.007356,1.007411,Addierer/Vergleicher,2,li sub and,0x10b08 0x10b0a 0x10b14
+k8,2,((rs2 == 0) + -1) & rs1,,3,1,19200,0.007356,1.007411,Addierer/Vergleicher,3,seqz addi and,0x10b04 0x10b0c 0x10b14
+k9,2,rs1 - (((uint32_t)((int32_t)(uint32_t)(((int64_t)(int32_t)rs1 * (int64_t)(int32_t)rs2) >> 32) >> 4) + ((uint32_t)(((int64_t)(int32_t)rs1 * (int64_t)(int32_t)rs2) >> 32) >> 31)) * 101),,7,1,19200,0.007356,1.007411,Multiplizierer,5,mulh srli srai add li mul sub,0x108aa 0x108ae 0x108b2 0x108b4 0x108b6 0x108ba 0x108be
+k10,2,((uint32_t)((int32_t)(uint32_t)(((int64_t)(int32_t)rs1 * (int64_t)(int32_t)rs2) >> 32) >> 4) + ((uint32_t)(((int64_t)(int32_t)rs1 * (int64_t)(int32_t)rs2) >> 32) >> 31)) * 101,,6,1,16000,0.006130,1.006168,Multiplizierer,4,mulh srli srai add li mul,0x108aa 0x108ae 0x108b2 0x108b4 0x108b6 0x108ba
+k11,2,rs1 - (((uint32_t)((int32_t)rs2 >> 4) + (rs2 >> 31)) * 101),,6,1,16000,0.006130,1.006168,Multiplizierer,4,srli srai add li mul sub,0x108ae 0x108b2 0x108b4 0x108b6 0x108ba 0x108be
+k12,1,((uint32_t)((int32_t)rs1 >> 4) + (rs1 >> 31)) * 101,,5,1,12800,0.004904,1.004928,Multiplizierer,3,srli srai add li mul,0x108ae 0x108b2 0x108b4 0x108b6 0x108ba
+k13,2,rs1 - (((((uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4) << 2) + ((uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4)) << 2),,5,1,12800,0.004904,1.004928,Multiplizierer,5,mulhu srli sh2add slli sub,0x107a4 0x107a8 0x107aa 0x107ae 0x107b0
+k14,1,4 - rs1,,2,1,9600,0.003678,1.003692,Addierer/Vergleicher,1,li sub,0x10b08 0x10b0a
+k15,1,(rs1 == 0) + -1,,2,1,9600,0.003678,1.003692,Addierer/Vergleicher,2,seqz addi,0x10b04 0x10b0c
+k16,2,(rs2 + -1) & rs1,,2,1,9600,0.003678,1.003692,Addierer/Vergleicher,2,addi and,0x10b0c 0x10b14
+k17,2,((uint32_t)((int32_t)rs1 >> 4) + (rs1 >> 31)) * rs2,,4,1,9600,0.003678,1.003692,Multiplizierer,3,srli srai add mul,0x108ae 0x108b2 0x108b4 0x108ba
+k18,2,((uint32_t)((int32_t)rs2 >> 4) + rs1) * 101,,4,1,9600,0.003678,1.003692,Multiplizierer,3,srai add li mul,0x108b2 0x108b4 0x108b6 0x108ba
+k19,2,(uint32_t)((int32_t)(uint32_t)(((int64_t)(int32_t)rs1 * (int64_t)(int32_t)rs2) >> 32) >> 4) + ((uint32_t)(((int64_t)(int32_t)rs1 * (int64_t)(int32_t)rs2) >> 32) >> 31),,4,1,9600,0.003678,1.003692,Multiplizierer,3,mulh srli srai add,0x108aa 0x108ae 0x108b2 0x108b4
+k20,2,((((uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4) << 2) + ((uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4)) << 2,,4,1,9600,0.003678,1.003692,Multiplizierer,4,mulhu srli sh2add slli,0x107a4 0x107a8 0x107aa 0x107ae
+k21,2,rs1 - ((((rs2 >> 4) << 2) + (rs2 >> 4)) << 2),,4,1,9600,0.003678,1.003692,Addierer/Vergleicher,4,srli sh2add slli sub,0x107a8 0x107aa 0x107ae 0x107b0
+k22,1,(rs1 & 65535) + -1,,2,1,9568,0.003666,1.003679,Addierer/Vergleicher,2,zext.h addi,0x1046e 0x10476
+k23,2,(rs1 + rs2) * 101,,3,1,6400,0.002452,1.002458,Multiplizierer,2,add li mul,0x108b4 0x108b6 0x108ba
+k24,1,(uint32_t)((int32_t)rs1 >> 4) + (rs1 >> 31),,3,1,6400,0.002452,1.002458,Addierer/Vergleicher,2,srli srai add,0x108ae 0x108b2 0x108b4
+k25,2,(uint32_t)((int32_t)rs2 >> 4) + rs1,,2,2,6400,0.002452,1.002458,Addierer/Vergleicher,2,srai add,0x108e6 0x108e8
+k26,2,rs2 - (rs1 * 101),,3,1,6400,0.002452,1.002458,Multiplizierer,2,li mul sub,0x108b6 0x108ba 0x108be
+k27,1,(((rs1 >> 4) << 2) + (rs1 >> 4)) << 2,,3,1,6400,0.002452,1.002458,Addierer/Vergleicher,3,srli sh2add slli,0x107a8 0x107aa 0x107ae
+k28,2,(((uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4) << 2) + ((uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4),,3,1,6400,0.002452,1.002458,Multiplizierer,3,mulhu srli sh2add,0x107a4 0x107a8 0x107aa
+k29,2,rs2 - (((rs1 << 2) + rs1) << 2),,3,1,6400,0.002452,1.002458,Addierer/Vergleicher,3,sh2add slli sub,0x107aa 0x107ae 0x107b0
+k30,1,rs1 * 101,,2,1,3200,0.001226,1.001228,Multiplizierer,1,li mul,0x108b6 0x108ba
+k31,1,((rs1 << 2) + rs1) << 2,,2,1,3200,0.001226,1.001228,Addierer/Vergleicher,2,sh2add slli,0x107aa 0x107ae
+k32,1,((rs1 >> 4) << 2) + (rs1 >> 4),,2,1,3200,0.001226,1.001228,Addierer/Vergleicher,2,srli sh2add,0x107a8 0x107aa
+k33,2,(uint32_t)(((uint64_t)rs1 * (uint64_t)rs2) >> 32) >> 4,,2,1,3200,0.001226,1.001228,Multiplizierer,2,mulhu srli,0x107a4 0x107a8
+k34,2,rs2 - (rs1 << 2),,2,1,3200,0.001226,1.001228,Addierer/Vergleicher,2,slli sub,0x107ae 0x107b0

@@ -1,0 +1,15 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,(rs1 >> (((~rs2) & 7) & 31)) & 1,,3,1,60000,0.018915,1.019279,nur Logik/Verdrahtung,3,not andi bext,0x10efe 0x10f02 0x10f16
+k2,1,(~rs1) & 7,,2,2,57648,0.018173,1.018510,nur Logik/Verdrahtung,2,not andi,0x10e4a 0x10e68
+k3,2,((rs2 & 255) >> 3) + rs1,,3,1,55296,0.017432,1.017741,Addierer/Vergleicher,3,zext.b srli add,0x10e42 0x10e46 0x10e48
+k4,2,rs1 + (rs2 >> k),"1, 3",2,3,35448,0.011175,1.011301,Addierer/Vergleicher + Shifter mit wählbarem k,2,srli add,0x10e46 0x10e48
+k5,1,(rs1 + 1) & 255,,2,2,32490,0.010242,1.010348,Addierer/Vergleicher,2,addi zext.b,0x101c0 0x101c2
+k6,1,(rs1 + -1) | 1,,2,2,30000,0.009457,1.009548,Addierer/Vergleicher,2,addi ori,0x10f26 0x10f34
+k7,2,(rs1 >> ((rs2 & 7) & 31)) & 1,,2,1,30000,0.009457,1.009548,nur Logik/Verdrahtung,2,andi bext,0x10f02 0x10f16
+k8,1,(rs1 & 255) >> 3,,2,1,27648,0.008716,1.008792,nur Logik/Verdrahtung,2,zext.b srli,0x10e42 0x10e46
+k9,2,(rs2 - rs1) & 7,,2,1,27648,0.008716,1.008792,Addierer/Vergleicher,2,sub andi,0x10e4e 0x10e6c
+k10,2,rs2 + (((rs1 * rs1) + rs1) >> 1),,4,1,11700,0.003688,1.003702,Multiplizierer,4,mul add srli add,0x1058c 0x10596 0x10598 0x1059a
+k11,1,((rs1 * rs1) + rs1) >> 1,,3,1,7800,0.002459,1.002465,Multiplizierer,3,mul add srli,0x1058c 0x10596 0x10598
+k12,1,(rs1 * rs1) + rs1,,2,1,3900,0.001229,1.001231,Multiplizierer,2,mul add,0x1058c 0x10596
+k13,2,(rs1 + rs2) >> 1,,2,1,3900,0.001229,1.001231,Addierer/Vergleicher,2,add srli,0x10596 0x10598
+k14,2,(uint32_t)((int32_t)rs1 >> ((rs2 & 7) & 31)),,2,1,2124,0.000670,1.000670,variabler Shifter,2,andi sra,0x10974 0x10978

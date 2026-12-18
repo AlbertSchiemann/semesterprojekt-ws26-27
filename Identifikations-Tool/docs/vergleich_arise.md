@@ -4,7 +4,7 @@
 ```bash
 ./identifikation.py alles aha-mont64      # einmal vorher
 ./identifikation.py arise aha-mont64
-less ergebnisse/aha-mont64/arise/vergleich.md
+less profile/gcc1610/ergebnisse/aha-mont64/arise/vergleich.md
 ```
 
 ## Was der Schritt macht
@@ -43,6 +43,16 @@ Von Hand nachprüfbar: ARISE zählt `0x10398` + `0x1039c` als `srli_add`:
 - `match_pattern` verlangt nicht, dass der nächste Befehl das vorige Ergebnis liest.
 - Sprünge, Loads, Stores und `mv` werden beim Einlesen entfernt; Blockgrenzen gehen verloren.
 - Prozentangaben beziehen sich nur auf die eingelesenen Befehle.
+
+## Nachtrag 11.12.2026: Profil `gcc1610zb`
+```bash
+PROFIL=gcc1610zb ./identifikation.py arise nettle-sha256
+```
+- 16 von 19 Programmen laufen. Bei `edn`, `picojpeg`, `sglib-combined` bricht ARISE selbst ab
+  (`AssertionError` in `generator.py`, `get_inst_behavior`). Ursache nicht untersucht.
+- Bei den 16: kein gültiger ARISE-Treffer in Hot Blocks, der bei uns fehlt.
+- **Abdeckung eingeschränkt:** `rori` kommt in keinem ARISE-Muster vor, obwohl z. B. `nettle-sha256`
+  208 `rori` im Code hat. Unsere Rotations-Kandidaten sind damit **nicht** gegengeprüft.
 
 ## Einschränkungen
 - Nur dynamischer Modus mit Befehlszahl und nur ARISEs 32-Bit-Befehle.

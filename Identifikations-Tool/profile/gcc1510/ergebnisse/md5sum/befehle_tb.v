@@ -1,0 +1,71 @@
+`timescale 1ns/1ns
+module befehle_tb;
+  integer fehler = 0;
+  reg [31:0] md5sum_k1_rs1;
+  reg [31:0] md5sum_k1_rs2;
+  wire [31:0] md5sum_k1_rd;
+  md5sum_k1 u_md5sum_k1 (.rs1(md5sum_k1_rs1), .rs2(md5sum_k1_rs2), .rd(md5sum_k1_rd));
+  reg [31:0] md5sum_k2_rs1;
+  reg [31:0] md5sum_k2_rs2;
+  wire [31:0] md5sum_k2_rd;
+  md5sum_k2 u_md5sum_k2 (.rs1(md5sum_k2_rs1), .rs2(md5sum_k2_rs2), .rd(md5sum_k2_rd));
+  task pruefe; input [31:0] ist, soll;
+    if (ist !== soll) begin fehler = fehler + 1; $display("FEHLER %h statt %h bei %0t", ist, soll, $time); end
+  endtask
+  initial begin
+    md5sum_k1_rs1 = 32'h00000000; md5sum_k1_rs2 = 32'h00000000; #1; pruefe(md5sum_k1_rd, 32'h00000000);
+    md5sum_k1_rs1 = 32'h00000000; md5sum_k1_rs2 = 32'h80000000; #1; pruefe(md5sum_k1_rd, 32'h80000000);
+    md5sum_k1_rs1 = 32'h00000001; md5sum_k1_rs2 = 32'h00000002; #1; pruefe(md5sum_k1_rd, 32'h00000006);
+    md5sum_k1_rs1 = 32'h00000001; md5sum_k1_rs2 = 32'hffffffff; #1; pruefe(md5sum_k1_rd, 32'h00000003);
+    md5sum_k1_rs1 = 32'h00000002; md5sum_k1_rs2 = 32'h7fffffff; #1; pruefe(md5sum_k1_rd, 32'h80000007);
+    md5sum_k1_rs1 = 32'h0000001f; md5sum_k1_rs2 = 32'h00000001; #1; pruefe(md5sum_k1_rd, 32'h0000007d);
+    md5sum_k1_rs1 = 32'h0000001f; md5sum_k1_rs2 = 32'h80000001; #1; pruefe(md5sum_k1_rd, 32'h8000007d);
+    md5sum_k1_rs1 = 32'h7fffffff; md5sum_k1_rs2 = 32'h0000001f; #1; pruefe(md5sum_k1_rd, 32'h0000001b);
+    md5sum_k1_rs1 = 32'h80000000; md5sum_k1_rs2 = 32'h00000000; #1; pruefe(md5sum_k1_rd, 32'h00000000);
+    md5sum_k1_rs1 = 32'h80000000; md5sum_k1_rs2 = 32'h80000000; #1; pruefe(md5sum_k1_rd, 32'h80000000);
+    md5sum_k1_rs1 = 32'h80000001; md5sum_k1_rs2 = 32'h00000002; #1; pruefe(md5sum_k1_rd, 32'h00000006);
+    md5sum_k1_rs1 = 32'h80000001; md5sum_k1_rs2 = 32'hffffffff; #1; pruefe(md5sum_k1_rd, 32'h00000003);
+    md5sum_k1_rs1 = 32'hffffffff; md5sum_k1_rs2 = 32'h7fffffff; #1; pruefe(md5sum_k1_rd, 32'h7ffffffb);
+    md5sum_k1_rs1 = 32'hd8f16adf; md5sum_k1_rs2 = 32'hcd613e30; #1; pruefe(md5sum_k1_rd, 32'h3126e9ac);
+    md5sum_k1_rs1 = 32'ha6cecc1b; md5sum_k1_rs2 = 32'h612e7696; #1; pruefe(md5sum_k1_rd, 32'hfc69a702);
+    md5sum_k1_rs1 = 32'h6ec9d286; md5sum_k1_rs2 = 32'h9b810e76; #1; pruefe(md5sum_k1_rd, 32'h56a8588e);
+    md5sum_k1_rs1 = 32'h3a902931; md5sum_k1_rs2 = 32'h9755d4c1; #1; pruefe(md5sum_k1_rd, 32'h81967985);
+    md5sum_k1_rs1 = 32'h8a9a021e; md5sum_k1_rs2 = 32'h025b413f; #1; pruefe(md5sum_k1_rd, 32'h2cc349b7);
+    md5sum_k1_rs1 = 32'h076f3787; md5sum_k1_rs2 = 32'h8712b8bc; #1; pruefe(md5sum_k1_rd, 32'ha4cf96d8);
+    md5sum_k1_rs1 = 32'h3b1a11df; md5sum_k1_rs2 = 32'had45f23d; #1; pruefe(md5sum_k1_rd, 32'h99ae39b9);
+    md5sum_k1_rs1 = 32'hd66b829e; md5sum_k1_rs2 = 32'hea90a8f0; #1; pruefe(md5sum_k1_rd, 32'h443eb368);
+    md5sum_k1_rs1 = 32'hdc2574bd; md5sum_k1_rs2 = 32'h4be03db0; #1; pruefe(md5sum_k1_rd, 32'hbc7610a4);
+    md5sum_k1_rs1 = 32'hefba91fc; md5sum_k1_rs2 = 32'hf79b17ae; #1; pruefe(md5sum_k1_rd, 32'hb6855f9e);
+    md5sum_k1_rs1 = 32'h966baea1; md5sum_k1_rs2 = 32'hf9341c68; #1; pruefe(md5sum_k1_rd, 32'h52e2d6ec);
+    md5sum_k1_rs1 = 32'h08d6af57; md5sum_k1_rs2 = 32'h7af027bc; #1; pruefe(md5sum_k1_rd, 32'h9e4ae518);
+    md5sum_k1_rs1 = 32'h8c7e134f; md5sum_k1_rs2 = 32'he1fab9d7; #1; pruefe(md5sum_k1_rd, 32'h13f30713);
+    md5sum_k2_rs1 = 32'h00000000; md5sum_k2_rs2 = 32'h00000000; #1; pruefe(md5sum_k2_rd, 32'hffffffff);
+    md5sum_k2_rs1 = 32'h00000000; md5sum_k2_rs2 = 32'h80000000; #1; pruefe(md5sum_k2_rd, 32'h7fffffff);
+    md5sum_k2_rs1 = 32'h00000001; md5sum_k2_rs2 = 32'h00000002; #1; pruefe(md5sum_k2_rd, 32'hfffffffd);
+    md5sum_k2_rs1 = 32'h00000001; md5sum_k2_rs2 = 32'hffffffff; #1; pruefe(md5sum_k2_rd, 32'h00000001);
+    md5sum_k2_rs1 = 32'h00000002; md5sum_k2_rs2 = 32'h7fffffff; #1; pruefe(md5sum_k2_rd, 32'h80000002);
+    md5sum_k2_rs1 = 32'h0000001f; md5sum_k2_rs2 = 32'h00000001; #1; pruefe(md5sum_k2_rd, 32'hffffffff);
+    md5sum_k2_rs1 = 32'h0000001f; md5sum_k2_rs2 = 32'h80000001; #1; pruefe(md5sum_k2_rd, 32'h7fffffff);
+    md5sum_k2_rs1 = 32'h7fffffff; md5sum_k2_rs2 = 32'h0000001f; #1; pruefe(md5sum_k2_rd, 32'hffffffff);
+    md5sum_k2_rs1 = 32'h80000000; md5sum_k2_rs2 = 32'h00000000; #1; pruefe(md5sum_k2_rd, 32'hffffffff);
+    md5sum_k2_rs1 = 32'h80000000; md5sum_k2_rs2 = 32'h80000000; #1; pruefe(md5sum_k2_rd, 32'hffffffff);
+    md5sum_k2_rs1 = 32'h80000001; md5sum_k2_rs2 = 32'h00000002; #1; pruefe(md5sum_k2_rd, 32'hfffffffd);
+    md5sum_k2_rs1 = 32'h80000001; md5sum_k2_rs2 = 32'hffffffff; #1; pruefe(md5sum_k2_rd, 32'h80000001);
+    md5sum_k2_rs1 = 32'hffffffff; md5sum_k2_rs2 = 32'h7fffffff; #1; pruefe(md5sum_k2_rd, 32'hffffffff);
+    md5sum_k2_rs1 = 32'hd8f16adf; md5sum_k2_rs2 = 32'hcd613e30; #1; pruefe(md5sum_k2_rd, 32'hfaffebdf);
+    md5sum_k2_rs1 = 32'ha6cecc1b; md5sum_k2_rs2 = 32'h612e7696; #1; pruefe(md5sum_k2_rd, 32'hbedfcd7b);
+    md5sum_k2_rs1 = 32'h6ec9d286; md5sum_k2_rs2 = 32'h9b810e76; #1; pruefe(md5sum_k2_rd, 32'h6efff38f);
+    md5sum_k2_rs1 = 32'h3a902931; md5sum_k2_rs2 = 32'h9755d4c1; #1; pruefe(md5sum_k2_rd, 32'h7aba2b3f);
+    md5sum_k2_rs1 = 32'h8a9a021e; md5sum_k2_rs2 = 32'h025b413f; #1; pruefe(md5sum_k2_rd, 32'hffbebede);
+    md5sum_k2_rs1 = 32'h076f3787; md5sum_k2_rs2 = 32'h8712b8bc; #1; pruefe(md5sum_k2_rd, 32'h7fef77c7);
+    md5sum_k2_rs1 = 32'h3b1a11df; md5sum_k2_rs2 = 32'had45f23d; #1; pruefe(md5sum_k2_rd, 32'h7bba1ddf);
+    md5sum_k2_rs1 = 32'hd66b829e; md5sum_k2_rs2 = 32'hea90a8f0; #1; pruefe(md5sum_k2_rd, 32'hd76fd79f);
+    md5sum_k2_rs1 = 32'hdc2574bd; md5sum_k2_rs2 = 32'h4be03db0; #1; pruefe(md5sum_k2_rd, 32'hfc3ff6ff);
+    md5sum_k2_rs1 = 32'hefba91fc; md5sum_k2_rs2 = 32'hf79b17ae; #1; pruefe(md5sum_k2_rd, 32'heffef9fd);
+    md5sum_k2_rs1 = 32'h966baea1; md5sum_k2_rs2 = 32'hf9341c68; #1; pruefe(md5sum_k2_rd, 32'h96ebefb7);
+    md5sum_k2_rs1 = 32'h08d6af57; md5sum_k2_rs2 = 32'h7af027bc; #1; pruefe(md5sum_k2_rd, 32'h8ddfff57);
+    md5sum_k2_rs1 = 32'h8c7e134f; md5sum_k2_rs2 = 32'he1fab9d7; #1; pruefe(md5sum_k2_rd, 32'h9e7f576f);
+    $display("ERGEBNIS 52 Tests, %0d Fehler", fehler);
+    $finish;
+  end
+endmodule

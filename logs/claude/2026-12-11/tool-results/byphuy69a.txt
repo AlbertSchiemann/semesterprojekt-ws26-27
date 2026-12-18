@@ -1,0 +1,676 @@
+"""Muster suchen: zusammenhängende Teilgraphen, die ein neuer Befehl ersetzen kann."""
+import random
+from typing import NamedTuple
+
+from . import rv32
+
+MAX_GROESSE = 12
+_zufall = random.Random(1)
+_RAND = [0, 1, 2, 31, 0x7FFFFFFF, 0x80000000, 0x80000001, rv32.M]
+TESTWERTE = [(a, b) for a in _RAND for b in _RAND] + \
+            [(_zufall.getrandbits(32), _zufall.getrandbits(32)) for _ in range(64)]
+
+
+class Treffer(NamedTuple):
+    muster: frozenset     # Befehlsnummern im Block
+    ausgang: int          # Befehl, dessen Ergebnis rd wird
+    eingaenge: tuple      # Werte in der Reihenfolge rs1, rs2
+    schluessel: tuple     # gleiche Funktion -> gleicher Schlüssel
+
+
+def teilgraphen(graph, max_groesse):
+    """Alle Mengen aus 2..max_groesse Rechenbefehlen mit genau EINEM Ergebnis.
+
+    Vom Ergebnisbefehl aus rückwärts wachsen: Ein Erzeuger darf nur dazu, wenn ALLE seine
+    Leser schon im Muster sind und sein Wert den Block nicht verlässt. Sonst wäre er ein
+    zweites Ergebnis. So entstehen keine Mengen, die später ohnehin verworfen würden.
+    """
+    # li lädt nur eine feste Zahl: Im Muster wird daraus eine eingebaute Konstante.
+    erlaubt = {i for i, w in enumerate(graph.wirkung)
+               if w.ziel and (w.art == "rechnen" or graph.block[i].name == "li")}
+    stufe = {frozenset([i]) for i in erlaubt}
+    for _ in range(max_groesse - 1):
+        stufe = {m | {v} for m in stufe for i in m for v in graph.eingaenge[i]
+                 if isinstance(v, int) and v in erlaubt and v not in m
+                 and v not in graph.ausserhalb and graph.nutzer[v] <= m}
+        yield from sorted(stufe, key=sorted)
+
+
+def auswerten(graph, muster, ausgang, belegung):
+    """Rechnet das Muster für eine Belegung {externer Wert: Zahl} aus."""
+    werte = dict(belegung)
+    for i in sorted(muster):
+        eingang = [v[1] & rv32.M if isinstance(v, tuple) and v[0] == "k" else werte[v]
+                   for v in graph.eingaenge[i]]
+        werte[i] = rv32.rechne(graph.block[i].name, eingang)
+    return werte[ausgang]
+
+
+def suchen(graph, max_groesse=MAX_GROESSE):
+    """Alle Muster mit höchstens 2 Registereingängen und genau 1 Ergebnis."""
+    for muster in teilgraphen(graph, max_groesse):
+        eingaenge = graph.externe_eingaenge(muster)
+        if not 1 <= len(eingaenge) <= 2:
+            continue
+        ausgaenge = graph.ausgaenge(muster)
+        if len(ausgaenge) != 1:
+            continue
+        aus = ausgaenge[0]
+        if graph.reihenfolge([(muster, aus)]) is None:
+            continue
+        # Funktion an Testwerten bestimmen; beide Reihenfolgen für rs1/rs2 probieren.
+        varianten = []
+        for folge in ([eingaenge, eingaenge[::-1]] if len(eingaenge) == 2 else [eingaenge]):
+            ergebnis = tuple(auswerten(graph, muster, aus, dict(zip(folge, t))) for t in TESTWERTE)
+            varianten.append((ergebnis, tuple(folge)))
+        ergebnis, folge = min(varianten, key=lambda v: v[0])
+        # Unbrauchbar: Ergebnis ist konstant oder gleich einem Eingang.
+        if len(set(ergebnis)) == 1 or any(ergebnis == tuple(t[n] for t in TESTWERTE) for n in range(len(folge))):
+            continue
+        yield Treffer(muster, aus, folge, (len(folge), ergebnis))
+
+
+ZEICHEN = {"add": "+", "sub": "-", "and": "&", "or": "|", "xor": "^", "sll": "<<", "srl": ">>",
+           "mul": "*", "sra": ">>", "slt": "<", "sltu": "<"}
+
+
+def c_ausdruck(name, a):
+    """Ein Befehl als C-Ausdruck; a sind die schon fertigen Operanden-Texte."""
+    basis = rv32.REGISTER_KONSTANTE.get(name, name)
+    a = list(a)
+    if basis in ("sll", "srl", "sra") and not a[1].isdigit() and "k" not in a[1]:
+        a[1] = f"({a[1]} & 31)"
+    if basis == "sra":
+        return f"(uint32_t)((int32_t){a[0]} >> {a[1]})"
+    if basis == "slt":
+        return f"((int32_t){a[0]} < (int32_t){a[1]})"
+    if basis in ZEICHEN:
+        return f"({a[0]} {ZEICHEN[basis]} {a[1]})"
+    if name in ("mulh", "mulhsu", "mulhu"):
+        x = "(int64_t)(int32_t)" if name != "mulhu" else "(uint64_t)"
+        y = "(int64_t)(int32_t)" if name == "mulh" else "(uint64_t)"
+        return f"(uint32_t)(({x}{a[0]} * {y}{a[1]}) >> 32)"
+    return {"neg": "(-{})", "not": "(~{})", "seqz": "({} == 0)", "snez": "({} != 0)",
+            "sltz": "((int32_t){} < 0)", "sgtz": "((int32_t){} > 0)", "zext.b": "({} & 255)"}[name].format(*a)
+
+
+def aussen_ohne_klammer(text):
+    return text[1:-1] if text.startswith("(") and text.endswith(")") and not text.startswith("(uint32_t)") else text
+
+
+def als_c(graph, treffer):
+    """C-Ausdruck des Musters."""
+    namen = {v: f"rs{n}" for n, v in enumerate(treffer.eingaenge, 1)}
+
+    def ausdruck(v):
+        if v in namen:
+            return namen[v]
+        if isinstance(v, tuple):
+            return str(v[1])
+        if graph.block[v].name == "li":
+            zahl = graph.eingaenge[v][0][1]
+            return str(zahl) if zahl >= 0 else f"({zahl})"
+        return c_ausdruck(graph.block[v].name, [ausdruck(x) for x in graph.eingaenge[v]])
+
+    return aussen_ohne_klammer(ausdruck(treffer.ausgang))
+
+
+def _konstant(graph, treffer, v):
+    if isinstance(v, tuple):
+        return v[0] == "k"
+    return v in treffer.muster and graph.block[v].name == "li"
+
+
+def aufwand(graph, treffer):
+    """Grobe Einstufung des Hardwareaufwands und Zahl der hintereinandergeschalteten Rechenstufen."""
+    namen = {rv32.REGISTER_KONSTANTE.get(graph.block[i].name, graph.block[i].name): i for i in treffer.muster}
+    variabel = any(rv32.REGISTER_KONSTANTE.get(graph.block[i].name, graph.block[i].name) in ("sll", "srl", "sra")
+                   and not _konstant(graph, treffer, graph.eingaenge[i][1]) for i in treffer.muster)
+    if any(n.startswith("mul") for n in namen):
+        klasse = "Multiplizierer"
+    elif variabel:
+        klasse = "variabler Shifter"
+    elif set(namen) & {"add", "sub", "neg", "slt", "sltu", "seqz", "snez", "sltz", "sgtz"}:
+        klasse = "Addierer/Vergleicher"
+    else:
+        klasse = "nur Logik/Verdrahtung"
+    tiefe = {}
+    for i in sorted(treffer.muster):
+        if graph.block[i].name == "li":
+            continue                      # eine Konstante ist keine Rechenstufe
+        tiefe[i] = 1 + max((tiefe[v] for v in graph.eingaenge[i] if v in tiefe), default=0)
+    return klasse, tiefe[treffer.ausgang]
+"""Wählbare Konstanten: Muster, die sich nur in einer Zahl unterscheiden, zu EINEM Befehl machen.
+
+Beispiel:  (rs1 << 1) + (rs2 >> 31)  und  (rs2 >> 1) + (rs1 << 31)
+sind beide  (rs1 << k) | (rs2 >> (32 - k))  mit k = 1 bzw. k = 31.
+
+Ein BAUM ist ("rs", wert), ("k", zahl) oder (operation, teilbaum, ...).
+Erlaubt ist höchstens EINE freie Konstante je Befehl; weitere müssen daraus folgen
+(gleich k oder 32 − k). Sie braucht höchstens MAX_BITS Bit im Befehlswort.
+"""
+from . import muster, rv32
+
+MAX_BITS = 7                      # so viele Bit hat das Feld funct7 eines R-Typ-Befehls
+KOMMUTATIV = {"add", "and", "or", "xor", "mul", "mulh", "mulhu"}
+SCHIEBEN = {"sll", "srl", "sra"}
+
+
+def baum(graph, treffer):
+    def teil(v):
+        if v not in treffer.muster:
+            return ("k", v[1]) if isinstance(v, tuple) and v[0] == "k" else ("rs", v)
+        name = graph.block[v].name
+        if name == "li":
+            return ("k", graph.eingaenge[v][0][1])
+        return (rv32.REGISTER_KONSTANTE.get(name, name), *(teil(x) for x in graph.eingaenge[v]))
+    return teil(treffer.ausgang)
+
+
+def _form(b):
+    """Gestalt ohne Registernamen und ohne Zahlenwerte."""
+    if b[0] in ("rs", "k"):
+        return b[0]
+    return f"{b[0]}({','.join(_form(x) for x in b[1:])})"
+
+
+def _ordnen(b):
+    """Einheitliche Schreibweise: Operanden sortieren; add ohne Übertrag ist or."""
+    if b[0] in ("rs", "k"):
+        return b
+    op, kinder = b[0], [_ordnen(x) for x in b[1:]]
+    if op in KOMMUTATIV:
+        kinder.sort(key=lambda x: (_form(x), repr(x) if x[0] != "rs" else ""))
+    if op == "add" and len(kinder) == 2:
+        links, rechts = kinder
+        # (x << a) + (y >> b) mit a + b >= 32: keine gemeinsamen 1-Bits
+        if links[0] == "sll" and rechts[0] == "srl" and links[2][0] == "k" == rechts[2][0] \
+                and (links[2][1] & 31) + (rechts[2][1] & 31) >= 32:
+            op = "or"
+    return (op, *kinder)
+
+
+def zerlegen(graph, treffer):
+    """Liefert (Gestalt, Liste der Konstanten, Liste (Stelle ist Schiebeweite), Registereingänge)."""
+    konstanten, schiebe, eingaenge = [], [], []
+
+    def gehe(b, ist_weite=False):
+        if b[0] == "k":
+            konstanten.append(b[1])
+            schiebe.append(ist_weite)
+            return "K"
+        if b[0] == "rs":
+            if b[1] not in eingaenge:
+                eingaenge.append(b[1])
+            return f"rs{eingaenge.index(b[1]) + 1}"
+        teile = [gehe(x, b[0] in SCHIEBEN and n == 1) for n, x in enumerate(b[1:])]
+        return f"{b[0]}({','.join(teile)})"
+
+    return gehe(_ordnen(baum(graph, treffer))), konstanten, schiebe, eingaenge
+
+
+def parameter(vektoren, schiebe):
+    """vektoren: Menge der vorkommenden Konstanten-Tupel einer Gestalt.
+    Liefert (Texte je Stelle, Werte von k, Bits) oder None, wenn eine freie Konstante nicht reicht."""
+    spalten = list(zip(*sorted(vektoren)))
+    veraendert = [i for i, s in enumerate(spalten) if len(set(s)) > 1]
+    if not veraendert:
+        return None
+    frei = veraendert[0]
+    k = spalten[frei]
+    texte = [str(s[0]) for s in spalten]
+    for i in veraendert:
+        if spalten[i] == k:
+            texte[i] = "k"
+        elif schiebe[i] and schiebe[frei] and all(a == 32 - b for a, b in zip(spalten[i], k)):
+            texte[i] = "(32 - k)"
+        else:
+            return None
+    bits = 5 if schiebe[frei] else max((v if v >= 0 else ~v).bit_length() + 1 for v in k)
+    return (texte, sorted(set(k)), bits) if bits <= MAX_BITS else None
+
+
+def als_c(gestalt, texte):
+    """C-Ausdruck aus der Gestalt; die Konstanten werden der Reihe nach eingesetzt."""
+    rest = iter(texte)
+    pos = 0
+
+    def lies():
+        nonlocal pos
+        anfang = pos
+        while pos < len(gestalt) and gestalt[pos] not in "(),":
+            pos += 1
+        wort = gestalt[anfang:pos]
+        if pos >= len(gestalt) or gestalt[pos] != "(":
+            return next(rest) if wort == "K" else wort
+        pos += 1
+        teile = [lies()]
+        while gestalt[pos] == ",":
+            pos += 1
+            teile.append(lies())
+        pos += 1
+        return muster.c_ausdruck(wort, teile)
+
+    return muster.aussen_ohne_klammer(lies())
+
+
+def pruefen(graph, treffer, gestalt_von_treffer):
+    """Rechnet die einheitliche Form dasselbe wie die Originalbefehle?"""
+    _, konstanten, _, eingaenge = gestalt_von_treffer
+    form = _ordnen(baum(graph, treffer))
+
+    def rechne(b, belegung):
+        if b[0] == "k":
+            return b[1] & rv32.M
+        if b[0] == "rs":
+            return belegung[b[1]]
+        return rv32.rechne(b[0], [rechne(x, belegung) for x in b[1:]])
+
+    for werte in muster.TESTWERTE:
+        belegung = dict(zip(eingaenge, werte))
+        if rechne(form, belegung) != muster.auswerten(graph, treffer.muster, treffer.ausgang, belegung):
+            return False
+    return True
+
+
+def aufwand(familie):
+    """Grobe Einstufung aus der einheitlichen Form (add ohne Übertrag zählt schon als or)."""
+    ops = {w.split("(")[-1] for w in familie["gestalt"].replace(",", "(").split("(")}
+    teile = []
+    if any(o.startswith("mul") for o in ops):
+        teile.append("Multiplizierer")
+    if ops & {"add", "sub", "neg", "slt", "sltu", "seqz", "snez", "sltz", "sgtz"}:
+        teile.append("Addierer/Vergleicher")
+    if ops & SCHIEBEN:
+        teile.append("Shifter mit wählbarem k")
+    else:
+        teile.append("Logik, k wählbar")
+    return " + ".join(teile)
+
+
+def bilden(bloecke, treffer_je_block):
+    """Teilt alle Treffer in Familien (mit wählbarem k) und den Rest.
+    treffer_je_block: {Blocknummer: [Treffer]}. Liefert (Familien, übrige Treffer je Block)."""
+    nach_gestalt = {}
+    for nr, treffer in treffer_je_block.items():
+        graph = bloecke[nr][1]
+        for t in treffer:
+            z = zerlegen(graph, t)
+            nach_gestalt.setdefault((z[0], tuple(z[2])), []).append((nr, t, z))
+    familien, rest = [], {}
+    for (gestalt, schiebe), liste in nach_gestalt.items():
+        p = parameter({tuple(z[1]) for _, _, z in liste}, schiebe) if schiebe else None
+        if p is None:
+            for nr, t, _ in liste:
+                rest.setdefault(nr, []).append(t)
+            continue
+        je_block = {}
+        for nr, t, z in liste:
+            if not pruefen(bloecke[nr][1], t, z):
+                raise RuntimeError(f"Einheitliche Form weicht ab: {gestalt}")
+            je_block.setdefault(nr, []).append(t)
+        texte, werte, bits = p
+        familien.append({"gestalt": gestalt, "c": als_c(gestalt, texte), "werte": werte, "bits": bits,
+                         "je_block": je_block, "texte": texte,
+                         "beispiele": [(z[1][texte.index("k")], bloecke[nr][1], t, z) for nr, t, z in liste]})
+    return familien, rest
+"""Kandidaten für ein Programm: Muster in allen Hot Blocks suchen, bewerten, prüfen."""
+from . import bericht, datenfluss, disassembly, familien, histogramm, hotblocks, lebendig, muster, pruefung
+from . import konfig as k
+
+
+def laden(name):
+    """Hot Blocks eines ausgewerteten Programms als Datenflussgraphen."""
+    befehle, ziele = disassembly.einlesen(k.ERGEBNISSE / name / "programm.objdump")
+    pcs, _ = histogramm.zaehlen(name)
+    alle = hotblocks.gewichten(befehle, ziele, pcs)
+    lebt = lebendig.analysiere(befehle)
+    bloecke = []
+    for z in hotblocks.auswahl(alle, k.MIN_ANTEIL, k.MIN_BLOCKS):
+        nach = lebt[z["block"][-1].pc]
+        bloecke.append((z, datenfluss.Graph(z["block"], nach), nach))
+    return sum(pcs.values()), bloecke
+
+
+def waehlen(graph, treffer, belegt):
+    """Nimmt nacheinander Muster, die sich nicht überlappen und zusammen sortierbar sind."""
+    for t in treffer:
+        benutzt = set().union(*(x.muster for x in belegt)) if belegt else set()
+        if not t.muster & benutzt and graph.reihenfolge([(x.muster, x.ausgang) for x in [*belegt, t]]) is not None:
+            belegt.append(t)
+    return belegt
+
+
+def bewerten(bloecke, je_block):
+    """Gewinn eines Kandidaten: je Block überlappungsfreie Stellen × Ausführungen."""
+    gespart, stellen, gewaehlt = 0, 0, {}
+    for nr, treffer in je_block.items():
+        z, graph, _ = bloecke[nr]
+        auswahl = waehlen(graph, sorted(treffer, key=lambda t: (-len(t.muster), sorted(t.muster))), [])
+        gewaehlt[nr] = auswahl
+        gespart += z["ausfuehrungen"] * sum(len(t.muster) - 1 for t in auswahl)
+        stellen += len(auswahl)
+    return {"gespart": gespart, "stellen": stellen, "gewaehlt": gewaehlt}
+
+
+def eintrag(bloecke, je_block, konstanten_werte="", c=None):
+    e = bewerten(bloecke, je_block)
+    nr, erste = next(iter(e["gewaehlt"].items()))
+    graph, t = bloecke[nr][1], erste[0]
+    klasse, tiefe = muster.aufwand(graph, t)
+    return {**e, "eingaenge": len(t.eingaenge), "befehle": len(t.muster), "c": c or muster.als_c(graph, t),
+            "konstante": konstanten_werte, "aufwand": klasse + (" + k wählbar" if konstanten_werte else ""),
+            "stufen": tiefe, "folge": " ".join(graph.block[i].name for i in sorted(t.muster)),
+            "pcs": " ".join(hex(graph.block[i].pc) for i in sorted(t.muster))}
+
+
+def suchen(name, max_groesse, konstanten=True):
+    gesamt, bloecke = laden(name)
+    alle = {nr: list(muster.suchen(graph, max_groesse)) for nr, (_, graph, _) in enumerate(bloecke)}
+    gefunden, rest = familien.bilden(bloecke, alle) if konstanten else ([], alle)
+
+    liste = []
+    for f in gefunden:
+        e = eintrag(bloecke, f["je_block"], ", ".join(map(str, f["werte"])), f["c"])
+        e["aufwand"] = familien.aufwand(f)
+        liste.append({**e, "familie": f})
+    liste += feste(bloecke, rest)
+    return gesamt, bloecke, sortiert(liste)
+
+
+def feste(bloecke, treffer_je_block):
+    """Kandidaten mit fest verdrahteten Konstanten: je Funktion ein Eintrag."""
+    arten = {}                                    # Schlüssel -> {Blocknummer: [Treffer]}
+    for nr, treffer in treffer_je_block.items():
+        for t in treffer:
+            arten.setdefault(t.schluessel, {}).setdefault(nr, []).append(t)
+    return [{**eintrag(bloecke, je_block), "schluessel": s} for s, je_block in arten.items()]
+
+
+def sortiert(liste):
+    # Bei gleichem Gewinn zuerst das Muster mit weniger Stufen.
+    return sorted(liste, key=lambda e: (-e["gespart"], e["stufen"], e["c"]))
+
+
+def kombinieren(gesamt, bloecke, liste, anzahl):
+    """Die besten Befehle gemeinsam einsetzen, ohne einen Originalbefehl doppelt zu zählen."""
+    belegt = {nr: [] for nr in range(len(bloecke))}
+    gewaehlt, offen = [], list(liste)
+    while offen and len(gewaehlt) < anzahl:
+        def zusatz(e):
+            summe = 0
+            for nr, treffer in e["gewaehlt"].items():
+                z, graph, _ = bloecke[nr]
+                neu = waehlen(graph, treffer, list(belegt[nr]))[len(belegt[nr]):]
+                summe += z["ausfuehrungen"] * sum(len(t.muster) - 1 for t in neu)
+            return summe
+        beste = max(offen, key=zusatz)
+        gewinn = zusatz(beste)
+        if not gewinn:
+            break
+        for nr, treffer in beste["gewaehlt"].items():
+            waehlen(bloecke[nr][1], treffer, belegt[nr])
+        gewaehlt.append((beste, gewinn))
+        offen.remove(beste)
+    # Gegenprobe jedes veränderten Blocks mit Zufallswerten
+    geprueft = fehler = 0
+    for nr, treffer in belegt.items():
+        if treffer:
+            geprueft += 1
+            fehler += not pruefung.gleich(bloecke[nr][1], treffer, bloecke[nr][2])
+    return gewaehlt, geprueft, fehler
+
+
+def schreiben(name, max_groesse=muster.MAX_GROESSE, anzahl=4, konstanten=True):
+    gesamt, bloecke, liste = suchen(name, max_groesse, konstanten)
+    ordner = k.ERGEBNISSE / name
+    def benennen(eintraege, buchstabe):
+        return [{**e, "name": f"{buchstabe}{rang}", "anteil": e["gespart"] / gesamt,
+                 "speedup": gesamt / (gesamt - e["gespart"])} for rang, e in enumerate(eintraege, 1)]
+
+    zeilen = benennen(liste, "k")
+    bericht.csv_schreiben(ordner / "kandidaten.csv", zeilen,
+                          ["name", "eingaenge", "c", "konstante", "befehle", "stellen", "gespart", "anteil", "speedup",
+                           "aufwand", "stufen", "folge", "pcs"])
+    kombi, geprueft, fehler = kombinieren(gesamt, bloecke, zeilen, anzahl)
+    # Die Auswahl nimmt immer den größten Zusatzgewinn und kann sich damit größere Muster
+    # verbauen. Deshalb zusätzlich nur mit festen Konstanten wählen und das Bessere nehmen.
+    weg = "mit wählbaren Konstanten" if konstanten else "feste Konstanten"
+    if konstanten:
+        _, _, nur_fest = suchen(name, max_groesse, False)
+        kombi_fest, geprueft_fest, fehler_fest = kombinieren(gesamt, bloecke, benennen(nur_fest, "f"), anzahl)
+        if sum(g for _, g in kombi_fest) > sum(g for _, g in kombi):
+            kombi, geprueft, fehler = kombi_fest, geprueft_fest, fehler_fest
+            weg = "feste Konstanten (`f`-Namen, hier besser als mit wählbarem k)"
+    if fehler:
+        raise RuntimeError(f"{name}: Gegenprobe in {fehler} Block/Blöcken fehlgeschlagen")
+
+    def operanden(e):
+        register = "rs1" if e["eingaenge"] == 1 else "rs1, rs2"
+        return register + (", k" if e["konstante"] else "") + " → rd"
+
+    def funktion(e):
+        text = "`rd = " + e["c"].replace("|", "\\|") + ";`"
+        return text + (f" mit k ∈ {{{e['konstante']}}}" if e["konstante"] else "")
+
+    kopf = ["Name", "Operanden", "Funktion in Assembler", "Erwarteter Gewinn", "ersetzt", "Stellen", "Aufwand (Stufen)"]
+    tabelle = [(f"`{e['name']}`", operanden(e), funktion(e),
+                f"Speedup {e['speedup']:.3f} ({bericht.prozent(e['anteil'])} weniger Befehle)",
+                f"{e['befehle']} → 1", e["stellen"], f"{e['aufwand']} ({e['stufen']})") for e in zeilen[:10]]
+    summe, schritte = 0, []
+    for e, gewinn in kombi:
+        summe += gewinn
+        schritte.append((f"`{e['name']}`", funktion(e), bericht.zahl(gewinn), bericht.zahl(summe),
+                         f"{gesamt / (gesamt - summe):.3f}"))
+    (ordner / "kandidaten.md").write_text("\n\n".join([
+        f"# Kandidaten: {name}",
+        "Automatisch erzeugt vom Identifikations-Tool.",
+        f"Grundlage: {bericht.zahl(gesamt)} ausgeführte Befehle, {len(bloecke)} Hot Blocks, Muster bis "
+        f"{max_groesse} Befehle. Annahme: 1 Takt je Befehl. Speedup = N / (N − gesparte Befehle).",
+        "## Beste 10, jeder für sich (nicht addieren)",
+        bericht.tabelle(kopf, tabelle),
+        "`rs1`, `rs2` sind `uint32_t`. `k` ist keine Registereingabe, sondern eine Zahl im Befehlswort. "
+        "Alle Muster: `kandidaten.csv`.",
+        f"## Zusammen (höchstens {anzahl} neue Befehle, ohne Doppelzählung)",
+        f"Gewählt: {weg}.",
+        bericht.tabelle(["Name", "Funktion in Assembler", "zusätzlich gespart", "Summe", "Speedup"], schritte),
+        f"Gegenprobe: {geprueft} veränderte Blöcke mit je 200 Zufallsbelegungen gegen das Original, "
+        f"{fehler} Abweichungen.",
+    ]) + "\n", encoding="utf-8")
+    best = f"Speedup zusammen {gesamt / (gesamt - summe):.3f}" if kombi else "kein Kandidat"
+    return f"{name:16} {len(liste):5} Muster, {best}, {geprueft} Blöcke geprüft"
+
+
+def graph_zeigen(name, start):
+    """Datenflussgraph eines Hot Blocks als Text und als Graphviz-Datei."""
+    _, bloecke = laden(name)
+    for z, g, nach in bloecke:
+        if z["start"] == start:
+            break
+    else:
+        raise SystemExit(f"{hex(start)} ist kein Anfang eines Hot Blocks (siehe hot_blocks.txt)")
+
+    def wert(v):
+        if isinstance(v, int):
+            return f"#{v + 1}"
+        return f"{v[1]}(Eingang)" if v[0] == "in" else str(v[1])
+
+    print(f"Block {z['start']:#x}-{z['ende']:#x}, {z['ausfuehrungen']} Ausführungen")
+    print(f"{'Nr':>3}  {'PC':7} {'Befehl':26} {'liest von':34} wird gelesen von")
+    dot = ["digraph block {",
+           "  // Abstände: nodesep = nebeneinander, ranksep = untereinander (in Zoll)",
+           "  graph [nodesep=1.0, ranksep=1.3, pad=0.6, fontname=monospace];",
+           '  node  [shape=box, style=rounded, fontname=monospace, fontsize=16, margin="0.3,0.18"];',
+           "  edge  [fontname=monospace, fontsize=13, arrowsize=0.9];", ""]
+    kanten, quellen = [], []
+    for i, b in enumerate(g.block):
+        text = f"{b.name} {b.operanden.split('#')[0].split('<')[0].strip()}"
+        liest = ", ".join(wert(v) for v in g.eingaenge[i] if not (isinstance(v, tuple) and v[0] == "k"))
+        nutzer = [f"#{n + 1}" for n in sorted(g.nutzer[i])] + (["nach dem Block"] if i in g.ausserhalb else [])
+        print(f"{i + 1:>3}  {b.pc:<#7x} {text:26} {liest:34} {', '.join(nutzer) or '-'}")
+        dot.append(f'  n{i} [label="#{i + 1} {text}"];')
+        for v in g.eingaenge[i]:
+            if isinstance(v, int):
+                kanten.append(f'  n{v} -> n{i} [label="  {g.wirkung[v].ziel}  "];')
+            elif v[0] == "in":
+                quellen.append(v[1])
+                kanten.append(f'  "in_{v[1]}" -> n{i};')
+    eingang = sorted({v[1] for w in g.eingaenge for v in w if isinstance(v, tuple) and v[0] == "in"})
+    ziele = sorted({w.ziel for w in g.wirkung if w.ziel})
+    print(f"\nEingänge von außen ({len(eingang)}): {', '.join(eingang)}")
+    print(f"Beschrieben ({len(ziele)}): {', '.join(ziele)}")
+    print(f"Nach dem Block noch gebraucht: {', '.join(sorted(set(ziele) & nach))}")
+    pfad = k.ERGEBNISSE / name / f"graph_{start:x}.dot"
+    # Eingänge von außen: je Register ein Knoten, alle gemeinsam in der obersten Reihe
+    oben = [f'    "in_{r}" [label="{r}", shape=ellipse, style=filled, fillcolor=lightgrey];'
+            for r in dict.fromkeys(quellen)]
+    dot += ["", "  { rank=source;", *oben, "  }", "", *kanten, "}"]
+    pfad.write_text("\n".join(dot) + "\n", encoding="utf-8")
+    print(f"Graphviz-Datei: {pfad.relative_to(k.WURZEL)}")
+"""Läuft mit dem Python von ARISE (nicht mit unserem) und ruft ARISE unverändert von außen auf.
+Liest ARISEs Musterliste und schreibt, an welchen Befehlen jedes Muster gezählt wird.
+
+Aufruf: python arise_helfer.py eingabe.etiss_asm arise_ausgabe.txt treffer.json
+"""
+import json
+import re
+import sys
+
+import generator as g                      # ARISE
+import static
+from tools import parse_utils
+from model import instruction_model as im
+
+asm, ausgabe, ziel = sys.argv[1:4]
+ign = {"mnemonic": im.load + im.store + g.ignore, "opcode": 0x80000000}
+befehle = parse_utils.parse_file(asm, static.parse_line, ign).instructions
+
+# Nur die 32-Bit-Befehle: ARISE bildet für 48 Bit eigene Muster mit anderen Konstantenbreiten.
+zeile = re.compile(r"^\d+ : 32\.(\S+?)_\(in: (\d+)\)_\(out: \d+\)_\(imms: (\d+)\) :\s+([\d.]+)")
+muster = {}
+for text in open(ausgabe):
+    if m := zeile.match(text):
+        muster[m[1]] = {"muster": m[1], "eingaenge": int(m[2]), "konstanten": int(m[3]), "arise_gewinn": float(m[4])}
+
+# ARISEs Muster mit seinen eigenen Funktionen neu bilden (wie in generator.main), denn nur sie
+# kennen die erlaubte Breite der Konstanten, die beim Zählen geprüft wird.
+neu = g.greedy_inst_gen(befehle, g.BitWitdth.FULL, g.BASE_OP_LEN + g.CUST_OP_LEN, ignore_mem=True, one_imm=True)
+objekte = {objekt.get_name(): objekt for objekt in g.merge_patterns(neu)}
+
+for eintrag in muster.values():
+    vorlage = eintrag["muster"].split("_")
+    probe = objekte[eintrag["muster"]]
+    treffer = []
+    for start, befehl in enumerate(befehle):
+        if befehl.get_base_mnemonic() != vorlage[0] or start + len(vorlage) > len(befehle):
+            continue
+        passt, gefunden, konstantenbits = g.match_pattern(befehle, probe, start)
+        if passt and konstantenbits <= sum(probe.format.imm_widths):
+            treffer.append([b.get_address() for b in gefunden])
+    eintrag["treffer"] = treffer
+
+json.dump(list(muster.values()), open(ziel, "w"))
+"""Disassembly erzeugen und einlesen."""
+import re
+import subprocess
+from typing import NamedTuple
+
+from . import konfig as k
+
+BEFEHL = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f]+(?: [0-9a-f]+)*)\s*\t(\S+)(?:\t(.*))?$")
+MARKE = re.compile(r"^([0-9a-f]+) <([^>]+)>:$")
+LOADS = {"lb", "lbu", "lh", "lhu", "lw", "flw", "fld"}
+STORES = {"sb", "sh", "sw", "fsw", "fsd"}
+SPRUENGE = {"beq", "bne", "blt", "bge", "bltu", "bgeu", "beqz", "bnez", "blez", "bgez", "bltz", "bgtz",
+            "bgt", "ble", "bgtu", "bleu", "j", "jal", "jr", "jalr", "ret", "call", "tail",
+            "ecall", "ebreak", "mret"}
+INTEGER = {"add", "addi", "sub", "neg", "and", "andi", "or", "ori", "xor", "xori", "not",
+           "sll", "slli", "srl", "srli", "sra", "srai", "slt", "slti", "sltu", "sltiu",
+           "seqz", "snez", "sltz", "sgtz", "mv", "li", "lui", "auipc", "zext.b",
+           "mul", "mulh", "mulhu", "mulhsu", "div", "divu", "rem", "remu"}
+
+
+class Befehl(NamedTuple):
+    pc: int
+    laenge: int      # 2 (komprimiert) oder 4 Byte
+    name: str
+    operanden: str
+    funktion: str
+
+
+def kategorie(name):
+    for titel, gruppe in (("Load", LOADS), ("Store", STORES), ("Sprung", SPRUENGE), ("Integer", INTEGER)):
+        if name in gruppe:
+            return titel
+    return "Sonstige"
+
+
+def erzeugen(elf, ziel):
+    with open(ziel, "w", encoding="utf-8") as datei:
+        subprocess.run([k.OBJDUMP, "-d", str(elf)], stdout=datei, check=True)
+
+
+def einlesen(pfad):
+    """Liefert (Befehle in Adressreihenfolge, Menge der Sprungziele)."""
+    befehle, ziele, funktion = [], set(), "?"
+    for zeile in pfad.read_text(encoding="utf-8").splitlines():
+        if m := MARKE.match(zeile):
+            funktion = m[2]
+            ziele.add(int(m[1], 16))
+        elif m := BEFEHL.match(zeile):
+            pc, roh, name, operanden = int(m[1], 16), m[2].replace(" ", ""), m[3], m[4] or ""
+            befehle.append(Befehl(pc, len(roh) // 2, name, operanden, funktion))
+            if name in SPRUENGE and (t := re.search(r"\b([0-9a-f]+) <", operanden)):
+                ziele.add(int(t[1], 16))
+    return befehle, ziele
+"""Gegenprobe: Rechnet der Block mit den neuen Befehlen dasselbe wie das Original?"""
+import random
+
+from . import muster, rv32
+
+
+def ausfuehren(graph, reihenfolge, ersetzt, start):
+    """Führt den Block auf Registern aus. ersetzt: {Ausgang: Treffer} für neue Befehle."""
+    register = dict(start)
+    gespeichert, zweige, eingabe = [], [], {}
+    # Die neuen Befehle lesen Register; dafür je Eingangswert den Registernamen merken.
+    quelle = lambda v: v[1] if isinstance(v, tuple) else graph.wirkung[v].ziel
+    for i in reihenfolge:
+        w = graph.wirkung[i]
+        if i in ersetzt:
+            t = ersetzt[i]
+            belegung = {v: register[quelle(v)] for v in t.eingaenge}
+            register[w.ziel] = muster.auswerten(graph, t.muster, t.ausgang, belegung)
+            continue
+        werte = [register[q] if isinstance(q, str) else q & rv32.M for q in w.quellen]
+        if w.art == "rechnen":
+            neu = rv32.rechne(graph.block[i].name, werte)
+        elif w.art == "kopie":
+            neu = werte[0]
+        elif w.art == "load":
+            adresse = (werte[0] + werte[1]) & rv32.M
+            neu = random.Random(f"{graph.block[i].name} {adresse} {len(gespeichert)}").getrandbits(32)
+        else:
+            if w.art == "store":
+                gespeichert.append(((werte[1] + werte[2]) & rv32.M, werte[0]))
+            elif w.art == "zweig":
+                zweige.append((graph.block[i].name, *werte))
+            continue
+        if w.ziel:
+            register[w.ziel] = neu
+    return register, gespeichert, zweige
+
+
+def gleich(graph, treffer, nach_block_lebendig, laeufe=200):
+    reihenfolge = graph.reihenfolge([(t.muster, t.ausgang) for t in treffer])
+    if reihenfolge is None:
+        return False
+    ersetzt = {t.ausgang: t for t in treffer}
+    zufall = random.Random(2)
+    for _ in range(laeufe):
+        start = {r: zufall.choice([zufall.getrandbits(32), 0, 1, rv32.M, 0x80000000]) for r in sorted(rv32.ALLE)}
+        alt = ausfuehren(graph, range(len(graph.block)), {}, start)
+        neu = ausfuehren(graph, reihenfolge, ersetzt, start)
+        if alt[1:] != neu[1:] or any(alt[0][r] != neu[0][r] for r in nach_block_lebendig):
+            return False
+    return True

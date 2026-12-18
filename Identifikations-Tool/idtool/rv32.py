@@ -20,14 +20,33 @@ ZWEI_REGISTER = {
     "slt": lambda a, b: int(vz(a) < vz(b)), "sltu": lambda a, b: int(a < b),
     "mul": lambda a, b: a * b, "mulh": lambda a, b: (vz(a) * vz(b)) >> 32,
     "mulhu": lambda a, b: (a * b) >> 32, "mulhsu": lambda a, b: (vz(a) * b) >> 32,
+    # Zba
+    "sh1add": lambda a, b: (a << 1) + b, "sh2add": lambda a, b: (a << 2) + b, "sh3add": lambda a, b: (a << 3) + b,
+    # Zbb
+    "andn": lambda a, b: a & ~b, "orn": lambda a, b: a | ~b, "xnor": lambda a, b: ~(a ^ b),
+    "max": lambda a, b: max(vz(a), vz(b)), "min": lambda a, b: min(vz(a), vz(b)),
+    "maxu": max, "minu": min,
+    "rol": lambda a, b: (a << (b & 31)) | (a >> (-b & 31)),
+    "ror": lambda a, b: (a >> (b & 31)) | (a << (-b & 31)),
+    # Zbs
+    "bclr": lambda a, b: a & ~(1 << (b & 31)), "bext": lambda a, b: (a >> (b & 31)) & 1,
+    "binv": lambda a, b: a ^ (1 << (b & 31)), "bset": lambda a, b: a | (1 << (b & 31)),
 }
 REGISTER_KONSTANTE = {
     "addi": "add", "andi": "and", "ori": "or", "xori": "xor", "slli": "sll", "srli": "srl",
     "srai": "sra", "slti": "slt", "sltiu": "sltu",
+    "rori": "ror", "bclri": "bclr", "bexti": "bext", "binvi": "binv", "bseti": "bset",
 }
 EIN_REGISTER = {
     "neg": lambda a: -a, "not": lambda a: ~a, "seqz": lambda a: int(a == 0), "snez": lambda a: int(a != 0),
     "sltz": lambda a: int(vz(a) < 0), "sgtz": lambda a: int(vz(a) > 0), "zext.b": lambda a: a & 255,
+    # Zbb
+    "zext.h": lambda a: a & 0xFFFF,
+    "sext.b": lambda a: ((a & 0xFF) ^ 0x80) - 0x80, "sext.h": lambda a: ((a & 0xFFFF) ^ 0x8000) - 0x8000,
+    "clz": lambda a: 32 - a.bit_length(), "ctz": lambda a: (a & -a).bit_length() - 1 if a else 32,
+    "cpop": lambda a: bin(a).count("1"),
+    "rev8": lambda a: int.from_bytes(a.to_bytes(4, "little"), "big"),
+    "orc.b": lambda a: sum(0xFF << s for s in (0, 8, 16, 24) if (a >> s) & 0xFF),
 }
 VERZWEIGUNG2 = {"beq", "bne", "blt", "bge", "bltu", "bgeu", "bgt", "ble", "bgtu", "bleu"}
 VERZWEIGUNG1 = {"beqz", "bnez", "blez", "bgez", "bltz", "bgtz"}

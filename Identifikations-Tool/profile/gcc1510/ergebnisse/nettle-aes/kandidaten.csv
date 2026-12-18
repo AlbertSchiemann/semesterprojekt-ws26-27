@@ -1,0 +1,30 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,rs1 + (rs2 << k),"2, 8, 24",2,36,532532,0.129027,1.148141,Addierer/Vergleicher + Shifter mit wählbarem k,2,slli add,0x10808 0x1081a
+k2,2,((rs1 & 255) << 2) + rs2,,3,15,456456,0.110594,1.124346,Addierer/Vergleicher,3,zext.b slli add,0x107de 0x10808 0x1081a
+k3,2,(((rs2 >> 24) + 832) << 2) + rs1,,4,7,336336,0.081491,1.088721,Addierer/Vergleicher,4,srli addi slli add,0x107da 0x107e6 0x10810 0x10824
+k4,2,((((rs2 >> 16) & 255) + 576) << 2) + rs1,,5,5,320320,0.077610,1.084140,Addierer/Vergleicher,5,srli zext.b addi slli add,0x10802 0x10820 0x108a4 0x108c4 0x108de
+k5,1,(rs1 >> k) & 255,"8, 16",2,32,259952,0.062984,1.067217,Shifter mit wählbarem k,2,srli zext.b,0x107f6 0x10884
+k6,2,((rs1 + 576) << 2) + rs2,,3,8,256256,0.062088,1.066198,Addierer/Vergleicher,3,addi slli add,0x10838 0x108be 0x108dc
+k7,2,(((rs1 & 255) + 576) << 2) + rs2,,4,5,240240,0.058208,1.061805,Addierer/Vergleicher,4,zext.b addi slli add,0x1081c 0x10838 0x108be 0x108dc
+k8,1,(((rs1 >> 16) & 255) + 576) << 2,,4,5,240240,0.058208,1.061805,Addierer/Vergleicher,4,srli zext.b addi slli,0x10802 0x10820 0x108a4 0x108c4
+k9,2,(((rs2 >> 8) & 255) << 2) + rs1,,4,5,240240,0.058208,1.061805,Addierer/Vergleicher,4,srli zext.b slli add,0x107f6 0x10884 0x1089e 0x108c0
+k10,1,(rs1 & 255) << 2,,2,15,228228,0.055297,1.058534,nur Logik/Verdrahtung,2,zext.b slli,0x107de 0x10808
+k11,2,((rs1 + 832) << 2) + rs2,,3,7,224224,0.054327,1.057448,Addierer/Vergleicher,3,addi slli add,0x107e6 0x10810 0x10824
+k12,1,((rs1 >> 24) + 832) << 2,,3,7,224224,0.054327,1.057448,Addierer/Vergleicher,3,srli addi slli,0x107da 0x107e6 0x10810
+k13,1,((rs1 & 255) + 576) << 2,,3,5,160160,0.038805,1.040372,Addierer/Vergleicher,3,zext.b addi slli,0x1081c 0x10838 0x108be
+k14,1,((rs1 >> 16) & 255) + 576,,3,5,160160,0.038805,1.040372,Addierer/Vergleicher,3,srli zext.b addi,0x10802 0x10820 0x108a4
+k15,1,((rs1 >> 8) & 255) << 2,,3,5,160160,0.038805,1.040372,nur Logik/Verdrahtung,3,srli zext.b slli,0x107f6 0x10884 0x1089e
+k16,1,(rs1 + 576) << 2,,2,8,128128,0.031044,1.032039,Addierer/Vergleicher,2,addi slli,0x10838 0x108be
+k17,1,(rs1 >> 24) + 832,,2,8,128128,0.031044,1.032039,Addierer/Vergleicher,2,srli addi,0x107da 0x107e6
+k18,1,(rs1 + 832) << 2,,2,7,112112,0.027164,1.027922,Addierer/Vergleicher,2,addi slli,0x107e6 0x10810
+k19,1,(rs1 & 255) + 576,,2,5,80080,0.019403,1.019786,Addierer/Vergleicher,2,zext.b addi,0x1081c 0x10838
+k20,2,rs1 + ((rs2 >> k) & 255),"8, 16",3,18,71456,0.017313,1.017618,Addierer/Vergleicher + Shifter mit wählbarem k,3,srli zext.b add,0x10538 0x10546 0x10554
+k21,2,rs1 | (rs2 << k),"8, 16, 24",2,47,57904,0.014030,1.014229,Shifter mit wählbarem k,2,slli or,0x10540 0x10542
+k22,2,(rs2 & 255) + rs1,,2,27,53592,0.012985,1.013156,Addierer/Vergleicher,2,zext.b add,0x10528 0x10532
+k23,2,rs1 + (rs2 >> k),"8, 24",2,10,25872,0.006269,1.006308,Addierer/Vergleicher + Shifter mit wählbarem k,2,srli add,0x10524 0x1052c
+k24,1,(rs1 << k) | (rs1 >> (32 - k)),"8, 24",3,2,24024,0.005821,1.005855,Shifter mit wählbarem k,2,srli slli add,0x1024c 0x10250 0x10254
+k25,2,(1020 & (rs1 >> k)) + rs2,"6, 14",3,2,16016,0.003881,1.003896,Addierer/Vergleicher + Shifter mit wählbarem k,3,srli andi add,0x10b46 0x10b52 0x10b5c
+k26,2,(rs2 & 1020) + rs1,,2,2,8008,0.001940,1.001944,Addierer/Vergleicher,2,andi add,0x10b52 0x10b5c
+k27,1,1020 & (rs1 >> k),"6, 14",2,2,8008,0.001940,1.001944,Shifter mit wählbarem k,2,srli andi,0x10b46 0x10b52
+k28,2,((rs2 >> 24) << 2) + rs1,,3,1,8008,0.001940,1.001944,Addierer/Vergleicher,3,srli slli add,0x10b42 0x10b4a 0x10b4c
+k29,1,(rs1 >> 24) << 2,,2,1,4004,0.000970,1.000971,nur Logik/Verdrahtung,2,srli slli,0x10b42 0x10b4a

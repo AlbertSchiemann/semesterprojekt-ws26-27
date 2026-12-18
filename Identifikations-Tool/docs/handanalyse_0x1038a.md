@@ -1,10 +1,10 @@
 # Handanalyse: Block `0x1038a`–`0x103ba` (`aha-mont64`)
 
-Gebraucht werden nur `ergebnisse/aha-mont64/programm.objdump` und `pc_histogramm.csv`.
+Gebraucht werden nur `profile/gcc1610/ergebnisse/aha-mont64/programm.objdump` und `pc_histogramm.csv`.
 
 ## Schritt 1: Block ansehen
 ```bash
-sed -n '/^ *1038a:/,/^ *103ba:/p' ergebnisse/aha-mont64/programm.objdump
+sed -n '/^ *1038a:/,/^ *103ba:/p' profile/gcc1610/ergebnisse/aha-mont64/programm.objdump
 ```
 17 Befehle, 30.272-mal ausgeführt. Schreibweise: `srli a3,a1,0x1f` = "a3 = a1 >> 31".
 Links steht immer das **Ziel**, rechts die **Quellen**. `0x1f` ist hexadezimal für 31.
@@ -151,5 +151,5 @@ Gewinn dann 1.185.338 Befehle → Speedup **1,312**. Die Zahlen oben gelten für
 ```bash
 ./identifikation.py graph aha-mont64 0x1038a     # Schritte 2 und 3
 ./identifikation.py kandidaten aha-mont64        # Schritte 4 bis 7
-less ergebnisse/aha-mont64/kandidaten.md
+less profile/gcc1610/ergebnisse/aha-mont64/liste.csv
 ```

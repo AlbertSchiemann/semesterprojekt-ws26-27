@@ -1,0 +1,10 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,(rs1 << k) | (rs2 >> (32 - k)),"1, 31",3,21,1210880,0.191870,1.237425,Shifter mit wählbarem k,2,srli slli or,0x102d2 0x102d6 0x102d8
+k2,2,rs1 | (rs2 << k),"1, 31",2,26,756800,0.119919,1.136259,Shifter mit wählbarem k,2,slli or,0x102d6 0x102d8
+k3,2,rs1 | (rs2 >> k),"1, 31",2,21,605440,0.095935,1.106115,Shifter mit wählbarem k,2,srli or,0x102d2 0x102d8
+k4,2,(rs2 == 0) & (rs1 < 64),,3,6,363264,0.057561,1.061077,Addierer/Vergleicher,2,sltiu seqz and,0x102fc 0x10306 0x1030c
+k5,2,(rs2 == 0) & rs1,,2,7,211904,0.033577,1.034744,Addierer/Vergleicher,2,seqz and,0x10306 0x1030c
+k6,2,rs1 & (rs2 < 64),,2,6,181632,0.028781,1.029633,Addierer/Vergleicher,2,sltiu and,0x102fc 0x1030c
+k7,2,rs1 + (rs2 == 0),,2,6,181632,0.028781,1.029633,Addierer/Vergleicher,2,seqz add,0x10302 0x1030a
+k8,2,(rs1 ^ rs2) >> 1,,2,1,12771,0.002024,1.002028,nur Logik/Verdrahtung,2,xor srli,0x104c6 0x104ca
+k9,2,(rs2 >> 1) + rs1,,2,1,12771,0.002024,1.002028,Addierer/Vergleicher,2,srli add,0x104d2 0x104e2

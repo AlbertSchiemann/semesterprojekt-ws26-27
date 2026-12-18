@@ -1,0 +1,10 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = (rs1 * rs2) >> 8;,,86016,2.61,1.026768,4,2,Multiplizierer,ja,1,1.026768,2,mul srli,4,(rs1 * rs2) >> (32'h00000008 & 32'd31),0x10c7e 0x10c82
+2,k2,"rs1, rs2 -> rd",rd = (rs1 << 1) + (rs2 + -412);,,60174,1.82,1.018577,2,2,Addierer/Vergleicher,ja,2,1.046363,2,addi sh1add,1,(rs1 << 1) + (rs2 + 32'hfffffe64),0x10702 0x10706
+3,k3,"rs1, rs2 -> rd",rd = rs1 - (rs2 >> 8);,,46176,1.40,1.014194,2,2,Addierer/Vergleicher,,,,2,srli sub,4,rs1 - (rs2 >> (32'h00000008 & 32'd31)),0x10c9e 0x10ca0
+4,k4,"rs1, rs2 -> rd",rd = (((uint32_t)(int16_t)rs2 * rs1) + 128) >> 8;,,45504,1.38,1.013985,4,4,Multiplizierer,,3,1.061684,4,sext.h mul addi srli,9,((f_sexth(rs2) * rs1) + 32'h00000080) >> (32'h00000008 & 32'd31),0x10920 0x10928 0x1092c 0x10930
+5,k5,rs1 -> rd,rd = (rs1 + -412) + 128;,,43008,1.30,1.013207,2,2,Addierer/Vergleicher,,4,1.076583,2,addi addi,2,(rs1 + 32'hfffffe64) + 32'h00000080,0x10c68 0x10c6c
+6,k6,"rs1, rs2 -> rd",rd = rs1 + (rs2 >> 8);,,43008,1.30,1.013207,2,2,Addierer/Vergleicher,,,,2,srli add,2,rs1 + (rs2 >> (32'h00000008 & 32'd31)),0x10c82 0x10c86
+7,k7,"rs1, rs2 -> rd",rd = (rs1 + (rs2 >> 8)) + -179;,,43008,1.30,1.013207,2,3,Addierer/Vergleicher,,,,3,srli add addi,1,(rs1 + (rs2 >> (32'h00000008 & 32'd31))) + 32'hffffff4d,0x10c82 0x10c86 0x10c88
+8,k8,"rs1, rs2 -> rd",rd = (rs1 + (rs2 >> 8)) + -227;,,43008,1.30,1.013207,2,3,Addierer/Vergleicher,,,,3,srli add addi,1,(rs1 + (rs2 >> (32'h00000008 & 32'd31))) + 32'hffffff1d,0x1103e 0x11042 0x11044
+9,k9,"rs1, rs2 -> rd",rd = (rs1 - (rs2 >> 8)) + 44;,,43008,1.30,1.013207,2,3,Addierer/Vergleicher,,,,3,srli sub addi,1,(rs1 - (rs2 >> (32'h00000008 & 32'd31))) + 32'h0000002c,0x11024 0x11026 0x11028

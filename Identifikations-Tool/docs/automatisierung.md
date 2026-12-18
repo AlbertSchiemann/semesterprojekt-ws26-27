@@ -11,6 +11,7 @@
 | Zahlen als `k` wählbar machen | `familien.py` | gleiche Gestalt, nur andere Zahl → ein Befehl |
 | Gewinn | `kandidaten.py` | Ausführungen × gesparte Befehle, ohne Überlappung |
 | Nachprüfen | `pruefung.py` | Original- und neuen Block mit Zufallswerten ausführen |
+| Verilog schreiben | `verilog.py` | je Listeneintrag ein Modul; Testbench mit Sollwerten aus den Originalbefehlen |
 
 ## Entscheidungen und Gründe
 
@@ -76,7 +77,7 @@ liest. Anlass: Der ARISE-Vergleich fand bei `ud` genau diese Lücke. Geändert h
   obwohl die Hardware reine Verdrahtung ist. `stufen` zählt Befehlsstufen, nicht Gatterlaufzeit.
 - Die Kandidatenliste enthält überlappende Varianten desselben Codes; Gewinne nicht addieren.
 - Einige Kandidaten gibt es schon in standardisierten RISC-V-Erweiterungen (siehe unten).
-  Nicht mit deren Compiler-Flags getestet.
+  Zba, Zbb, Zbs: Profile mit `zb`. Zknh nicht getestet.
 
 | Muster | vorhandener Befehl |
 |---|---|

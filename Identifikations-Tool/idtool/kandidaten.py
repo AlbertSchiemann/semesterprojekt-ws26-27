@@ -1,5 +1,5 @@
 """Kandidaten für ein Programm: Muster in allen Hot Blocks suchen, bewerten, prüfen."""
-from . import bericht, datenfluss, disassembly, familien, histogramm, hotblocks, lebendig, muster, pruefung
+from . import bericht, cfunktionen, datenfluss, disassembly, familien, histogramm, hotblocks, lebendig, muster, pruefung, verilog
 from . import konfig as k
 
 
@@ -105,7 +105,7 @@ def kombinieren(gesamt, bloecke, liste, anzahl):
     return gewaehlt, geprueft, fehler
 
 
-def schreiben(name, max_groesse=muster.MAX_GROESSE, anzahl=4, konstanten=True):
+def schreiben(name, max_groesse=muster.MAX_GROESSE, anzahl=4, konstanten=True, schwelle=k.SCHWELLE):
     gesamt, bloecke, liste = suchen(name, max_groesse, konstanten)
     ordner = k.ERGEBNISSE / name
     def benennen(eintraege, buchstabe):
@@ -119,50 +119,62 @@ def schreiben(name, max_groesse=muster.MAX_GROESSE, anzahl=4, konstanten=True):
     kombi, geprueft, fehler = kombinieren(gesamt, bloecke, zeilen, anzahl)
     # Die Auswahl nimmt immer den größten Zusatzgewinn und kann sich damit größere Muster
     # verbauen. Deshalb zusätzlich nur mit festen Konstanten wählen und das Bessere nehmen.
-    weg = "mit wählbaren Konstanten" if konstanten else "feste Konstanten"
     if konstanten:
         _, _, nur_fest = suchen(name, max_groesse, False)
         kombi_fest, geprueft_fest, fehler_fest = kombinieren(gesamt, bloecke, benennen(nur_fest, "f"), anzahl)
         if sum(g for _, g in kombi_fest) > sum(g for _, g in kombi):
             kombi, geprueft, fehler = kombi_fest, geprueft_fest, fehler_fest
-            weg = "feste Konstanten (`f`-Namen, hier besser als mit wählbarem k)"
     if fehler:
         raise RuntimeError(f"{name}: Gegenprobe in {fehler} Block/Blöcken fehlgeschlagen")
 
-    def operanden(e):
-        register = "rs1" if e["eingaenge"] == 1 else "rs1, rs2"
-        return register + (", k" if e["konstante"] else "") + " → rd"
-
-    def funktion(e):
-        text = "`rd = " + e["c"].replace("|", "\\|") + ";`"
-        return text + (f" mit k ∈ {{{e['konstante']}}}" if e["konstante"] else "")
-
-    kopf = ["Name", "Operanden", "Funktion in C", "Erwarteter Gewinn", "ersetzt", "Stellen", "Aufwand (Stufen)"]
-    tabelle = [(f"`{e['name']}`", operanden(e), funktion(e),
-                f"Speedup {e['speedup']:.3f} ({bericht.prozent(e['anteil'])} weniger Befehle)",
-                f"{e['befehle']} → 1", e["stellen"], f"{e['aufwand']} ({e['stufen']})") for e in zeilen[:10]]
-    summe, schritte = 0, []
-    for e, gewinn in kombi:
+    # Liste: zuerst die gemeinsam gewählten Befehle, dann alle weiteren ab der Schwelle.
+    eintraege, summe = [], 0
+    for rang, (e, gewinn) in enumerate(kombi, 1):
         summe += gewinn
-        schritte.append((f"`{e['name']}`", funktion(e), bericht.zahl(gewinn), bericht.zahl(summe),
-                         f"{gesamt / (gesamt - summe):.3f}"))
-    (ordner / "kandidaten.md").write_text("\n\n".join([
-        f"# Kandidaten: {name}",
-        "Automatisch erzeugt vom Identifikations-Tool.",
-        f"Grundlage: {bericht.zahl(gesamt)} ausgeführte Befehle, {len(bloecke)} Hot Blocks, Muster bis "
-        f"{max_groesse} Befehle. Annahme: 1 Takt je Befehl. Speedup = N / (N − gesparte Befehle).",
-        "## Beste 10, jeder für sich (nicht addieren)",
-        bericht.tabelle(kopf, tabelle),
-        "`rs1`, `rs2` sind `uint32_t`. `k` ist keine Registereingabe, sondern eine Zahl im Befehlswort. "
-        "Alle Muster: `kandidaten.csv`.",
-        f"## Zusammen (höchstens {anzahl} neue Befehle, ohne Doppelzählung)",
-        f"Gewählt: {weg}.",
-        bericht.tabelle(["Name", "Funktion in C", "zusätzlich gespart", "Summe", "Speedup"], schritte),
-        f"Gegenprobe: {geprueft} veränderte Blöcke mit je 200 Zufallsbelegungen gegen das Original, "
-        f"{fehler} Abweichungen.",
-    ]) + "\n", encoding="utf-8")
+        eintraege.append({**e, "auswahl": rang, "speedup_zusammen": gesamt / (gesamt - summe)})
+    gewaehlt = {e["name"] for e in eintraege}
+    eintraege += [{**e, "auswahl": "", "speedup_zusammen": ""} for e in zeilen
+                  if e["anteil"] >= schwelle and e["name"] not in gewaehlt]
+    eintraege = ordnen(eintraege)
+    for e in eintraege:
+        e["verilog"] = verilog.ausdruck(e, bloecke)
+    bericht.csv_schreiben(ordner / "liste.csv", eintraege,
+                          ["rang", "name", "operanden", "c_funktion", "konstante", "gespart", "anteil_prozent", "speedup",
+                           "aufwandsstufe", "stufen", "aufwand", "optimal", "auswahl", "speedup_zusammen", "befehle",
+                           "folge", "stellen", "verilog", "pcs"])
+    verilog.schreiben(ordner, name, eintraege, bloecke)
+    cfunktionen.schreiben(ordner, name, eintraege)
     best = f"Speedup zusammen {gesamt / (gesamt - summe):.3f}" if kombi else "kein Kandidat"
-    return f"{name:16} {len(liste):5} Muster, {best}, {geprueft} Blöcke geprüft"
+    return f"{name:16} {len(eintraege):3} Befehle in liste.csv, {best}, {geprueft} Blöcke geprüft"
+
+
+def aufwandsstufe(text):
+    """1 nur Logik/Verdrahtung, 2 Addierer/Vergleicher, 3 Shifter, 4 Multiplizierer (teuerster Teil zählt)."""
+    for stufe, wort in ((4, "Multiplizierer"), (3, "Shifter"), (2, "Addierer")):
+        if wort in text:
+            return stufe
+    return 1
+
+
+def ordnen(eintraege):
+    """Sortiert nach Gewinn, bei Gleichstand nach Aufwand. "optimal": Kein anderer Eintrag bringt
+    mindestens so viel bei höchstens so viel Aufwand und ist in einem von beiden besser."""
+    for e in eintraege:
+        e["aufwandsstufe"] = aufwandsstufe(e["aufwand"])
+        register = "rs1" if e["eingaenge"] == 1 else "rs1, rs2"
+        e["operanden"] = register + (", k" if e["konstante"] else "") + " -> rd"
+    liste = sorted(eintraege, key=lambda e: (-e["gespart"], e["aufwandsstufe"], e["stufen"], e["name"]))
+
+    def besser(a, b):
+        x, y = (a["gespart"], -a["aufwandsstufe"], -a["stufen"]), (b["gespart"], -b["aufwandsstufe"], -b["stufen"])
+        return x != y and all(i >= j for i, j in zip(x, y))
+
+    for rang, e in enumerate(liste, 1):
+        e["rang"] = rang
+        e["optimal"] = "" if any(besser(a, e) for a in liste) else "ja"
+        e["c_funktion"] = f"rd = {e['c']};"
+        e["anteil_prozent"] = f"{100 * e['anteil']:.2f}"
+    return liste
 
 
 def graph_zeigen(name, start):

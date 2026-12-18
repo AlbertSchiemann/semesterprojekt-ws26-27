@@ -14,7 +14,7 @@ Nothing on the lab PC was moved, renamed, edited, or placed under git. Only a te
 | `hardware/` | RTL, software, docs, small prebuilt images, and software ELFs | Vivado build trees omitted |
 | `fpga-demos/` | user HDL, constraints, block-design `.bd` and wrappers, SDK sources, vendor demo zips | Generated IP omitted |
 | `archive/` | docs, results, scripts, compact embench trees, `alte-staende` snapshots, traces, isaac sessions | |
-| `identifikation/` | empty placeholder `identifikation/traces/rv32/` | A `.gitkeep` was added so git keeps the directory |
+| `identifikation/` | removed on the lab PC by 11 December 2026; no longer in this copy | |
 
 ## Project data (added after the first import)
 
@@ -72,3 +72,13 @@ The 19 `Identifikations-Tool/traces/*.trace.gz` files were regenerated in the sa
 ## Claude CLI and session logs
 
 Lab Claude CLI logs from 4 December 2026 are under `logs/claude/2026-12-04/`, with a README describing sources and the secret scan. `~/.claude/.credentials.json` was not copied.
+
+## Compiler profiles (11 December 2026)
+
+`Identifikations-Tool/` was restructured. The former top-level `ergebnisse/`, `programme/`, and `traces/` now live per compiler profile under `Identifikations-Tool/profile/<profil>/` (`gcc1610`, `gcc1610zb`, `gcc1510`, `gcc1510zb`, `clang18`, `clang18zb`), with a cross-profile `profile/vergleich.csv`. Those old top-level folders, `docs/kandidaten_aha-mont64.md` (moved to `archive/identifikation-2026-11-27/kandidaten_aha-mont64_erste_handanalyse.md`), and the empty `identifikation/` placeholder were removed on the lab PC and are removed here.
+
+The profile `programme/` and `traces/` folders are listed in `Identifikations-Tool/.gitignore` as generated output; they are included here with `git add -f`, as before. `einstellungen.json` (only `{"profil": "gcc1610"}`) is also included even though the tool's `.gitignore` calls it a personal profile choice.
+
+Four backup archives from 11 December were added under `archive/alte-staende/` (largest 6.06 MiB). No project file exceeds 95 MiB except the already split `matmult-int.spike.trace`.
+
+Lab Claude CLI logs from 11 December are under `logs/claude/2026-12-11/`.

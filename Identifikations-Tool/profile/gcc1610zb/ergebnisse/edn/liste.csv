@@ -1,0 +1,5 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = (uint32_t)((int32_t)((rs2 << 1) + rs2) >> 15) + rs1;,,24600,0.76,1.007647,2,3,Addierer/Vergleicher,ja,1,1.007647,3,sh1add srai add,1,$unsigned($signed(((rs2 << 1) + rs2)) >>> (32'h0000000f & 32'd31)) + rs1,0x10584 0x10588 0x1058a
+2,k2,"rs1, rs2, k -> rd",rd = rs1 + (uint32_t)((int32_t)rs2 >> k);,"15, 16",24518,0.76,1.007622,3,2,Addierer/Vergleicher + Shifter mit wählbarem k,ja,2,1.011489,2,srai add,3,rs1 + $unsigned($signed(rs2) >>> (kk & 32'd31)),0x10588 0x1058a
+3,k4,"rs1, rs2 -> rd",rd = (uint32_t)(int16_t)(rs1 + rs2);,,9184,0.28,1.002841,2,2,Addierer/Vergleicher,ja,3,1.014396,2,add sext.h,7,f_sexth((rs1 + rs2)),0x10352 0x1035a
+4,k5,"rs1, rs2 -> rd",rd = (uint32_t)((int32_t)(rs1 + rs2) >> 15);,,8200,0.25,1.002536,2,2,Addierer/Vergleicher,,4,1.015699,2,add srai,2,$unsigned($signed((rs1 + rs2)) >>> (32'h0000000f & 32'd31)),0x10270 0x10272

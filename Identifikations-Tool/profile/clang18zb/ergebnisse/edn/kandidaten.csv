@@ -1,0 +1,13 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,rs2 * (uint32_t)(int16_t)rs1,,2,7,73472,0.021974,1.022467,Multiplizierer,2,sext.h mul,0x104c6 0x104ca
+k2,2,(((rs2 << 1) + rs2) >> 15) + rs1,,3,1,24600,0.007357,1.007412,Addierer/Vergleicher,3,sh1add srli add,0x10426 0x1042a 0x1042c
+k3,2,rs1 + (rs2 >> k),"15, 16",2,2,20418,0.006106,1.006144,Addierer/Vergleicher + Shifter mit wählbarem k,2,srli add,0x1042a 0x1042c
+k4,2,((uint32_t)((int32_t)rs1 >> 16) * rs2) >> 16,,3,1,16236,0.004856,1.004879,Multiplizierer,3,srai mul srli,0x10542 0x10546 0x1054a
+k5,1,((rs1 << 1) + rs1) >> 15,,2,1,12300,0.003679,1.003692,Addierer/Vergleicher,2,sh1add srli,0x10426 0x1042a
+k6,2,rs2 + (rs1 * rs1),,2,1,12300,0.003679,1.003692,Multiplizierer,2,mul add,0x10452 0x10456
+k7,2,(uint32_t)(int16_t)(rs1 + rs2),,2,8,10496,0.003139,1.003149,Addierer/Vergleicher,2,add sext.h,0x10238 0x1023c
+k8,2,(uint32_t)((int32_t)rs2 >> 15) + rs1,,2,2,8200,0.002452,1.002458,Addierer/Vergleicher,2,srai add,0x10592 0x10596
+k9,2,(rs1 * rs2) >> 16,,2,1,8118,0.002428,1.002434,Multiplizierer,2,mul srli,0x10546 0x1054a
+k10,2,(uint32_t)((int32_t)rs1 >> 16) * rs2,,2,1,8118,0.002428,1.002434,Multiplizierer,2,srai mul,0x10542 0x10546
+k11,2,(uint32_t)((int32_t)(uint32_t)(int16_t)rs1 >> (rs2 & 31)),,2,4,5248,0.001570,1.001572,variabler Shifter,2,sext.h sra,0x102be 0x102c2
+k12,2,(uint32_t)((int32_t)(rs1 + rs2) >> 15),,2,1,4100,0.001226,1.001228,Addierer/Vergleicher,2,add srai,0x105a0 0x105a2

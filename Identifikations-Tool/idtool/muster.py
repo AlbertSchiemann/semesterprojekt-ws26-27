@@ -78,8 +78,19 @@ def c_ausdruck(name, a):
     """Ein Befehl als C-Ausdruck; a sind die schon fertigen Operanden-Texte."""
     basis = rv32.REGISTER_KONSTANTE.get(name, name)
     a = list(a)
-    if basis in ("sll", "srl", "sra") and not a[1].isdigit() and "k" not in a[1]:
+    if basis in ("sll", "srl", "sra", "rol", "ror", "bclr", "bext", "binv", "bset") and not a[1].isdigit() and "k" not in a[1]:
         a[1] = f"({a[1]} & 31)"
+    zb = {"sh1add": "(({0} << 1) + {1})", "sh2add": "(({0} << 2) + {1})", "sh3add": "(({0} << 3) + {1})",
+          "andn": "({0} & ~{1})", "orn": "({0} | ~{1})", "xnor": "(~({0} ^ {1}))",
+          "max": "max_s({0}, {1})", "min": "min_s({0}, {1})", "maxu": "max_u({0}, {1})", "minu": "min_u({0}, {1})",
+          "rol": "rol32({0}, {1})", "ror": "ror32({0}, {1})",
+          "bclr": "({0} & ~(1u << {1}))", "bext": "(({0} >> {1}) & 1)",
+          "binv": "({0} ^ (1u << {1}))", "bset": "({0} | (1u << {1}))",
+          "zext.h": "({0} & 65535)", "sext.b": "(uint32_t)(int8_t){0}", "sext.h": "(uint32_t)(int16_t){0}",
+          "clz": "clz32({0})", "ctz": "ctz32({0})", "cpop": "cpop32({0})", "rev8": "rev8({0})",
+          "orc.b": "orc_b({0})"}
+    if basis in zb:
+        return zb[basis].format(*a)
     if basis == "sra":
         return f"(uint32_t)((int32_t){a[0]} >> {a[1]})"
     if basis == "slt":
@@ -98,8 +109,8 @@ def aussen_ohne_klammer(text):
     return text[1:-1] if text.startswith("(") and text.endswith(")") and not text.startswith("(uint32_t)") else text
 
 
-def als_c(graph, treffer):
-    """C-Ausdruck des Musters."""
+def als_c(graph, treffer, formel=c_ausdruck):
+    """Ausdruck des Musters, standardmäßig in C (verilog.formel liefert Verilog)."""
     namen = {v: f"rs{n}" for n, v in enumerate(treffer.eingaenge, 1)}
 
     def ausdruck(v):
@@ -110,7 +121,7 @@ def als_c(graph, treffer):
         if graph.block[v].name == "li":
             zahl = graph.eingaenge[v][0][1]
             return str(zahl) if zahl >= 0 else f"({zahl})"
-        return c_ausdruck(graph.block[v].name, [ausdruck(x) for x in graph.eingaenge[v]])
+        return formel(graph.block[v].name, [ausdruck(x) for x in graph.eingaenge[v]])
 
     return aussen_ohne_klammer(ausdruck(treffer.ausgang))
 
@@ -124,13 +135,14 @@ def _konstant(graph, treffer, v):
 def aufwand(graph, treffer):
     """Grobe Einstufung des Hardwareaufwands und Zahl der hintereinandergeschalteten Rechenstufen."""
     namen = {rv32.REGISTER_KONSTANTE.get(graph.block[i].name, graph.block[i].name): i for i in treffer.muster}
-    variabel = any(rv32.REGISTER_KONSTANTE.get(graph.block[i].name, graph.block[i].name) in ("sll", "srl", "sra")
+    variabel = any(rv32.REGISTER_KONSTANTE.get(graph.block[i].name, graph.block[i].name) in ("sll", "srl", "sra", "rol", "ror")
                    and not _konstant(graph, treffer, graph.eingaenge[i][1]) for i in treffer.muster)
     if any(n.startswith("mul") for n in namen):
         klasse = "Multiplizierer"
     elif variabel:
         klasse = "variabler Shifter"
-    elif set(namen) & {"add", "sub", "neg", "slt", "sltu", "seqz", "snez", "sltz", "sgtz"}:
+    elif set(namen) & {"add", "sub", "neg", "slt", "sltu", "seqz", "snez", "sltz", "sgtz",
+                        "sh1add", "sh2add", "sh3add", "max", "maxu", "min", "minu", "clz", "ctz", "cpop"}:
         klasse = "Addierer/Vergleicher"
     else:
         klasse = "nur Logik/Verdrahtung"

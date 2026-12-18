@@ -1,0 +1,1536 @@
+
+/home/dsuser4/Desktop/Semesterprojekt/Identifikations-Tool/varianten/clang18zb/programme/statemate.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+000100b4 <exit>:
+   100b4:	1141                	addi	sp,sp,-16
+   100b6:	4581                	li	a1,0
+   100b8:	c422                	sw	s0,8(sp)
+   100ba:	c606                	sw	ra,12(sp)
+   100bc:	842a                	mv	s0,a0
+   100be:	0c4010ef          	jal	11182 <__call_exitprocs>
+   100c2:	9ec1a783          	lw	a5,-1556(gp) # 126a4 <__stdio_exit_handler>
+   100c6:	c391                	beqz	a5,100ca <exit+0x16>
+   100c8:	9782                	jalr	a5
+   100ca:	8522                	mv	a0,s0
+   100cc:	240010ef          	jal	1130c <_exit>
+
+000100d0 <register_fini>:
+   100d0:	00000793          	li	a5,0
+   100d4:	c791                	beqz	a5,100e0 <register_fini+0x10>
+   100d6:	6545                	lui	a0,0x11
+   100d8:	27050513          	addi	a0,a0,624 # 11270 <__libc_fini_array>
+   100dc:	18a0106f          	j	11266 <atexit>
+   100e0:	8082                	ret
+
+000100e2 <_start>:
+   100e2:	00003197          	auipc	gp,0x3
+   100e6:	bd618193          	addi	gp,gp,-1066 # 12cb8 <__global_pointer$>
+   100ea:	00000513          	li	a0,0
+   100ee:	c119                	beqz	a0,100f4 <_start+0x12>
+   100f0:	01751073          	csrw	jvt,a0
+   100f4:	00002517          	auipc	a0,0x2
+   100f8:	4e850513          	addi	a0,a0,1256 # 125dc <time>
+   100fc:	00003617          	auipc	a2,0x3
+   10100:	8d460613          	addi	a2,a2,-1836 # 129d0 <__BSS_END__>
+   10104:	8e09                	sub	a2,a2,a0
+   10106:	4581                	li	a1,0
+   10108:	6f5000ef          	jal	10ffc <memset>
+   1010c:	00001517          	auipc	a0,0x1
+   10110:	15a50513          	addi	a0,a0,346 # 11266 <atexit>
+   10114:	c519                	beqz	a0,10122 <_start+0x40>
+   10116:	00001517          	auipc	a0,0x1
+   1011a:	15a50513          	addi	a0,a0,346 # 11270 <__libc_fini_array>
+   1011e:	148010ef          	jal	11266 <atexit>
+   10122:	679000ef          	jal	10f9a <__libc_init_array>
+   10126:	4502                	lw	a0,0(sp)
+   10128:	004c                	addi	a1,sp,4
+   1012a:	00251613          	slli	a2,a0,0x2
+   1012e:	0611                	addi	a2,a2,4
+   10130:	962e                	add	a2,a2,a1
+   10132:	641000ef          	jal	10f72 <main>
+   10136:	bfbd                	j	100b4 <exit>
+
+00010138 <__do_global_dtors_aux>:
+   10138:	1141                	addi	sp,sp,-16
+   1013a:	c422                	sw	s0,8(sp)
+   1013c:	9f41c783          	lbu	a5,-1548(gp) # 126ac <completed.1>
+   10140:	c606                	sw	ra,12(sp)
+   10142:	ef91                	bnez	a5,1015e <__do_global_dtors_aux+0x26>
+   10144:	00000793          	li	a5,0
+   10148:	cb81                	beqz	a5,10158 <__do_global_dtors_aux+0x20>
+   1014a:	6545                	lui	a0,0x11
+   1014c:	33450513          	addi	a0,a0,820 # 11334 <__EH_FRAME_BEGIN__>
+   10150:	00000097          	auipc	ra,0x0
+   10154:	000000e7          	jalr	zero # 0 <$d.14>
+   10158:	4785                	li	a5,1
+   1015a:	9ef18a23          	sb	a5,-1548(gp) # 126ac <completed.1>
+   1015e:	40b2                	lw	ra,12(sp)
+   10160:	4422                	lw	s0,8(sp)
+   10162:	0141                	addi	sp,sp,16
+   10164:	8082                	ret
+
+00010166 <frame_dummy>:
+   10166:	00000793          	li	a5,0
+   1016a:	cb91                	beqz	a5,1017e <frame_dummy+0x18>
+   1016c:	6545                	lui	a0,0x11
+   1016e:	9f818593          	addi	a1,gp,-1544 # 126b0 <object.0>
+   10172:	33450513          	addi	a0,a0,820 # 11334 <__EH_FRAME_BEGIN__>
+   10176:	00000317          	auipc	t1,0x0
+   1017a:	00000067          	jr	zero # 0 <$d.14>
+   1017e:	8082                	ret
+
+00010180 <interface>:
+   10180:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   10184:	00454583          	lbu	a1,4(a0)
+   10188:	c591                	beqz	a1,10194 <interface+0x14>
+   1018a:	9241a503          	lw	a0,-1756(gp) # 125dc <time>
+   1018e:	92a1a423          	sw	a0,-1752(gp) # 125e0 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRL>
+   10192:	a031                	j	1019e <interface+0x1e>
+   10194:	00654583          	lbu	a1,6(a0)
+   10198:	9241a503          	lw	a0,-1756(gp) # 125dc <time>
+   1019c:	c199                	beqz	a1,101a2 <interface+0x22>
+   1019e:	92a1a623          	sw	a0,-1748(gp) # 125e4 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRLexited_BEREIT_FH_TUERMODUL_CTRL>
+   101a2:	9301a583          	lw	a1,-1744(gp) # 125e8 <sc_FH_TUERMODUL_CTRL_2375_2>
+   101a6:	c599                	beqz	a1,101b4 <interface+0x34>
+   101a8:	00b50663          	beq	a0,a1,101b4 <interface+0x34>
+   101ac:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   101b0:	9201a823          	sw	zero,-1744(gp) # 125e8 <sc_FH_TUERMODUL_CTRL_2375_2>
+   101b4:	9381a583          	lw	a1,-1736(gp) # 125f0 <sc_FH_TUERMODUL_CTRL_2352_1>
+   101b8:	c599                	beqz	a1,101c6 <interface+0x46>
+   101ba:	00b50663          	beq	a0,a1,101c6 <interface+0x46>
+   101be:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   101c2:	9201ac23          	sw	zero,-1736(gp) # 125f0 <sc_FH_TUERMODUL_CTRL_2352_1>
+   101c6:	9401a583          	lw	a1,-1728(gp) # 125f8 <sc_FH_TUERMODUL_CTRL_2329_1>
+   101ca:	c599                	beqz	a1,101d8 <interface+0x58>
+   101cc:	00b50663          	beq	a0,a1,101d8 <interface+0x58>
+   101d0:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   101d4:	9401a023          	sw	zero,-1728(gp) # 125f8 <sc_FH_TUERMODUL_CTRL_2329_1>
+   101d8:	9441a583          	lw	a1,-1724(gp) # 125fc <sc_FH_TUERMODUL_CTRL_1781_10>
+   101dc:	c589                	beqz	a1,101e6 <interface+0x66>
+   101de:	00b50463          	beq	a0,a1,101e6 <interface+0x66>
+   101e2:	9401a223          	sw	zero,-1724(gp) # 125fc <sc_FH_TUERMODUL_CTRL_1781_10>
+   101e6:	9481a583          	lw	a1,-1720(gp) # 12600 <sc_FH_TUERMODUL_CTRL_1739_10>
+   101ea:	c589                	beqz	a1,101f4 <interface+0x74>
+   101ec:	00b50463          	beq	a0,a1,101f4 <interface+0x74>
+   101f0:	9401a423          	sw	zero,-1720(gp) # 12600 <sc_FH_TUERMODUL_CTRL_1739_10>
+   101f4:	a101c583          	lbu	a1,-1520(gp) # 126c8 <Bitlist>
+   101f8:	e599                	bnez	a1,10206 <interface+0x86>
+   101fa:	94c1a583          	lw	a1,-1716(gp) # 12604 <BLOCK_ERKENNUNG_CTRL__N>
+   101fe:	9501a603          	lw	a2,-1712(gp) # 12608 <BLOCK_ERKENNUNG_CTRL__N_old>
+   10202:	00c58463          	beq	a1,a2,1020a <interface+0x8a>
+   10206:	94a1aa23          	sw	a0,-1708(gp) # 1260c <tm_entered_EINSCHALTSTROM_MESSEN_BLOCK_ERKENNUNG_CTRLch_BLOCK_ERKENNUNG_CTRL__N_copy>
+   1020a:	8082                	ret
+
+0001020c <generic_KINDERSICHERUNG_CTRL>:
+   1020c:	a1a1c503          	lbu	a0,-1510(gp) # 126d2 <Bitlist+0xa>
+   10210:	0c050f63          	beqz	a0,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   10214:	95b1c503          	lbu	a0,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   10218:	458d                	li	a1,3
+   1021a:	06b50963          	beq	a0,a1,1028c <generic_KINDERSICHERUNG_CTRL+0x80>
+   1021e:	4589                	li	a1,2
+   10220:	02b50e63          	beq	a0,a1,1025c <generic_KINDERSICHERUNG_CTRL+0x50>
+   10224:	4585                	li	a1,1
+   10226:	08b51863          	bne	a0,a1,102b6 <generic_KINDERSICHERUNG_CTRL+0xaa>
+   1022a:	9681c583          	lbu	a1,-1688(gp) # 12620 <FH_TUERMODUL__SFHA_ZENTRAL>
+   1022e:	9691c503          	lbu	a0,-1687(gp) # 12621 <FH_TUERMODUL__SFHZ_ZENTRAL>
+   10232:	00a5e633          	or	a2,a1,a0
+   10236:	0c060063          	beqz	a2,102f6 <generic_KINDERSICHERUNG_CTRL+0xea>
+   1023a:	9591c603          	lbu	a2,-1703(gp) # 12611 <ZENTRAL_KINDERSICHERUNG_CTRL_next_state>
+   1023e:	4685                	li	a3,1
+   10240:	0ad61863          	bne	a2,a3,102f0 <generic_KINDERSICHERUNG_CTRL+0xe4>
+   10244:	96d1c603          	lbu	a2,-1683(gp) # 12625 <FH_TUERMODUL__SFHA_ZENTRAL_old>
+   10248:	10058363          	beqz	a1,1034e <generic_KINDERSICHERUNG_CTRL+0x142>
+   1024c:	10061163          	bnez	a2,1034e <generic_KINDERSICHERUNG_CTRL+0x142>
+   10250:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10254:	4585                	li	a1,1
+   10256:	96b18623          	sb	a1,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   1025a:	a219                	j	10360 <generic_KINDERSICHERUNG_CTRL+0x154>
+   1025c:	96f1c583          	lbu	a1,-1681(gp) # 12627 <FH_TUERMODUL__SFHA_MEC>
+   10260:	9701c503          	lbu	a0,-1680(gp) # 12628 <FH_TUERMODUL__SFHZ_MEC>
+   10264:	00a5e633          	or	a2,a1,a0
+   10268:	ca39                	beqz	a2,102be <generic_KINDERSICHERUNG_CTRL+0xb2>
+   1026a:	95a1c603          	lbu	a2,-1702(gp) # 12612 <MEC_KINDERSICHERUNG_CTRL_next_state>
+   1026e:	4685                	li	a3,1
+   10270:	08d61063          	bne	a2,a3,102f0 <generic_KINDERSICHERUNG_CTRL+0xe4>
+   10274:	9711c603          	lbu	a2,-1679(gp) # 12629 <FH_TUERMODUL__SFHA_MEC_old>
+   10278:	0a058263          	beqz	a1,1031c <generic_KINDERSICHERUNG_CTRL+0x110>
+   1027c:	0a061063          	bnez	a2,1031c <generic_KINDERSICHERUNG_CTRL+0x110>
+   10280:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10284:	4585                	li	a1,1
+   10286:	96b18623          	sb	a1,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   1028a:	a055                	j	1032e <generic_KINDERSICHERUNG_CTRL+0x122>
+   1028c:	9731c503          	lbu	a0,-1677(gp) # 1262b <FH_TUERMODUL__KL_50>
+   10290:	9701c583          	lbu	a1,-1680(gp) # 12628 <FH_TUERMODUL__SFHZ_MEC>
+   10294:	00153693          	seqz	a3,a0
+   10298:	96f1c603          	lbu	a2,-1681(gp) # 12627 <FH_TUERMODUL__SFHA_MEC>
+   1029c:	00b03733          	snez	a4,a1
+   102a0:	8ef9                	and	a3,a3,a4
+   102a2:	ca95                	beqz	a3,102d6 <generic_KINDERSICHERUNG_CTRL+0xca>
+   102a4:	ca0d                	beqz	a2,102d6 <generic_KINDERSICHERUNG_CTRL+0xca>
+   102a6:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   102aa:	4585                	li	a1,1
+   102ac:	96b185a3          	sb	a1,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   102b0:	96b18623          	sb	a1,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   102b4:	a815                	j	102e8 <generic_KINDERSICHERUNG_CTRL+0xdc>
+   102b6:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   102ba:	458d                	li	a1,3
+   102bc:	a03d                	j	102ea <generic_KINDERSICHERUNG_CTRL+0xde>
+   102be:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   102c2:	960185a3          	sb	zero,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   102c6:	96018623          	sb	zero,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   102ca:	458d                	li	a1,3
+   102cc:	94b18da3          	sb	a1,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   102d0:	94018d23          	sb	zero,-1702(gp) # 12612 <MEC_KINDERSICHERUNG_CTRL_next_state>
+   102d4:	8082                	ret
+   102d6:	00163713          	seqz	a4,a2
+   102da:	8ef9                	and	a3,a3,a4
+   102dc:	ca8d                	beqz	a3,1030e <generic_KINDERSICHERUNG_CTRL+0x102>
+   102de:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   102e2:	4585                	li	a1,1
+   102e4:	96b185a3          	sb	a1,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   102e8:	4589                	li	a1,2
+   102ea:	94b18da3          	sb	a1,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   102ee:	8082                	ret
+   102f0:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   102f4:	8082                	ret
+   102f6:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   102fa:	960185a3          	sb	zero,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   102fe:	96018623          	sb	zero,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   10302:	458d                	li	a1,3
+   10304:	94b18da3          	sb	a1,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   10308:	94018ca3          	sb	zero,-1703(gp) # 12611 <ZENTRAL_KINDERSICHERUNG_CTRL_next_state>
+   1030c:	8082                	ret
+   1030e:	e11d                	bnez	a0,10334 <generic_KINDERSICHERUNG_CTRL+0x128>
+   10310:	e195                	bnez	a1,10334 <generic_KINDERSICHERUNG_CTRL+0x128>
+   10312:	c20d                	beqz	a2,10334 <generic_KINDERSICHERUNG_CTRL+0x128>
+   10314:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10318:	4585                	li	a1,1
+   1031a:	bf59                	j	102b0 <generic_KINDERSICHERUNG_CTRL+0xa4>
+   1031c:	9721c683          	lbu	a3,-1678(gp) # 1262a <FH_TUERMODUL__SFHZ_MEC_old>
+   10320:	c139                	beqz	a0,10366 <generic_KINDERSICHERUNG_CTRL+0x15a>
+   10322:	e2b1                	bnez	a3,10366 <generic_KINDERSICHERUNG_CTRL+0x15a>
+   10324:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10328:	4585                	li	a1,1
+   1032a:	96b185a3          	sb	a1,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   1032e:	94b18d23          	sb	a1,-1702(gp) # 12612 <MEC_KINDERSICHERUNG_CTRL_next_state>
+   10332:	8082                	ret
+   10334:	9691c603          	lbu	a2,-1687(gp) # 12621 <FH_TUERMODUL__SFHZ_ZENTRAL>
+   10338:	9681c583          	lbu	a1,-1688(gp) # 12620 <FH_TUERMODUL__SFHA_ZENTRAL>
+   1033c:	e139                	bnez	a0,10382 <generic_KINDERSICHERUNG_CTRL+0x176>
+   1033e:	e231                	bnez	a2,10382 <generic_KINDERSICHERUNG_CTRL+0x176>
+   10340:	c1a9                	beqz	a1,10382 <generic_KINDERSICHERUNG_CTRL+0x176>
+   10342:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10346:	4585                	li	a1,1
+   10348:	96b18623          	sb	a1,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   1034c:	bf79                	j	102ea <generic_KINDERSICHERUNG_CTRL+0xde>
+   1034e:	96e1c683          	lbu	a3,-1682(gp) # 12626 <FH_TUERMODUL__SFHZ_ZENTRAL_old>
+   10352:	c10d                	beqz	a0,10374 <generic_KINDERSICHERUNG_CTRL+0x168>
+   10354:	e285                	bnez	a3,10374 <generic_KINDERSICHERUNG_CTRL+0x168>
+   10356:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1035a:	4585                	li	a1,1
+   1035c:	96b185a3          	sb	a1,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   10360:	94b18ca3          	sb	a1,-1703(gp) # 12611 <ZENTRAL_KINDERSICHERUNG_CTRL_next_state>
+   10364:	8082                	ret
+   10366:	e595                	bnez	a1,10392 <generic_KINDERSICHERUNG_CTRL+0x186>
+   10368:	c60d                	beqz	a2,10392 <generic_KINDERSICHERUNG_CTRL+0x186>
+   1036a:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1036e:	96018623          	sb	zero,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   10372:	a805                	j	103a2 <generic_KINDERSICHERUNG_CTRL+0x196>
+   10374:	e99d                	bnez	a1,103aa <generic_KINDERSICHERUNG_CTRL+0x19e>
+   10376:	ca15                	beqz	a2,103aa <generic_KINDERSICHERUNG_CTRL+0x19e>
+   10378:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1037c:	96018623          	sb	zero,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   10380:	a82d                	j	103ba <generic_KINDERSICHERUNG_CTRL+0x1ae>
+   10382:	c221                	beqz	a2,103c2 <generic_KINDERSICHERUNG_CTRL+0x1b6>
+   10384:	cd9d                	beqz	a1,103c2 <generic_KINDERSICHERUNG_CTRL+0x1b6>
+   10386:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1038a:	4585                	li	a1,1
+   1038c:	96b18623          	sb	a1,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   10390:	a089                	j	103d2 <generic_KINDERSICHERUNG_CTRL+0x1c6>
+   10392:	f4051ee3          	bnez	a0,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   10396:	f4068ce3          	beqz	a3,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   1039a:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1039e:	960185a3          	sb	zero,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   103a2:	4585                	li	a1,1
+   103a4:	94b18d23          	sb	a1,-1702(gp) # 12612 <MEC_KINDERSICHERUNG_CTRL_next_state>
+   103a8:	8082                	ret
+   103aa:	f40512e3          	bnez	a0,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   103ae:	f40680e3          	beqz	a3,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   103b2:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   103b6:	960185a3          	sb	zero,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   103ba:	4585                	li	a1,1
+   103bc:	94b18ca3          	sb	a1,-1703(gp) # 12611 <ZENTRAL_KINDERSICHERUNG_CTRL_next_state>
+   103c0:	8082                	ret
+   103c2:	f20606e3          	beqz	a2,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   103c6:	8d4d                	or	a0,a0,a1
+   103c8:	f20513e3          	bnez	a0,102ee <generic_KINDERSICHERUNG_CTRL+0xe2>
+   103cc:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   103d0:	4585                	li	a1,1
+   103d2:	96b185a3          	sb	a1,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   103d6:	bf11                	j	102ea <generic_KINDERSICHERUNG_CTRL+0xde>
+
+000103d8 <generic_FH_TUERMODUL_CTRL>:
+   103d8:	a1018593          	addi	a1,gp,-1520 # 126c8 <Bitlist>
+   103dc:	00d5c503          	lbu	a0,13(a1)
+   103e0:	ed11                	bnez	a0,103fc <generic_FH_TUERMODUL_CTRL+0x24>
+   103e2:	00f5c603          	lbu	a2,15(a1)
+   103e6:	ca19                	beqz	a2,103fc <generic_FH_TUERMODUL_CTRL+0x24>
+   103e8:	00e5c583          	lbu	a1,14(a1)
+   103ec:	e981                	bnez	a1,103fc <generic_FH_TUERMODUL_CTRL+0x24>
+   103ee:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   103f2:	00050223          	sb	zero,4(a0)
+   103f6:	00050323          	sb	zero,6(a0)
+   103fa:	8082                	ret
+   103fc:	24050d63          	beqz	a0,10656 <generic_FH_TUERMODUL_CTRL+0x27e>
+   10400:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   10404:	00a54583          	lbu	a1,10(a0)
+   10408:	c1b9                	beqz	a1,1044e <generic_FH_TUERMODUL_CTRL+0x76>
+   1040a:	01354503          	lbu	a0,19(a0)
+   1040e:	c531                	beqz	a0,1045a <generic_FH_TUERMODUL_CTRL+0x82>
+   10410:	a1018593          	addi	a1,gp,-1520 # 126c8 <Bitlist>
+   10414:	95c1c503          	lbu	a0,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   10418:	4605                	li	a2,1
+   1041a:	00c585a3          	sb	a2,11(a1)
+   1041e:	468d                	li	a3,3
+   10420:	00c58a23          	sb	a2,20(a1)
+   10424:	06d50863          	beq	a0,a3,10494 <generic_FH_TUERMODUL_CTRL+0xbc>
+   10428:	4589                	li	a1,2
+   1042a:	02b50e63          	beq	a0,a1,10466 <generic_FH_TUERMODUL_CTRL+0x8e>
+   1042e:	4585                	li	a1,1
+   10430:	08b51c63          	bne	a0,a1,104c8 <generic_FH_TUERMODUL_CTRL+0xf0>
+   10434:	9741a583          	lw	a1,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   10438:	03b00513          	li	a0,59
+   1043c:	16a59663          	bne	a1,a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10440:	9781a583          	lw	a1,-1672(gp) # 12630 <FH_TUERMODUL_CTRL__N_old>
+   10444:	16a58263          	beq	a1,a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10448:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1044c:	a835                	j	10488 <generic_FH_TUERMODUL_CTRL+0xb0>
+   1044e:	460d                	li	a2,3
+   10450:	94c18da3          	sb	a2,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   10454:	01354503          	lbu	a0,19(a0)
+   10458:	fd45                	bnez	a0,10410 <generic_FH_TUERMODUL_CTRL+0x38>
+   1045a:	a0018823          	sb	zero,-1520(gp) # 126c8 <Bitlist>
+   1045e:	4585                	li	a1,1
+   10460:	96b183a3          	sb	a1,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   10464:	b775                	j	10410 <generic_FH_TUERMODUL_CTRL+0x38>
+   10466:	97c1c503          	lbu	a0,-1668(gp) # 12634 <FH_TUERMODUL__BLOCK>
+   1046a:	c52d                	beqz	a0,104d4 <generic_FH_TUERMODUL_CTRL+0xfc>
+   1046c:	97d1c503          	lbu	a0,-1667(gp) # 12635 <FH_TUERMODUL__BLOCK_old>
+   10470:	e135                	bnez	a0,104d4 <generic_FH_TUERMODUL_CTRL+0xfc>
+   10472:	97e1c503          	lbu	a0,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   10476:	cd39                	beqz	a0,104d4 <generic_FH_TUERMODUL_CTRL+0xfc>
+   10478:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1047c:	9241a503          	lw	a0,-1756(gp) # 125dc <time>
+   10480:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   10484:	94a1a023          	sw	a0,-1728(gp) # 125f8 <sc_FH_TUERMODUL_CTRL_2329_1>
+   10488:	458d                	li	a1,3
+   1048a:	94b18e23          	sb	a1,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   1048e:	94b18fa3          	sb	a1,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   10492:	aa19                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10494:	9741a503          	lw	a0,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   10498:	03d00593          	li	a1,61
+   1049c:	06b54063          	blt	a0,a1,104fc <generic_FH_TUERMODUL_CTRL+0x124>
+   104a0:	9781a503          	lw	a0,-1672(gp) # 12630 <FH_TUERMODUL_CTRL__N_old>
+   104a4:	03c00593          	li	a1,60
+   104a8:	04a5ca63          	blt	a1,a0,104fc <generic_FH_TUERMODUL_CTRL+0x124>
+   104ac:	9811c503          	lbu	a0,-1663(gp) # 12639 <FH_TUERMODUL_CTRL__INREVERS1>
+   104b0:	e531                	bnez	a0,104fc <generic_FH_TUERMODUL_CTRL+0x124>
+   104b2:	9821c503          	lbu	a0,-1662(gp) # 1263a <FH_TUERMODUL_CTRL__INREVERS2>
+   104b6:	e139                	bnez	a0,104fc <generic_FH_TUERMODUL_CTRL+0x124>
+   104b8:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   104bc:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   104c0:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   104c4:	4585                	li	a1,1
+   104c6:	a021                	j	104ce <generic_FH_TUERMODUL_CTRL+0xf6>
+   104c8:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   104cc:	4589                	li	a1,2
+   104ce:	94b18e23          	sb	a1,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   104d2:	a8d9                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   104d4:	9581c503          	lbu	a0,-1704(gp) # 12610 <NICHT_INITIALISIERT_NICHT_INITIALISIERT_next_state>
+   104d8:	458d                	li	a1,3
+   104da:	08b50163          	beq	a0,a1,1055c <generic_FH_TUERMODUL_CTRL+0x184>
+   104de:	4589                	li	a1,2
+   104e0:	06b50663          	beq	a0,a1,1054c <generic_FH_TUERMODUL_CTRL+0x174>
+   104e4:	4585                	li	a1,1
+   104e6:	0ab51c63          	bne	a0,a1,1059e <generic_FH_TUERMODUL_CTRL+0x1c6>
+   104ea:	97f1c503          	lbu	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   104ee:	0a051d63          	bnez	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   104f2:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   104f6:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   104fa:	a065                	j	105a2 <generic_FH_TUERMODUL_CTRL+0x1ca>
+   104fc:	97c1c503          	lbu	a0,-1668(gp) # 12634 <FH_TUERMODUL__BLOCK>
+   10500:	97d1c583          	lbu	a1,-1667(gp) # 12635 <FH_TUERMODUL__BLOCK_old>
+   10504:	00a03533          	snez	a0,a0
+   10508:	0015b593          	seqz	a1,a1
+   1050c:	8d6d                	and	a0,a0,a1
+   1050e:	cd09                	beqz	a0,10528 <generic_FH_TUERMODUL_CTRL+0x150>
+   10510:	9831c583          	lbu	a1,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   10514:	c991                	beqz	a1,10528 <generic_FH_TUERMODUL_CTRL+0x150>
+   10516:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1051a:	9241a503          	lw	a0,-1756(gp) # 125dc <time>
+   1051e:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   10522:	92a1a823          	sw	a0,-1744(gp) # 125e8 <sc_FH_TUERMODUL_CTRL_2375_2>
+   10526:	a839                	j	10544 <generic_FH_TUERMODUL_CTRL+0x16c>
+   10528:	97e1c583          	lbu	a1,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   1052c:	00b035b3          	snez	a1,a1
+   10530:	8d6d                	and	a0,a0,a1
+   10532:	c121                	beqz	a0,10572 <generic_FH_TUERMODUL_CTRL+0x19a>
+   10534:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10538:	9241a503          	lw	a0,-1756(gp) # 125dc <time>
+   1053c:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   10540:	92a1ac23          	sw	a0,-1736(gp) # 125f0 <sc_FH_TUERMODUL_CTRL_2352_1>
+   10544:	4589                	li	a1,2
+   10546:	94b18e23          	sb	a1,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   1054a:	a8a1                	j	105a2 <generic_FH_TUERMODUL_CTRL+0x1ca>
+   1054c:	9801c503          	lbu	a0,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10550:	ed21                	bnez	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10552:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10556:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   1055a:	a0a1                	j	105a2 <generic_FH_TUERMODUL_CTRL+0x1ca>
+   1055c:	9801c503          	lbu	a0,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10560:	0e050c63          	beqz	a0,10658 <generic_FH_TUERMODUL_CTRL+0x280>
+   10564:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10568:	4585                	li	a1,1
+   1056a:	92b18a23          	sb	a1,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   1056e:	4589                	li	a1,2
+   10570:	a815                	j	105a4 <generic_FH_TUERMODUL_CTRL+0x1cc>
+   10572:	95f1c503          	lbu	a0,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   10576:	458d                	li	a1,3
+   10578:	16b50363          	beq	a0,a1,106de <generic_FH_TUERMODUL_CTRL+0x306>
+   1057c:	4589                	li	a1,2
+   1057e:	0eb50763          	beq	a0,a1,1066c <generic_FH_TUERMODUL_CTRL+0x294>
+   10582:	4585                	li	a1,1
+   10584:	18b51663          	bne	a0,a1,10710 <generic_FH_TUERMODUL_CTRL+0x338>
+   10588:	9841a503          	lw	a0,-1660(gp) # 1263c <FH_TUERMODUL__POSITION>
+   1058c:	19500593          	li	a1,405
+   10590:	1ab54763          	blt	a0,a1,1073e <generic_FH_TUERMODUL_CTRL+0x366>
+   10594:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10598:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   1059c:	a2dd                	j	10782 <generic_FH_TUERMODUL_CTRL+0x3aa>
+   1059e:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   105a2:	458d                	li	a1,3
+   105a4:	94b18c23          	sb	a1,-1704(gp) # 12610 <NICHT_INITIALISIERT_NICHT_INITIALISIERT_next_state>
+   105a8:	95d1c603          	lbu	a2,-1699(gp) # 12615 <A_FH_TUERMODUL_CTRL_next_state>
+   105ac:	4585                	li	a1,1
+   105ae:	02b61e63          	bne	a2,a1,105ea <generic_FH_TUERMODUL_CTRL+0x212>
+   105b2:	98c1c503          	lbu	a0,-1652(gp) # 12644 <step>
+   105b6:	04b51163          	bne	a0,a1,105f8 <generic_FH_TUERMODUL_CTRL+0x220>
+   105ba:	92c1a583          	lw	a1,-1748(gp) # 125e4 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRLexited_BEREIT_FH_TUERMODUL_CTRL>
+   105be:	cd8d                	beqz	a1,105f8 <generic_FH_TUERMODUL_CTRL+0x220>
+   105c0:	9241a603          	lw	a2,-1756(gp) # 125dc <time>
+   105c4:	8e0d                	sub	a2,a2,a1
+   105c6:	4585                	li	a1,1
+   105c8:	02b61863          	bne	a2,a1,105f8 <generic_FH_TUERMODUL_CTRL+0x220>
+   105cc:	97e1c583          	lbu	a1,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   105d0:	9831c603          	lbu	a2,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   105d4:	8dd1                	or	a1,a1,a2
+   105d6:	c18d                	beqz	a1,105f8 <generic_FH_TUERMODUL_CTRL+0x220>
+   105d8:	9741a583          	lw	a1,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   105dc:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   105e0:	0585                	addi	a1,a1,1
+   105e2:	96b1aa23          	sw	a1,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   105e6:	4585                	li	a1,1
+   105e8:	a029                	j	105f2 <generic_FH_TUERMODUL_CTRL+0x21a>
+   105ea:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   105ee:	9601aa23          	sw	zero,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   105f2:	94b18ea3          	sb	a1,-1699(gp) # 12615 <A_FH_TUERMODUL_CTRL_next_state>
+   105f6:	a099                	j	1063c <generic_FH_TUERMODUL_CTRL+0x264>
+   105f8:	95e1c603          	lbu	a2,-1698(gp) # 12616 <WIEDERHOLSPERRE_FH_TUERMODUL_CTRL_next_state>
+   105fc:	4585                	li	a1,1
+   105fe:	02b61d63          	bne	a2,a1,10638 <generic_FH_TUERMODUL_CTRL+0x260>
+   10602:	04b51063          	bne	a0,a1,10642 <generic_FH_TUERMODUL_CTRL+0x26a>
+   10606:	9281a503          	lw	a0,-1752(gp) # 125e0 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRL>
+   1060a:	cd05                	beqz	a0,10642 <generic_FH_TUERMODUL_CTRL+0x26a>
+   1060c:	9241a583          	lw	a1,-1756(gp) # 125dc <time>
+   10610:	8d89                	sub	a1,a1,a0
+   10612:	450d                	li	a0,3
+   10614:	02a59763          	bne	a1,a0,10642 <generic_FH_TUERMODUL_CTRL+0x26a>
+   10618:	97e1c503          	lbu	a0,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   1061c:	e11d                	bnez	a0,10642 <generic_FH_TUERMODUL_CTRL+0x26a>
+   1061e:	9831c503          	lbu	a0,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   10622:	e105                	bnez	a0,10642 <generic_FH_TUERMODUL_CTRL+0x26a>
+   10624:	9741a503          	lw	a0,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   10628:	00a05d63          	blez	a0,10642 <generic_FH_TUERMODUL_CTRL+0x26a>
+   1062c:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10630:	157d                	addi	a0,a0,-1
+   10632:	96a1aa23          	sw	a0,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   10636:	a019                	j	1063c <generic_FH_TUERMODUL_CTRL+0x264>
+   10638:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1063c:	4585                	li	a1,1
+   1063e:	94b18f23          	sb	a1,-1698(gp) # 12616 <WIEDERHOLSPERRE_FH_TUERMODUL_CTRL_next_state>
+   10642:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   10646:	00454583          	lbu	a1,4(a0)
+   1064a:	00654603          	lbu	a2,6(a0)
+   1064e:	00b502a3          	sb	a1,5(a0)
+   10652:	00c503a3          	sb	a2,7(a0)
+   10656:	8082                	ret
+   10658:	97f1c503          	lbu	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   1065c:	f40506e3          	beqz	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10660:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10664:	4585                	li	a1,1
+   10666:	92b18e23          	sb	a1,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   1066a:	bf2d                	j	105a4 <generic_FH_TUERMODUL_CTRL+0x1cc>
+   1066c:	9841a503          	lw	a0,-1660(gp) # 1263c <FH_TUERMODUL__POSITION>
+   10670:	10a05563          	blez	a0,1077a <generic_FH_TUERMODUL_CTRL+0x3a2>
+   10674:	9631c583          	lbu	a1,-1693(gp) # 1261b <SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10678:	4509                	li	a0,2
+   1067a:	0ea58a63          	beq	a1,a0,1076e <generic_FH_TUERMODUL_CTRL+0x396>
+   1067e:	4505                	li	a0,1
+   10680:	10a59563          	bne	a1,a0,1078a <generic_FH_TUERMODUL_CTRL+0x3b2>
+   10684:	9801c503          	lbu	a0,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10688:	c509                	beqz	a0,10692 <generic_FH_TUERMODUL_CTRL+0x2ba>
+   1068a:	9891c503          	lbu	a0,-1655(gp) # 12641 <FH_TUERMODUL__SFHA_old>
+   1068e:	0e050663          	beqz	a0,1077a <generic_FH_TUERMODUL_CTRL+0x3a2>
+   10692:	97f1c503          	lbu	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   10696:	c509                	beqz	a0,106a0 <generic_FH_TUERMODUL_CTRL+0x2c8>
+   10698:	9881c503          	lbu	a0,-1656(gp) # 12640 <FH_TUERMODUL__SFHZ_old>
+   1069c:	0c050f63          	beqz	a0,1077a <generic_FH_TUERMODUL_CTRL+0x3a2>
+   106a0:	9601c583          	lbu	a1,-1696(gp) # 12618 <TIPP_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   106a4:	4509                	li	a0,2
+   106a6:	1aa58a63          	beq	a1,a0,1085a <generic_FH_TUERMODUL_CTRL+0x482>
+   106aa:	4505                	li	a0,1
+   106ac:	1ea59163          	bne	a1,a0,1088e <generic_FH_TUERMODUL_CTRL+0x4b6>
+   106b0:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   106b4:	01654583          	lbu	a1,22(a0)
+   106b8:	00050ba3          	sb	zero,23(a0)
+   106bc:	ee0586e3          	beqz	a1,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   106c0:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   106c4:	4605                	li	a2,1
+   106c6:	92c18e23          	sb	a2,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   106ca:	98018523          	sb	zero,-1654(gp) # 12642 <FH_TUERMODUL_CTRL__INREVERS2_copy>
+   106ce:	4689                	li	a3,2
+   106d0:	96d18023          	sb	a3,-1696(gp) # 12618 <TIPP_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   106d4:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   106d8:	00c508a3          	sb	a2,17(a0)
+   106dc:	b5f1                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   106de:	97f1c583          	lbu	a1,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   106e2:	9841a503          	lw	a0,-1660(gp) # 1263c <FH_TUERMODUL__POSITION>
+   106e6:	c985                	beqz	a1,10716 <generic_FH_TUERMODUL_CTRL+0x33e>
+   106e8:	9881c583          	lbu	a1,-1656(gp) # 12640 <FH_TUERMODUL__SFHZ_old>
+   106ec:	e58d                	bnez	a1,10716 <generic_FH_TUERMODUL_CTRL+0x33e>
+   106ee:	02a05463          	blez	a0,10716 <generic_FH_TUERMODUL_CTRL+0x33e>
+   106f2:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   106f6:	4589                	li	a1,2
+   106f8:	94b18fa3          	sb	a1,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   106fc:	96b181a3          	sb	a1,-1693(gp) # 1261b <SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10700:	96b180a3          	sb	a1,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10704:	4585                	li	a1,1
+   10706:	a2b180a3          	sb	a1,-1503(gp) # 126d9 <Bitlist+0x11>
+   1070a:	92b18e23          	sb	a1,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   1070e:	bd69                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10710:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10714:	a0bd                	j	10782 <generic_FH_TUERMODUL_CTRL+0x3aa>
+   10716:	9801c583          	lbu	a1,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   1071a:	e80587e3          	beqz	a1,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   1071e:	9891c583          	lbu	a1,-1655(gp) # 12641 <FH_TUERMODUL__SFHA_old>
+   10722:	e80593e3          	bnez	a1,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10726:	19400593          	li	a1,404
+   1072a:	e6a5cfe3          	blt	a1,a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   1072e:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10732:	4585                	li	a1,1
+   10734:	92b18a23          	sb	a1,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   10738:	94b18fa3          	sb	a1,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   1073c:	a049                	j	107be <generic_FH_TUERMODUL_CTRL+0x3e6>
+   1073e:	9621c503          	lbu	a0,-1694(gp) # 1261a <OEFFNEN_FH_TUERMODUL_CTRL_next_state>
+   10742:	4589                	li	a1,2
+   10744:	04b50f63          	beq	a0,a1,107a2 <generic_FH_TUERMODUL_CTRL+0x3ca>
+   10748:	4585                	li	a1,1
+   1074a:	06b51863          	bne	a0,a1,107ba <generic_FH_TUERMODUL_CTRL+0x3e2>
+   1074e:	97f1c503          	lbu	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   10752:	c509                	beqz	a0,1075c <generic_FH_TUERMODUL_CTRL+0x384>
+   10754:	9881c503          	lbu	a0,-1656(gp) # 12640 <FH_TUERMODUL__SFHZ_old>
+   10758:	0a050c63          	beqz	a0,10810 <generic_FH_TUERMODUL_CTRL+0x438>
+   1075c:	9801c503          	lbu	a0,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10760:	e40504e3          	beqz	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10764:	9891c503          	lbu	a0,-1655(gp) # 12641 <FH_TUERMODUL__SFHA_old>
+   10768:	0a050463          	beqz	a0,10810 <generic_FH_TUERMODUL_CTRL+0x438>
+   1076c:	bd35                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   1076e:	97f1c503          	lbu	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   10772:	e931                	bnez	a0,107c6 <generic_FH_TUERMODUL_CTRL+0x3ee>
+   10774:	9881c503          	lbu	a0,-1656(gp) # 12640 <FH_TUERMODUL__SFHZ_old>
+   10778:	c539                	beqz	a0,107c6 <generic_FH_TUERMODUL_CTRL+0x3ee>
+   1077a:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1077e:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   10782:	458d                	li	a1,3
+   10784:	94b18fa3          	sb	a1,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   10788:	b505                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   1078a:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1078e:	4609                	li	a2,2
+   10790:	96c181a3          	sb	a2,-1693(gp) # 1261b <SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10794:	96c180a3          	sb	a2,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10798:	a2a180a3          	sb	a0,-1503(gp) # 126d9 <Bitlist+0x11>
+   1079c:	92a18e23          	sb	a0,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   107a0:	b521                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   107a2:	97f1c503          	lbu	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   107a6:	cd29                	beqz	a0,10800 <generic_FH_TUERMODUL_CTRL+0x428>
+   107a8:	9881c503          	lbu	a0,-1656(gp) # 12640 <FH_TUERMODUL__SFHZ_old>
+   107ac:	e931                	bnez	a0,10800 <generic_FH_TUERMODUL_CTRL+0x428>
+   107ae:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   107b2:	4585                	li	a1,1
+   107b4:	96b18123          	sb	a1,-1694(gp) # 1261a <OEFFNEN_FH_TUERMODUL_CTRL_next_state>
+   107b8:	bbc5                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   107ba:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   107be:	4589                	li	a1,2
+   107c0:	96b18123          	sb	a1,-1694(gp) # 1261a <OEFFNEN_FH_TUERMODUL_CTRL_next_state>
+   107c4:	b3d5                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   107c6:	9611c583          	lbu	a1,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   107ca:	4509                	li	a0,2
+   107cc:	04a58c63          	beq	a1,a0,10824 <generic_FH_TUERMODUL_CTRL+0x44c>
+   107d0:	4505                	li	a0,1
+   107d2:	08a59063          	bne	a1,a0,10852 <generic_FH_TUERMODUL_CTRL+0x47a>
+   107d6:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   107da:	01654583          	lbu	a1,22(a0)
+   107de:	00050ba3          	sb	zero,23(a0)
+   107e2:	dc0583e3          	beqz	a1,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   107e6:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   107ea:	980185a3          	sb	zero,-1653(gp) # 12643 <FH_TUERMODUL_CTRL__INREVERS1_copy>
+   107ee:	4609                	li	a2,2
+   107f0:	96c180a3          	sb	a2,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   107f4:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   107f8:	4585                	li	a1,1
+   107fa:	00b508a3          	sb	a1,17(a0)
+   107fe:	b731                	j	1070a <generic_FH_TUERMODUL_CTRL+0x332>
+   10800:	9801c503          	lbu	a0,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10804:	da0512e3          	bnez	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10808:	9891c503          	lbu	a0,-1655(gp) # 12641 <FH_TUERMODUL__SFHA_old>
+   1080c:	d8050ee3          	beqz	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10810:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10814:	92018a23          	sb	zero,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   10818:	458d                	li	a1,3
+   1081a:	94b18fa3          	sb	a1,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   1081e:	96018123          	sb	zero,-1694(gp) # 1261a <OEFFNEN_FH_TUERMODUL_CTRL_next_state>
+   10822:	b359                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10824:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   10828:	01854583          	lbu	a1,24(a0)
+   1082c:	c9ad                	beqz	a1,1089e <generic_FH_TUERMODUL_CTRL+0x4c6>
+   1082e:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10832:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   10836:	4605                	li	a2,1
+   10838:	98c185a3          	sb	a2,-1653(gp) # 12643 <FH_TUERMODUL_CTRL__INREVERS1_copy>
+   1083c:	96c180a3          	sb	a2,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10840:	9241a583          	lw	a1,-1756(gp) # 125dc <time>
+   10844:	00c50ba3          	sb	a2,23(a0)
+   10848:	000508a3          	sb	zero,17(a0)
+   1084c:	94b1a423          	sw	a1,-1720(gp) # 12600 <sc_FH_TUERMODUL_CTRL_1739_10>
+   10850:	a825                	j	10888 <generic_FH_TUERMODUL_CTRL+0x4b0>
+   10852:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10856:	4609                	li	a2,2
+   10858:	bf35                	j	10794 <generic_FH_TUERMODUL_CTRL+0x3bc>
+   1085a:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   1085e:	01854583          	lbu	a1,24(a0)
+   10862:	d40583e3          	beqz	a1,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   10866:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1086a:	4605                	li	a2,1
+   1086c:	98c18523          	sb	a2,-1654(gp) # 12642 <FH_TUERMODUL_CTRL__INREVERS2_copy>
+   10870:	00c50ba3          	sb	a2,23(a0)
+   10874:	96c18023          	sb	a2,-1696(gp) # 12618 <TIPP_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10878:	000508a3          	sb	zero,17(a0)
+   1087c:	9241a503          	lw	a0,-1756(gp) # 125dc <time>
+   10880:	92018e23          	sb	zero,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   10884:	94a1a223          	sw	a0,-1724(gp) # 125fc <sc_FH_TUERMODUL_CTRL_1781_10>
+   10888:	92c18a23          	sb	a2,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   1088c:	bb31                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   1088e:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10892:	4609                	li	a2,2
+   10894:	96c18023          	sb	a2,-1696(gp) # 12618 <TIPP_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10898:	a2a180a3          	sb	a0,-1503(gp) # 126d9 <Bitlist+0x11>
+   1089c:	b331                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   1089e:	9801c503          	lbu	a0,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   108a2:	d00503e3          	beqz	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   108a6:	9891c503          	lbu	a0,-1655(gp) # 12641 <FH_TUERMODUL__SFHA_old>
+   108aa:	ce051fe3          	bnez	a0,105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+   108ae:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   108b2:	4585                	li	a1,1
+   108b4:	96b181a3          	sb	a1,-1693(gp) # 1261b <SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   108b8:	960180a3          	sb	zero,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   108bc:	b1f5                	j	105a8 <generic_FH_TUERMODUL_CTRL+0x1d0>
+
+000108be <generic_BLOCK_ERKENNUNG_CTRL>:
+   108be:	a1018593          	addi	a1,gp,-1520 # 126c8 <Bitlist>
+   108c2:	0135c503          	lbu	a0,19(a1)
+   108c6:	e911                	bnez	a0,108da <generic_BLOCK_ERKENNUNG_CTRL+0x1c>
+   108c8:	0155c603          	lbu	a2,21(a1)
+   108cc:	c619                	beqz	a2,108da <generic_BLOCK_ERKENNUNG_CTRL+0x1c>
+   108ce:	0145c583          	lbu	a1,20(a1)
+   108d2:	e581                	bnez	a1,108da <generic_BLOCK_ERKENNUNG_CTRL+0x1c>
+   108d4:	a0018823          	sb	zero,-1520(gp) # 126c8 <Bitlist>
+   108d8:	8082                	ret
+   108da:	c93d                	beqz	a0,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   108dc:	9671c583          	lbu	a1,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   108e0:	4509                	li	a0,2
+   108e2:	02a58f63          	beq	a1,a0,10920 <generic_BLOCK_ERKENNUNG_CTRL+0x62>
+   108e6:	4505                	li	a0,1
+   108e8:	06a59063          	bne	a1,a0,10948 <generic_BLOCK_ERKENNUNG_CTRL+0x8a>
+   108ec:	9901a503          	lw	a0,-1648(gp) # 12648 <FH_TUERMODUL__I_EIN>
+   108f0:	06a05063          	blez	a0,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   108f4:	9941a583          	lw	a1,-1644(gp) # 1264c <FH_TUERMODUL__I_EIN_old>
+   108f8:	04b50c63          	beq	a0,a1,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   108fc:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10900:	98018c23          	sb	zero,-1640(gp) # 12650 <FH_TUERMODUL__BLOCK_copy>
+   10904:	4589                	li	a1,2
+   10906:	96b183a3          	sb	a1,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   1090a:	9401a623          	sw	zero,-1716(gp) # 12604 <BLOCK_ERKENNUNG_CTRL__N>
+   1090e:	98b1ae23          	sw	a1,-1636(gp) # 12654 <BLOCK_ERKENNUNG_CTRL__I_EIN_MAX>
+   10912:	458d                	li	a1,3
+   10914:	96b18323          	sb	a1,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   10918:	4585                	li	a1,1
+   1091a:	a0b18823          	sb	a1,-1520(gp) # 126c8 <Bitlist>
+   1091e:	8082                	ret
+   10920:	9831c503          	lbu	a0,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   10924:	e501                	bnez	a0,1092c <generic_BLOCK_ERKENNUNG_CTRL+0x6e>
+   10926:	9a01c503          	lbu	a0,-1632(gp) # 12658 <FH_TUERMODUL__MFHA_old>
+   1092a:	e519                	bnez	a0,10938 <generic_BLOCK_ERKENNUNG_CTRL+0x7a>
+   1092c:	97e1c503          	lbu	a0,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   10930:	e10d                	bnez	a0,10952 <generic_BLOCK_ERKENNUNG_CTRL+0x94>
+   10932:	9a11c503          	lbu	a0,-1631(gp) # 12659 <FH_TUERMODUL__MFHZ_old>
+   10936:	cd11                	beqz	a0,10952 <generic_BLOCK_ERKENNUNG_CTRL+0x94>
+   10938:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1093c:	4585                	li	a1,1
+   1093e:	96b183a3          	sb	a1,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   10942:	96018323          	sb	zero,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   10946:	8082                	ret
+   10948:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1094c:	96a183a3          	sb	a0,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   10950:	8082                	ret
+   10952:	9661c503          	lbu	a0,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   10956:	4585                	li	a1,1
+   10958:	feb50ce3          	beq	a0,a1,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   1095c:	458d                	li	a1,3
+   1095e:	02b50463          	beq	a0,a1,10986 <generic_BLOCK_ERKENNUNG_CTRL+0xc8>
+   10962:	4589                	li	a1,2
+   10964:	04b51263          	bne	a0,a1,109a8 <generic_BLOCK_ERKENNUNG_CTRL+0xea>
+   10968:	99c1a583          	lw	a1,-1636(gp) # 12654 <BLOCK_ERKENNUNG_CTRL__I_EIN_MAX>
+   1096c:	9901a503          	lw	a0,-1648(gp) # 12648 <FH_TUERMODUL__I_EIN>
+   10970:	15f9                	addi	a1,a1,-2
+   10972:	fca5dfe3          	bge	a1,a0,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   10976:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   1097a:	4585                	li	a1,1
+   1097c:	98b18c23          	sb	a1,-1640(gp) # 12650 <FH_TUERMODUL__BLOCK_copy>
+   10980:	96b18323          	sb	a1,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   10984:	8082                	ret
+   10986:	94c1a583          	lw	a1,-1716(gp) # 12604 <BLOCK_ERKENNUNG_CTRL__N>
+   1098a:	452d                	li	a0,11
+   1098c:	a0018823          	sb	zero,-1520(gp) # 126c8 <Bitlist>
+   10990:	fca590e3          	bne	a1,a0,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   10994:	9501a583          	lw	a1,-1712(gp) # 12608 <BLOCK_ERKENNUNG_CTRL__N_old>
+   10998:	faa58ce3          	beq	a1,a0,10950 <generic_BLOCK_ERKENNUNG_CTRL+0x92>
+   1099c:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   109a0:	4589                	li	a1,2
+   109a2:	96b18323          	sb	a1,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   109a6:	8082                	ret
+   109a8:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   109ac:	bfb9                	j	1090a <generic_BLOCK_ERKENNUNG_CTRL+0x4c>
+
+000109ae <FH_DU>:
+   109ae:	7139                	addi	sp,sp,-64
+   109b0:	de06                	sw	ra,60(sp)
+   109b2:	dc22                	sw	s0,56(sp)
+   109b4:	da26                	sw	s1,52(sp)
+   109b6:	d84a                	sw	s2,48(sp)
+   109b8:	d64e                	sw	s3,44(sp)
+   109ba:	d452                	sw	s4,40(sp)
+   109bc:	d256                	sw	s5,36(sp)
+   109be:	d05a                	sw	s6,32(sp)
+   109c0:	ce5e                	sw	s7,28(sp)
+   109c2:	cc62                	sw	s8,24(sp)
+   109c4:	ca66                	sw	s9,20(sp)
+   109c6:	c86a                	sw	s10,16(sp)
+   109c8:	c66e                	sw	s11,12(sp)
+   109ca:	4c85                	li	s9,1
+   109cc:	9391a223          	sw	s9,-1756(gp) # 125dc <time>
+   109d0:	98018623          	sb	zero,-1652(gp) # 12644 <step>
+   109d4:	a1018493          	addi	s1,gp,-1520 # 126c8 <Bitlist>
+   109d8:	a29d                	j	10b3e <FH_DU+0x190>
+   109da:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   109de:	4e05                	li	t3,1
+   109e0:	97c182a3          	sb	t3,-1691(gp) # 1261d <EINKLEMMSCHUTZ_CTRL_EINKLEMMSCHUTZ_CTRL_next_state>
+   109e4:	9a718423          	sb	t2,-1624(gp) # 12660 <FH_DU__MFHA>
+   109e8:	9bd18123          	sb	t4,-1630(gp) # 1265a <FH_DU__MFHZ>
+   109ec:	9be1ac23          	sw	t5,-1608(gp) # 12670 <FH_DU__I_EIN>
+   109f0:	9ad18e23          	sb	a3,-1604(gp) # 12674 <FH_DU__EKS_LEISTE_AKTIV>
+   109f4:	9ce1a023          	sw	a4,-1600(gp) # 12678 <FH_DU__POSITION>
+   109f8:	9cf182a3          	sb	a5,-1595(gp) # 1267d <FH_DU__FT>
+   109fc:	9bf18aa3          	sb	t6,-1611(gp) # 1266d <FH_DU__S_FH_AUFDISC>
+   10a00:	9b018923          	sb	a6,-1614(gp) # 1266a <FH_DU__S_FH_FTAUF>
+   10a04:	9b118b23          	sb	a7,-1610(gp) # 1266e <FH_DU__S_FH_ZUDISC>
+   10a08:	9a5186a3          	sb	t0,-1619(gp) # 12665 <FH_DU__S_FH_FTZU>
+   10a0c:	9c618323          	sb	t1,-1594(gp) # 1267e <FH_DU__KL_50>
+   10a10:	9ca183a3          	sb	a0,-1593(gp) # 1267f <FH_DU__BLOCK>
+   10a14:	356d                	jal	108be <generic_BLOCK_ERKENNUNG_CTRL>
+   10a16:	9901a503          	lw	a0,-1648(gp) # 12648 <FH_TUERMODUL__I_EIN>
+   10a1a:	9841a583          	lw	a1,-1660(gp) # 1263c <FH_TUERMODUL__POSITION>
+   10a1e:	9c41c603          	lbu	a2,-1596(gp) # 1267c <FH_TUERMODUL__FT>
+   10a22:	9aa1ac23          	sw	a0,-1608(gp) # 12670 <FH_DU__I_EIN>
+   10a26:	9731c683          	lbu	a3,-1677(gp) # 1262b <FH_TUERMODUL__KL_50>
+   10a2a:	9cb1a023          	sw	a1,-1600(gp) # 12678 <FH_DU__POSITION>
+   10a2e:	9cc182a3          	sb	a2,-1595(gp) # 1267d <FH_DU__FT>
+   10a32:	00a4c583          	lbu	a1,10(s1)
+   10a36:	9cd18323          	sb	a3,-1594(gp) # 1267e <FH_DU__KL_50>
+   10a3a:	00d4c603          	lbu	a2,13(s1)
+   10a3e:	0104c683          	lbu	a3,16(s1)
+   10a42:	00b485a3          	sb	a1,11(s1)
+   10a46:	0134c583          	lbu	a1,19(s1)
+   10a4a:	00c48723          	sb	a2,14(s1)
+   10a4e:	00d488a3          	sb	a3,17(s1)
+   10a52:	9741a603          	lw	a2,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   10a56:	00b48a23          	sb	a1,20(s1)
+   10a5a:	9c81a583          	lw	a1,-1592(gp) # 12680 <FH_DU__MFH_copy>
+   10a5e:	98d1c683          	lbu	a3,-1651(gp) # 12645 <FH_TUERMODUL__EKS_LEISTE_AKTIV>
+   10a62:	96c1ac23          	sw	a2,-1672(gp) # 12630 <FH_TUERMODUL_CTRL__N_old>
+   10a66:	9691c603          	lbu	a2,-1687(gp) # 12621 <FH_TUERMODUL__SFHZ_ZENTRAL>
+   10a6a:	9ab1a223          	sw	a1,-1628(gp) # 1265c <FH_DU__MFH>
+   10a6e:	94c1a583          	lw	a1,-1716(gp) # 12604 <BLOCK_ERKENNUNG_CTRL__N>
+   10a72:	98a1aa23          	sw	a0,-1644(gp) # 1264c <FH_TUERMODUL__I_EIN_old>
+   10a76:	9ca1a623          	sw	a0,-1588(gp) # 12684 <FH_DU__I_EIN_old>
+   10a7a:	96f1c503          	lbu	a0,-1681(gp) # 12627 <FH_TUERMODUL__SFHA_MEC>
+   10a7e:	94b1a823          	sw	a1,-1712(gp) # 12608 <BLOCK_ERKENNUNG_CTRL__N_old>
+   10a82:	9681c583          	lbu	a1,-1688(gp) # 12620 <FH_TUERMODUL__SFHA_ZENTRAL>
+   10a86:	9ac186a3          	sb	a2,-1619(gp) # 12665 <FH_DU__S_FH_FTZU>
+   10a8a:	96c18723          	sb	a2,-1682(gp) # 12626 <FH_TUERMODUL__SFHZ_ZENTRAL_old>
+   10a8e:	9701c603          	lbu	a2,-1680(gp) # 12628 <FH_TUERMODUL__SFHZ_MEC>
+   10a92:	9ad18e23          	sb	a3,-1604(gp) # 12674 <FH_DU__EKS_LEISTE_AKTIV>
+   10a96:	9aa18aa3          	sb	a0,-1611(gp) # 1266d <FH_DU__S_FH_AUFDISC>
+   10a9a:	9ab18923          	sb	a1,-1614(gp) # 1266a <FH_DU__S_FH_FTAUF>
+   10a9e:	9ac18b23          	sb	a2,-1610(gp) # 1266e <FH_DU__S_FH_ZUDISC>
+   10aa2:	96c18923          	sb	a2,-1678(gp) # 1262a <FH_TUERMODUL__SFHZ_MEC_old>
+   10aa6:	9981c603          	lbu	a2,-1640(gp) # 12650 <FH_TUERMODUL__BLOCK_copy>
+   10aaa:	96b186a3          	sb	a1,-1683(gp) # 12625 <FH_TUERMODUL__SFHA_ZENTRAL_old>
+   10aae:	96a188a3          	sb	a0,-1679(gp) # 12629 <FH_TUERMODUL__SFHA_MEC_old>
+   10ab2:	96b1c503          	lbu	a0,-1685(gp) # 12623 <FH_TUERMODUL__SFHZ_copy>
+   10ab6:	96c18e23          	sb	a2,-1668(gp) # 12634 <FH_TUERMODUL__BLOCK>
+   10aba:	96c18ea3          	sb	a2,-1667(gp) # 12635 <FH_TUERMODUL__BLOCK_old>
+   10abe:	96c1c583          	lbu	a1,-1684(gp) # 12624 <FH_TUERMODUL__SFHA_copy>
+   10ac2:	96a18fa3          	sb	a0,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   10ac6:	98a18423          	sb	a0,-1656(gp) # 12640 <FH_TUERMODUL__SFHZ_old>
+   10aca:	93c1c503          	lbu	a0,-1732(gp) # 125f4 <FH_TUERMODUL__MFHZ_copy>
+   10ace:	98b18023          	sb	a1,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10ad2:	9341c603          	lbu	a2,-1740(gp) # 125ec <FH_TUERMODUL__MFHA_copy>
+   10ad6:	98b184a3          	sb	a1,-1655(gp) # 12641 <FH_TUERMODUL__SFHA_old>
+   10ada:	96a18f23          	sb	a0,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   10ade:	9aa180a3          	sb	a0,-1631(gp) # 12659 <FH_TUERMODUL__MFHZ_old>
+   10ae2:	98c181a3          	sb	a2,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   10ae6:	9b01c503          	lbu	a0,-1616(gp) # 12668 <FH_DU__S_FH_TMBFAUFCAN>
+   10aea:	9ac18023          	sb	a2,-1632(gp) # 12658 <FH_TUERMODUL__MFHA_old>
+   10aee:	98d18723          	sb	a3,-1650(gp) # 12646 <FH_TUERMODUL__EKS_LEISTE_AKTIV_old>
+   10af2:	9cd18823          	sb	a3,-1584(gp) # 12688 <FH_DU__EKS_LEISTE_AKTIV_old>
+   10af6:	9aa188a3          	sb	a0,-1615(gp) # 12669 <FH_DU__S_FH_TMBFAUFCAN_old>
+   10afa:	9aa1c503          	lbu	a0,-1622(gp) # 12662 <FH_DU__S_FH_TMBFZUCAN>
+   10afe:	9ae1c583          	lbu	a1,-1618(gp) # 12666 <FH_DU__S_FH_TMBFZUDISC>
+   10b02:	9b31c603          	lbu	a2,-1613(gp) # 1266b <FH_DU__S_FH_TMBFAUFDISC>
+   10b06:	9d11c683          	lbu	a3,-1583(gp) # 12689 <FH_DU__BLOCK_copy>
+   10b0a:	9aa185a3          	sb	a0,-1621(gp) # 12663 <FH_DU__S_FH_TMBFZUCAN_old>
+   10b0e:	9ab187a3          	sb	a1,-1617(gp) # 12667 <FH_DU__S_FH_TMBFZUDISC_old>
+   10b12:	9ac18a23          	sb	a2,-1612(gp) # 1266c <FH_DU__S_FH_TMBFAUFDISC_old>
+   10b16:	9cd183a3          	sb	a3,-1593(gp) # 1267f <FH_DU__BLOCK>
+   10b1a:	9d31c503          	lbu	a0,-1581(gp) # 1268b <FH_DU__MFHZ_copy>
+   10b1e:	9cd18923          	sb	a3,-1582(gp) # 1268a <FH_DU__BLOCK_old>
+   10b22:	9d41c583          	lbu	a1,-1580(gp) # 1268c <FH_DU__MFHA_copy>
+   10b26:	96a1c603          	lbu	a2,-1686(gp) # 12622 <stable>
+   10b2a:	9aa18123          	sb	a0,-1630(gp) # 1265a <FH_DU__MFHZ>
+   10b2e:	9aa181a3          	sb	a0,-1629(gp) # 1265b <FH_DU__MFHZ_old>
+   10b32:	9ab18423          	sb	a1,-1624(gp) # 12660 <FH_DU__MFHA>
+   10b36:	9ab184a3          	sb	a1,-1623(gp) # 12661 <FH_DU__MFHA_old>
+   10b3a:	26061563          	bnez	a2,10da4 <FH_DU+0x3f6>
+   10b3e:	98c1c583          	lbu	a1,-1652(gp) # 12644 <step>
+   10b42:	9641c503          	lbu	a0,-1692(gp) # 1261c <FH_STEUERUNG_DUMMY_FH_STEUERUNG_DUMMY_next_state>
+   10b46:	97918523          	sb	s9,-1686(gp) # 12622 <stable>
+   10b4a:	0585                	addi	a1,a1,1
+   10b4c:	98b18623          	sb	a1,-1652(gp) # 12644 <step>
+   10b50:	458d                	li	a1,3
+   10b52:	02b50a63          	beq	a0,a1,10b86 <FH_DU+0x1d8>
+   10b56:	4589                	li	a1,2
+   10b58:	00b50b63          	beq	a0,a1,10b6e <FH_DU+0x1c0>
+   10b5c:	03951b63          	bne	a0,s9,10b92 <FH_DU+0x1e4>
+   10b60:	9a21c503          	lbu	a0,-1630(gp) # 1265a <FH_DU__MFHZ>
+   10b64:	ed1d                	bnez	a0,10ba2 <FH_DU+0x1f4>
+   10b66:	9a31c503          	lbu	a0,-1629(gp) # 1265b <FH_DU__MFHZ_old>
+   10b6a:	e505                	bnez	a0,10b92 <FH_DU+0x1e4>
+   10b6c:	a81d                	j	10ba2 <FH_DU+0x1f4>
+   10b6e:	9a21c503          	lbu	a0,-1630(gp) # 1265a <FH_DU__MFHZ>
+   10b72:	20050d63          	beqz	a0,10d8c <FH_DU+0x3de>
+   10b76:	9a31c503          	lbu	a0,-1629(gp) # 1265b <FH_DU__MFHZ_old>
+   10b7a:	20051963          	bnez	a0,10d8c <FH_DU+0x3de>
+   10b7e:	4585                	li	a1,1
+   10b80:	f9c00513          	li	a0,-100
+   10b84:	a809                	j	10b96 <FH_DU+0x1e8>
+   10b86:	9a81c503          	lbu	a0,-1624(gp) # 12660 <FH_DU__MFHA>
+   10b8a:	ed01                	bnez	a0,10ba2 <FH_DU+0x1f4>
+   10b8c:	9a91c503          	lbu	a0,-1623(gp) # 12661 <FH_DU__MFHA_old>
+   10b90:	c909                	beqz	a0,10ba2 <FH_DU+0x1f4>
+   10b92:	4501                	li	a0,0
+   10b94:	4589                	li	a1,2
+   10b96:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10b9a:	9aa1a223          	sw	a0,-1628(gp) # 1265c <FH_DU__MFH>
+   10b9e:	96b18223          	sb	a1,-1692(gp) # 1261c <FH_STEUERUNG_DUMMY_FH_STEUERUNG_DUMMY_next_state>
+   10ba2:	00a4c503          	lbu	a0,10(s1)
+   10ba6:	e501                	bnez	a0,10bae <FH_DU+0x200>
+   10ba8:	450d                	li	a0,3
+   10baa:	94a18da3          	sb	a0,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   10bae:	0104c503          	lbu	a0,16(s1)
+   10bb2:	000485a3          	sb	zero,11(s1)
+   10bb6:	18050463          	beqz	a0,10d3e <FH_DU+0x390>
+   10bba:	0134c503          	lbu	a0,19(s1)
+   10bbe:	18050663          	beqz	a0,10d4a <FH_DU+0x39c>
+   10bc2:	00d4c503          	lbu	a0,13(s1)
+   10bc6:	18050a63          	beqz	a0,10d5a <FH_DU+0x3ac>
+   10bca:	019485a3          	sb	s9,11(s1)
+   10bce:	9aa1c583          	lbu	a1,-1622(gp) # 12662 <FH_DU__S_FH_TMBFZUCAN>
+   10bd2:	9ab1c603          	lbu	a2,-1621(gp) # 12663 <FH_DU__S_FH_TMBFZUCAN_old>
+   10bd6:	9ac1c503          	lbu	a0,-1620(gp) # 12664 <FH_DU__DOOR_ID>
+   10bda:	019488a3          	sb	s9,17(s1)
+   10bde:	01948a23          	sb	s9,20(s1)
+   10be2:	01948723          	sb	s9,14(s1)
+   10be6:	00c58f63          	beq	a1,a2,10c04 <FH_DU+0x256>
+   10bea:	ed09                	bnez	a0,10c04 <FH_DU+0x256>
+   10bec:	9ab186a3          	sb	a1,-1619(gp) # 12665 <FH_DU__S_FH_FTZU>
+   10bf0:	9b01c583          	lbu	a1,-1616(gp) # 12668 <FH_DU__S_FH_TMBFAUFCAN>
+   10bf4:	9b11c603          	lbu	a2,-1615(gp) # 12669 <FH_DU__S_FH_TMBFAUFCAN_old>
+   10bf8:	00c58f63          	beq	a1,a2,10c16 <FH_DU+0x268>
+   10bfc:	ed09                	bnez	a0,10c16 <FH_DU+0x268>
+   10bfe:	9ab18923          	sb	a1,-1614(gp) # 1266a <FH_DU__S_FH_FTAUF>
+   10c02:	a01d                	j	10c28 <FH_DU+0x27a>
+   10c04:	9ae1c583          	lbu	a1,-1618(gp) # 12666 <FH_DU__S_FH_TMBFZUDISC>
+   10c08:	9af1c603          	lbu	a2,-1617(gp) # 12667 <FH_DU__S_FH_TMBFZUDISC_old>
+   10c0c:	fec582e3          	beq	a1,a2,10bf0 <FH_DU+0x242>
+   10c10:	d165                	beqz	a0,10bf0 <FH_DU+0x242>
+   10c12:	9ab18523          	sb	a1,-1622(gp) # 12662 <FH_DU__S_FH_TMBFZUCAN>
+   10c16:	9b31c583          	lbu	a1,-1613(gp) # 1266b <FH_DU__S_FH_TMBFAUFDISC>
+   10c1a:	9b41c603          	lbu	a2,-1612(gp) # 1266c <FH_DU__S_FH_TMBFAUFDISC_old>
+   10c1e:	00c58563          	beq	a1,a2,10c28 <FH_DU+0x27a>
+   10c22:	c119                	beqz	a0,10c28 <FH_DU+0x27a>
+   10c24:	9ab18823          	sb	a1,-1616(gp) # 12668 <FH_DU__S_FH_TMBFAUFCAN>
+   10c28:	00c4c503          	lbu	a0,12(s1)
+   10c2c:	00f4c583          	lbu	a1,15(s1)
+   10c30:	0124c603          	lbu	a2,18(s1)
+   10c34:	0154c683          	lbu	a3,21(s1)
+   10c38:	00a48523          	sb	a0,10(s1)
+   10c3c:	00b486a3          	sb	a1,13(s1)
+   10c40:	00c48823          	sb	a2,16(s1)
+   10c44:	00d489a3          	sb	a3,19(s1)
+   10c48:	9b51c503          	lbu	a0,-1611(gp) # 1266d <FH_DU__S_FH_AUFDISC>
+   10c4c:	9b21c583          	lbu	a1,-1614(gp) # 1266a <FH_DU__S_FH_FTAUF>
+   10c50:	9b61c603          	lbu	a2,-1610(gp) # 1266e <FH_DU__S_FH_ZUDISC>
+   10c54:	9ad1c683          	lbu	a3,-1619(gp) # 12665 <FH_DU__S_FH_FTZU>
+   10c58:	96a187a3          	sb	a0,-1681(gp) # 12627 <FH_TUERMODUL__SFHA_MEC>
+   10c5c:	96b18423          	sb	a1,-1688(gp) # 12620 <FH_TUERMODUL__SFHA_ZENTRAL>
+   10c60:	96c18823          	sb	a2,-1680(gp) # 12628 <FH_TUERMODUL__SFHZ_MEC>
+   10c64:	96d184a3          	sb	a3,-1687(gp) # 12621 <FH_TUERMODUL__SFHZ_ZENTRAL>
+   10c68:	da4ff0ef          	jal	1020c <generic_KINDERSICHERUNG_CTRL>
+   10c6c:	9831c503          	lbu	a0,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   10c70:	97e1c583          	lbu	a1,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   10c74:	9901a603          	lw	a2,-1648(gp) # 12648 <FH_TUERMODUL__I_EIN>
+   10c78:	98d1c683          	lbu	a3,-1651(gp) # 12645 <FH_TUERMODUL__EKS_LEISTE_AKTIV>
+   10c7c:	9aa18423          	sb	a0,-1624(gp) # 12660 <FH_DU__MFHA>
+   10c80:	9ab18123          	sb	a1,-1630(gp) # 1265a <FH_DU__MFHZ>
+   10c84:	9ac1ac23          	sw	a2,-1608(gp) # 12670 <FH_DU__I_EIN>
+   10c88:	9ad18e23          	sb	a3,-1604(gp) # 12674 <FH_DU__EKS_LEISTE_AKTIV>
+   10c8c:	9841a503          	lw	a0,-1660(gp) # 1263c <FH_TUERMODUL__POSITION>
+   10c90:	9c41c583          	lbu	a1,-1596(gp) # 1267c <FH_TUERMODUL__FT>
+   10c94:	96f1c603          	lbu	a2,-1681(gp) # 12627 <FH_TUERMODUL__SFHA_MEC>
+   10c98:	9681c683          	lbu	a3,-1688(gp) # 12620 <FH_TUERMODUL__SFHA_ZENTRAL>
+   10c9c:	9ca1a023          	sw	a0,-1600(gp) # 12678 <FH_DU__POSITION>
+   10ca0:	9cb182a3          	sb	a1,-1595(gp) # 1267d <FH_DU__FT>
+   10ca4:	9ac18aa3          	sb	a2,-1611(gp) # 1266d <FH_DU__S_FH_AUFDISC>
+   10ca8:	9ad18923          	sb	a3,-1614(gp) # 1266a <FH_DU__S_FH_FTAUF>
+   10cac:	9701c503          	lbu	a0,-1680(gp) # 12628 <FH_TUERMODUL__SFHZ_MEC>
+   10cb0:	9691c583          	lbu	a1,-1687(gp) # 12621 <FH_TUERMODUL__SFHZ_ZENTRAL>
+   10cb4:	9731c603          	lbu	a2,-1677(gp) # 1262b <FH_TUERMODUL__KL_50>
+   10cb8:	97c1c683          	lbu	a3,-1668(gp) # 12634 <FH_TUERMODUL__BLOCK>
+   10cbc:	9aa18b23          	sb	a0,-1610(gp) # 1266e <FH_DU__S_FH_ZUDISC>
+   10cc0:	9ab186a3          	sb	a1,-1619(gp) # 12665 <FH_DU__S_FH_FTZU>
+   10cc4:	9cc18323          	sb	a2,-1594(gp) # 1267e <FH_DU__KL_50>
+   10cc8:	9cd183a3          	sb	a3,-1593(gp) # 1267f <FH_DU__BLOCK>
+   10ccc:	f0cff0ef          	jal	103d8 <generic_FH_TUERMODUL_CTRL>
+   10cd0:	9831c383          	lbu	t2,-1661(gp) # 1263b <FH_TUERMODUL__MFHA>
+   10cd4:	97e1ce83          	lbu	t4,-1666(gp) # 12636 <FH_TUERMODUL__MFHZ>
+   10cd8:	9901af03          	lw	t5,-1648(gp) # 12648 <FH_TUERMODUL__I_EIN>
+   10cdc:	98d1c683          	lbu	a3,-1651(gp) # 12645 <FH_TUERMODUL__EKS_LEISTE_AKTIV>
+   10ce0:	9841a703          	lw	a4,-1660(gp) # 1263c <FH_TUERMODUL__POSITION>
+   10ce4:	9c41c783          	lbu	a5,-1596(gp) # 1267c <FH_TUERMODUL__FT>
+   10ce8:	96f1cf83          	lbu	t6,-1681(gp) # 12627 <FH_TUERMODUL__SFHA_MEC>
+   10cec:	9681c803          	lbu	a6,-1688(gp) # 12620 <FH_TUERMODUL__SFHA_ZENTRAL>
+   10cf0:	9701c883          	lbu	a7,-1680(gp) # 12628 <FH_TUERMODUL__SFHZ_MEC>
+   10cf4:	9691c283          	lbu	t0,-1687(gp) # 12621 <FH_TUERMODUL__SFHZ_ZENTRAL>
+   10cf8:	9731c303          	lbu	t1,-1677(gp) # 1262b <FH_TUERMODUL__KL_50>
+   10cfc:	0104c583          	lbu	a1,16(s1)
+   10d00:	97c1c503          	lbu	a0,-1668(gp) # 12634 <FH_TUERMODUL__BLOCK>
+   10d04:	4c85                	li	s9,1
+   10d06:	cc058fe3          	beqz	a1,109e4 <FH_DU+0x36>
+   10d0a:	9651c583          	lbu	a1,-1691(gp) # 1261d <EINKLEMMSCHUTZ_CTRL_EINKLEMMSCHUTZ_CTRL_next_state>
+   10d0e:	4609                	li	a2,2
+   10d10:	06c58563          	beq	a1,a2,10d7a <FH_DU+0x3cc>
+   10d14:	cd9593e3          	bne	a1,s9,109da <FH_DU+0x2c>
+   10d18:	cc0686e3          	beqz	a3,109e4 <FH_DU+0x36>
+   10d1c:	98e1c583          	lbu	a1,-1650(gp) # 12646 <FH_TUERMODUL__EKS_LEISTE_AKTIV_old>
+   10d20:	cc0592e3          	bnez	a1,109e4 <FH_DU+0x36>
+   10d24:	97f1c583          	lbu	a1,-1665(gp) # 12637 <FH_TUERMODUL__SFHZ>
+   10d28:	c589                	beqz	a1,10d32 <FH_DU+0x384>
+   10d2a:	9801c583          	lbu	a1,-1664(gp) # 12638 <FH_TUERMODUL__SFHA>
+   10d2e:	ca059be3          	bnez	a1,109e4 <FH_DU+0x36>
+   10d32:	96018523          	sb	zero,-1686(gp) # 12622 <stable>
+   10d36:	01948c23          	sb	s9,24(s1)
+   10d3a:	4e09                	li	t3,2
+   10d3c:	b155                	j	109e0 <FH_DU+0x32>
+   10d3e:	979182a3          	sb	s9,-1691(gp) # 1261d <EINKLEMMSCHUTZ_CTRL_EINKLEMMSCHUTZ_CTRL_next_state>
+   10d42:	0134c503          	lbu	a0,19(s1)
+   10d46:	e6051ee3          	bnez	a0,10bc2 <FH_DU+0x214>
+   10d4a:	a0018823          	sb	zero,-1520(gp) # 126c8 <Bitlist>
+   10d4e:	979183a3          	sb	s9,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   10d52:	00d4c503          	lbu	a0,13(s1)
+   10d56:	e6051ae3          	bnez	a0,10bca <FH_DU+0x21c>
+   10d5a:	00048223          	sb	zero,4(s1)
+   10d5e:	00048323          	sb	zero,6(s1)
+   10d62:	4589                	li	a1,2
+   10d64:	94b18e23          	sb	a1,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   10d68:	9601aa23          	sw	zero,-1676(gp) # 1262c <FH_TUERMODUL_CTRL__N>
+   10d6c:	95918ea3          	sb	s9,-1699(gp) # 12615 <A_FH_TUERMODUL_CTRL_next_state>
+   10d70:	019482a3          	sb	s9,5(s1)
+   10d74:	95918f23          	sb	s9,-1698(gp) # 12616 <WIEDERHOLSPERRE_FH_TUERMODUL_CTRL_next_state>
+   10d78:	bd89                	j	10bca <FH_DU+0x21c>
+   10d7a:	00048c23          	sb	zero,24(s1)
+   10d7e:	c60693e3          	bnez	a3,109e4 <FH_DU+0x36>
+   10d82:	98e1c583          	lbu	a1,-1650(gp) # 12646 <FH_TUERMODUL__EKS_LEISTE_AKTIV_old>
+   10d86:	c4059ae3          	bnez	a1,109da <FH_DU+0x2c>
+   10d8a:	b9a9                	j	109e4 <FH_DU+0x36>
+   10d8c:	9a81c503          	lbu	a0,-1624(gp) # 12660 <FH_DU__MFHA>
+   10d90:	e00509e3          	beqz	a0,10ba2 <FH_DU+0x1f4>
+   10d94:	9a91c503          	lbu	a0,-1623(gp) # 12661 <FH_DU__MFHA_old>
+   10d98:	e00515e3          	bnez	a0,10ba2 <FH_DU+0x1f4>
+   10d9c:	458d                	li	a1,3
+   10d9e:	06400513          	li	a0,100
+   10da2:	bbd5                	j	10b96 <FH_DU+0x1e8>
+   10da4:	50f2                	lw	ra,60(sp)
+   10da6:	5462                	lw	s0,56(sp)
+   10da8:	54d2                	lw	s1,52(sp)
+   10daa:	5942                	lw	s2,48(sp)
+   10dac:	59b2                	lw	s3,44(sp)
+   10dae:	5a22                	lw	s4,40(sp)
+   10db0:	5a92                	lw	s5,36(sp)
+   10db2:	5b02                	lw	s6,32(sp)
+   10db4:	4bf2                	lw	s7,28(sp)
+   10db6:	4c62                	lw	s8,24(sp)
+   10db8:	4cd2                	lw	s9,20(sp)
+   10dba:	4d42                	lw	s10,16(sp)
+   10dbc:	4db2                	lw	s11,12(sp)
+   10dbe:	6121                	addi	sp,sp,64
+   10dc0:	8082                	ret
+
+00010dc2 <warm_caches>:
+   10dc2:	85aa                	mv	a1,a0
+   10dc4:	4505                	li	a0,1
+   10dc6:	a009                	j	10dc8 <benchmark_body>
+
+00010dc8 <benchmark_body>:
+   10dc8:	7139                	addi	sp,sp,-64
+   10dca:	de06                	sw	ra,60(sp)
+   10dcc:	dc22                	sw	s0,56(sp)
+   10dce:	da26                	sw	s1,52(sp)
+   10dd0:	d84a                	sw	s2,48(sp)
+   10dd2:	d64e                	sw	s3,44(sp)
+   10dd4:	d452                	sw	s4,40(sp)
+   10dd6:	d256                	sw	s5,36(sp)
+   10dd8:	d05a                	sw	s6,32(sp)
+   10dda:	ce5e                	sw	s7,28(sp)
+   10ddc:	cc62                	sw	s8,24(sp)
+   10dde:	ca66                	sw	s9,20(sp)
+   10de0:	c86a                	sw	s10,16(sp)
+   10de2:	c66e                	sw	s11,12(sp)
+   10de4:	c22e                	sw	a1,4(sp)
+   10de6:	c02a                	sw	a0,0(sp)
+   10de8:	c141                	beqz	a0,10e68 <benchmark_body+0xa0>
+   10dea:	4581                	li	a1,0
+   10dec:	a1018493          	addi	s1,gp,-1520 # 126c8 <Bitlist>
+   10df0:	a031                	j	10dfc <benchmark_body+0x34>
+   10df2:	45a2                	lw	a1,8(sp)
+   10df4:	0585                	addi	a1,a1,1
+   10df6:	4502                	lw	a0,0(sp)
+   10df8:	06a58863          	beq	a1,a0,10e68 <benchmark_body+0xa0>
+   10dfc:	c42e                	sw	a1,8(sp)
+   10dfe:	4512                	lw	a0,4(sp)
+   10e00:	892a                	mv	s2,a0
+   10e02:	d965                	beqz	a0,10df2 <benchmark_body+0x2a>
+   10e04:	04000613          	li	a2,64
+   10e08:	8526                	mv	a0,s1
+   10e0a:	4581                	li	a1,0
+   10e0c:	2ac5                	jal	10ffc <memset>
+   10e0e:	9401aa23          	sw	zero,-1708(gp) # 1260c <tm_entered_EINSCHALTSTROM_MESSEN_BLOCK_ERKENNUNG_CTRLch_BLOCK_ERKENNUNG_CTRL__N_copy>
+   10e12:	9201a623          	sw	zero,-1748(gp) # 125e4 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRLexited_BEREIT_FH_TUERMODUL_CTRL>
+   10e16:	9201a423          	sw	zero,-1752(gp) # 125e0 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRL>
+   10e1a:	94018c23          	sb	zero,-1704(gp) # 12610 <NICHT_INITIALISIERT_NICHT_INITIALISIERT_next_state>
+   10e1e:	94018ca3          	sb	zero,-1703(gp) # 12611 <ZENTRAL_KINDERSICHERUNG_CTRL_next_state>
+   10e22:	94018d23          	sb	zero,-1702(gp) # 12612 <MEC_KINDERSICHERUNG_CTRL_next_state>
+   10e26:	94018da3          	sb	zero,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   10e2a:	94018e23          	sb	zero,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   10e2e:	94018ea3          	sb	zero,-1699(gp) # 12615 <A_FH_TUERMODUL_CTRL_next_state>
+   10e32:	94018f23          	sb	zero,-1698(gp) # 12616 <WIEDERHOLSPERRE_FH_TUERMODUL_CTRL_next_state>
+   10e36:	94018fa3          	sb	zero,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   10e3a:	96018023          	sb	zero,-1696(gp) # 12618 <TIPP_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10e3e:	960180a3          	sb	zero,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10e42:	96018123          	sb	zero,-1694(gp) # 1261a <OEFFNEN_FH_TUERMODUL_CTRL_next_state>
+   10e46:	960181a3          	sb	zero,-1693(gp) # 1261b <SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10e4a:	96018223          	sb	zero,-1692(gp) # 1261c <FH_STEUERUNG_DUMMY_FH_STEUERUNG_DUMMY_next_state>
+   10e4e:	960182a3          	sb	zero,-1691(gp) # 1261d <EINKLEMMSCHUTZ_CTRL_EINKLEMMSCHUTZ_CTRL_next_state>
+   10e52:	96018323          	sb	zero,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   10e56:	960183a3          	sb	zero,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   10e5a:	b26ff0ef          	jal	10180 <interface>
+   10e5e:	3e81                	jal	109ae <FH_DU>
+   10e60:	197d                	addi	s2,s2,-1
+   10e62:	fa0911e3          	bnez	s2,10e04 <benchmark_body+0x3c>
+   10e66:	b771                	j	10df2 <benchmark_body+0x2a>
+   10e68:	50f2                	lw	ra,60(sp)
+   10e6a:	5462                	lw	s0,56(sp)
+   10e6c:	54d2                	lw	s1,52(sp)
+   10e6e:	5942                	lw	s2,48(sp)
+   10e70:	59b2                	lw	s3,44(sp)
+   10e72:	5a22                	lw	s4,40(sp)
+   10e74:	5a92                	lw	s5,36(sp)
+   10e76:	5b02                	lw	s6,32(sp)
+   10e78:	4bf2                	lw	s7,28(sp)
+   10e7a:	4c62                	lw	s8,24(sp)
+   10e7c:	4cd2                	lw	s9,20(sp)
+   10e7e:	4d42                	lw	s10,16(sp)
+   10e80:	4db2                	lw	s11,12(sp)
+   10e82:	6121                	addi	sp,sp,64
+   10e84:	8082                	ret
+
+00010e86 <benchmark>:
+   10e86:	1141                	addi	sp,sp,-16
+   10e88:	c606                	sw	ra,12(sp)
+   10e8a:	6505                	lui	a0,0x1
+   10e8c:	d0250513          	addi	a0,a0,-766 # d02 <$d.11+0x28a>
+   10e90:	4585                	li	a1,1
+   10e92:	3f1d                	jal	10dc8 <benchmark_body>
+   10e94:	4501                	li	a0,0
+   10e96:	40b2                	lw	ra,12(sp)
+   10e98:	0141                	addi	sp,sp,16
+   10e9a:	8082                	ret
+
+00010e9c <initialise_benchmark>:
+   10e9c:	8082                	ret
+
+00010e9e <verify_benchmark>:
+   10e9e:	715d                	addi	sp,sp,-80
+   10ea0:	c686                	sw	ra,76(sp)
+   10ea2:	c4a2                	sw	s0,72(sp)
+   10ea4:	c2a6                	sw	s1,68(sp)
+   10ea6:	0040                	addi	s0,sp,4
+   10ea8:	0048                	addi	a0,sp,4
+   10eaa:	04000613          	li	a2,64
+   10eae:	04000493          	li	s1,64
+   10eb2:	4581                	li	a1,0
+   10eb4:	22a1                	jal	10ffc <memset>
+   10eb6:	4505                	li	a0,1
+   10eb8:	00a104a3          	sb	a0,9(sp)
+   10ebc:	a1018513          	addi	a0,gp,-1520 # 126c8 <Bitlist>
+   10ec0:	00054583          	lbu	a1,0(a0)
+   10ec4:	00044603          	lbu	a2,0(s0)
+   10ec8:	08c59f63          	bne	a1,a2,10f66 <verify_benchmark+0xc8>
+   10ecc:	14fd                	addi	s1,s1,-1
+   10ece:	0405                	addi	s0,s0,1
+   10ed0:	0505                	addi	a0,a0,1
+   10ed2:	f4fd                	bnez	s1,10ec0 <verify_benchmark+0x22>
+   10ed4:	9541a503          	lw	a0,-1708(gp) # 1260c <tm_entered_EINSCHALTSTROM_MESSEN_BLOCK_ERKENNUNG_CTRLch_BLOCK_ERKENNUNG_CTRL__N_copy>
+   10ed8:	92c1a583          	lw	a1,-1748(gp) # 125e4 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRLexited_BEREIT_FH_TUERMODUL_CTRL>
+   10edc:	8d4d                	or	a0,a0,a1
+   10ede:	9281a583          	lw	a1,-1752(gp) # 125e0 <tm_entered_WIEDERHOLSPERRE_FH_TUERMODUL_CTRL>
+   10ee2:	9581c603          	lbu	a2,-1704(gp) # 12610 <NICHT_INITIALISIERT_NICHT_INITIALISIERT_next_state>
+   10ee6:	9591c683          	lbu	a3,-1703(gp) # 12611 <ZENTRAL_KINDERSICHERUNG_CTRL_next_state>
+   10eea:	95a1c703          	lbu	a4,-1702(gp) # 12612 <MEC_KINDERSICHERUNG_CTRL_next_state>
+   10eee:	95b1c783          	lbu	a5,-1701(gp) # 12613 <KINDERSICHERUNG_CTRL_KINDERSICHERUNG_CTRL_next_state>
+   10ef2:	8dd1                	or	a1,a1,a2
+   10ef4:	8d4d                	or	a0,a0,a1
+   10ef6:	8ed9                	or	a3,a3,a4
+   10ef8:	0037c593          	xori	a1,a5,3
+   10efc:	8dd5                	or	a1,a1,a3
+   10efe:	8d4d                	or	a0,a0,a1
+   10f00:	95c1c583          	lbu	a1,-1700(gp) # 12614 <B_FH_TUERMODUL_CTRL_next_state>
+   10f04:	95d1c603          	lbu	a2,-1699(gp) # 12615 <A_FH_TUERMODUL_CTRL_next_state>
+   10f08:	95e1c683          	lbu	a3,-1698(gp) # 12616 <WIEDERHOLSPERRE_FH_TUERMODUL_CTRL_next_state>
+   10f0c:	0025c593          	xori	a1,a1,2
+   10f10:	00164613          	xori	a2,a2,1
+   10f14:	8dd1                	or	a1,a1,a2
+   10f16:	0016c613          	xori	a2,a3,1
+   10f1a:	95f1c683          	lbu	a3,-1697(gp) # 12617 <INITIALISIERT_FH_TUERMODUL_CTRL_next_state>
+   10f1e:	9601c703          	lbu	a4,-1696(gp) # 12618 <TIPP_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10f22:	9611c783          	lbu	a5,-1695(gp) # 12619 <MANUELL_SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10f26:	8dd1                	or	a1,a1,a2
+   10f28:	8d4d                	or	a0,a0,a1
+   10f2a:	8ed9                	or	a3,a3,a4
+   10f2c:	8edd                	or	a3,a3,a5
+   10f2e:	9621c583          	lbu	a1,-1694(gp) # 1261a <OEFFNEN_FH_TUERMODUL_CTRL_next_state>
+   10f32:	9631c603          	lbu	a2,-1693(gp) # 1261b <SCHLIESSEN_FH_TUERMODUL_CTRL_next_state>
+   10f36:	9641c703          	lbu	a4,-1692(gp) # 1261c <FH_STEUERUNG_DUMMY_FH_STEUERUNG_DUMMY_next_state>
+   10f3a:	8dd5                	or	a1,a1,a3
+   10f3c:	8dd1                	or	a1,a1,a2
+   10f3e:	8d4d                	or	a0,a0,a1
+   10f40:	00274593          	xori	a1,a4,2
+   10f44:	9651c603          	lbu	a2,-1691(gp) # 1261d <EINKLEMMSCHUTZ_CTRL_EINKLEMMSCHUTZ_CTRL_next_state>
+   10f48:	9661c683          	lbu	a3,-1690(gp) # 1261e <BEWEGUNG_BLOCK_ERKENNUNG_CTRL_next_state>
+   10f4c:	9671c703          	lbu	a4,-1689(gp) # 1261f <BLOCK_ERKENNUNG_CTRL_BLOCK_ERKENNUNG_CTRL_next_state>
+   10f50:	00164613          	xori	a2,a2,1
+   10f54:	8dd1                	or	a1,a1,a2
+   10f56:	8dd5                	or	a1,a1,a3
+   10f58:	00174613          	xori	a2,a4,1
+   10f5c:	8dd1                	or	a1,a1,a2
+   10f5e:	8d4d                	or	a0,a0,a1
+   10f60:	00153513          	seqz	a0,a0
+   10f64:	a011                	j	10f68 <verify_benchmark+0xca>
+   10f66:	4501                	li	a0,0
+   10f68:	40b6                	lw	ra,76(sp)
+   10f6a:	4426                	lw	s0,72(sp)
+   10f6c:	4496                	lw	s1,68(sp)
+   10f6e:	6161                	addi	sp,sp,80
+   10f70:	8082                	ret
+
+00010f72 <main>:
+   10f72:	1141                	addi	sp,sp,-16
+   10f74:	c606                	sw	ra,12(sp)
+   10f76:	2839                	jal	10f94 <initialise_board>
+   10f78:	3715                	jal	10e9c <initialise_benchmark>
+   10f7a:	4505                	li	a0,1
+   10f7c:	3599                	jal	10dc2 <warm_caches>
+   10f7e:	2821                	jal	10f96 <start_trigger>
+   10f80:	3719                	jal	10e86 <benchmark>
+   10f82:	c42a                	sw	a0,8(sp)
+   10f84:	2811                	jal	10f98 <stop_trigger>
+   10f86:	4522                	lw	a0,8(sp)
+   10f88:	3f19                	jal	10e9e <verify_benchmark>
+   10f8a:	00153513          	seqz	a0,a0
+   10f8e:	40b2                	lw	ra,12(sp)
+   10f90:	0141                	addi	sp,sp,16
+   10f92:	8082                	ret
+
+00010f94 <initialise_board>:
+   10f94:	8082                	ret
+
+00010f96 <start_trigger>:
+   10f96:	8082                	ret
+
+00010f98 <stop_trigger>:
+   10f98:	8082                	ret
+
+00010f9a <__libc_init_array>:
+   10f9a:	1141                	addi	sp,sp,-16
+   10f9c:	c422                	sw	s0,8(sp)
+   10f9e:	c04a                	sw	s2,0(sp)
+   10fa0:	6449                	lui	s0,0x12
+   10fa2:	6949                	lui	s2,0x12
+   10fa4:	c606                	sw	ra,12(sp)
+   10fa6:	c226                	sw	s1,4(sp)
+   10fa8:	4ac90913          	addi	s2,s2,1196 # 124ac <__init_array_start>
+   10fac:	4ac40413          	addi	s0,s0,1196 # 124ac <__init_array_start>
+   10fb0:	00890d63          	beq	s2,s0,10fca <__libc_init_array+0x30>
+   10fb4:	40890933          	sub	s2,s2,s0
+   10fb8:	40295913          	srai	s2,s2,0x2
+   10fbc:	4481                	li	s1,0
+   10fbe:	401c                	lw	a5,0(s0)
+   10fc0:	0485                	addi	s1,s1,1
+   10fc2:	0411                	addi	s0,s0,4
+   10fc4:	9782                	jalr	a5
+   10fc6:	ff24ece3          	bltu	s1,s2,10fbe <__libc_init_array+0x24>
+   10fca:	6949                	lui	s2,0x12
+   10fcc:	6449                	lui	s0,0x12
+   10fce:	4b490913          	addi	s2,s2,1204 # 124b4 <__do_global_dtors_aux_fini_array_entry>
+   10fd2:	4ac40413          	addi	s0,s0,1196 # 124ac <__init_array_start>
+   10fd6:	00890d63          	beq	s2,s0,10ff0 <__libc_init_array+0x56>
+   10fda:	40890933          	sub	s2,s2,s0
+   10fde:	40295913          	srai	s2,s2,0x2
+   10fe2:	4481                	li	s1,0
+   10fe4:	401c                	lw	a5,0(s0)
+   10fe6:	0485                	addi	s1,s1,1
+   10fe8:	0411                	addi	s0,s0,4
+   10fea:	9782                	jalr	a5
+   10fec:	ff24ece3          	bltu	s1,s2,10fe4 <__libc_init_array+0x4a>
+   10ff0:	40b2                	lw	ra,12(sp)
+   10ff2:	4422                	lw	s0,8(sp)
+   10ff4:	4492                	lw	s1,4(sp)
+   10ff6:	4902                	lw	s2,0(sp)
+   10ff8:	0141                	addi	sp,sp,16
+   10ffa:	8082                	ret
+
+00010ffc <memset>:
+   10ffc:	47fd                	li	a5,31
+   10ffe:	86aa                	mv	a3,a0
+   11000:	0ec7fa63          	bgeu	a5,a2,110f4 <memset+0xf8>
+   11004:	0036f713          	andi	a4,a3,3
+   11008:	cf19                	beqz	a4,11026 <memset+0x2a>
+   1100a:	00000297          	auipc	t0,0x0
+   1100e:	00271313          	slli	t1,a4,0x2
+   11012:	929a                	add	t0,t0,t1
+   11014:	8306                	mv	t1,ra
+   11016:	166280e7          	jalr	358(t0) # 11170 <memset+0x174>
+   1101a:	809a                	mv	ra,t1
+   1101c:	1771                	addi	a4,a4,-4
+   1101e:	963a                	add	a2,a2,a4
+   11020:	8e99                	sub	a3,a3,a4
+   11022:	0cc7f963          	bgeu	a5,a2,110f4 <memset+0xf8>
+   11026:	e199                	bnez	a1,1102c <memset+0x30>
+   11028:	a821                	j	11040 <memset+0x44>
+   1102a:	0001                	nop
+   1102c:	0ff5f593          	zext.b	a1,a1
+   11030:	00859293          	slli	t0,a1,0x8
+   11034:	0055e5b3          	or	a1,a1,t0
+   11038:	01059293          	slli	t0,a1,0x10
+   1103c:	0055e5b3          	or	a1,a1,t0
+   11040:	ffc67293          	andi	t0,a2,-4
+   11044:	00568333          	add	t1,a3,t0
+   11048:	07c2f293          	andi	t0,t0,124
+   1104c:	00028e63          	beqz	t0,11068 <memset+0x6c>
+   11050:	405002b3          	neg	t0,t0
+   11054:	08028293          	addi	t0,t0,128
+   11058:	405686b3          	sub	a3,a3,t0
+   1105c:	00000397          	auipc	t2,0x0
+   11060:	9396                	add	t2,t2,t0
+   11062:	00c38067          	jr	12(t2) # 11068 <memset+0x6c>
+   11066:	0001                	nop
+   11068:	00b6a023          	sw	a1,0(a3)
+   1106c:	00b6a223          	sw	a1,4(a3)
+   11070:	00b6a423          	sw	a1,8(a3)
+   11074:	00b6a623          	sw	a1,12(a3)
+   11078:	00b6a823          	sw	a1,16(a3)
+   1107c:	00b6aa23          	sw	a1,20(a3)
+   11080:	00b6ac23          	sw	a1,24(a3)
+   11084:	00b6ae23          	sw	a1,28(a3)
+   11088:	02b6a023          	sw	a1,32(a3)
+   1108c:	02b6a223          	sw	a1,36(a3)
+   11090:	02b6a423          	sw	a1,40(a3)
+   11094:	02b6a623          	sw	a1,44(a3)
+   11098:	02b6a823          	sw	a1,48(a3)
+   1109c:	02b6aa23          	sw	a1,52(a3)
+   110a0:	02b6ac23          	sw	a1,56(a3)
+   110a4:	02b6ae23          	sw	a1,60(a3)
+   110a8:	04b6a023          	sw	a1,64(a3)
+   110ac:	04b6a223          	sw	a1,68(a3)
+   110b0:	04b6a423          	sw	a1,72(a3)
+   110b4:	04b6a623          	sw	a1,76(a3)
+   110b8:	04b6a823          	sw	a1,80(a3)
+   110bc:	04b6aa23          	sw	a1,84(a3)
+   110c0:	04b6ac23          	sw	a1,88(a3)
+   110c4:	04b6ae23          	sw	a1,92(a3)
+   110c8:	06b6a023          	sw	a1,96(a3)
+   110cc:	06b6a223          	sw	a1,100(a3)
+   110d0:	06b6a423          	sw	a1,104(a3)
+   110d4:	06b6a623          	sw	a1,108(a3)
+   110d8:	06b6a823          	sw	a1,112(a3)
+   110dc:	06b6aa23          	sw	a1,116(a3)
+   110e0:	06b6ac23          	sw	a1,120(a3)
+   110e4:	06b6ae23          	sw	a1,124(a3)
+   110e8:	08068693          	addi	a3,a3,128
+   110ec:	f666eee3          	bltu	a3,t1,11068 <memset+0x6c>
+   110f0:	8a0d                	andi	a2,a2,3
+   110f2:	c659                	beqz	a2,11180 <memset+0x184>
+   110f4:	00000297          	auipc	t0,0x0
+   110f8:	40c78633          	sub	a2,a5,a2
+   110fc:	060a                	slli	a2,a2,0x2
+   110fe:	92b2                	add	t0,t0,a2
+   11100:	01028067          	jr	16(t0) # 11104 <memset+0x108>
+   11104:	00b68f23          	sb	a1,30(a3)
+   11108:	00b68ea3          	sb	a1,29(a3)
+   1110c:	00b68e23          	sb	a1,28(a3)
+   11110:	00b68da3          	sb	a1,27(a3)
+   11114:	00b68d23          	sb	a1,26(a3)
+   11118:	00b68ca3          	sb	a1,25(a3)
+   1111c:	00b68c23          	sb	a1,24(a3)
+   11120:	00b68ba3          	sb	a1,23(a3)
+   11124:	00b68b23          	sb	a1,22(a3)
+   11128:	00b68aa3          	sb	a1,21(a3)
+   1112c:	00b68a23          	sb	a1,20(a3)
+   11130:	00b689a3          	sb	a1,19(a3)
+   11134:	00b68923          	sb	a1,18(a3)
+   11138:	00b688a3          	sb	a1,17(a3)
+   1113c:	00b68823          	sb	a1,16(a3)
+   11140:	00b687a3          	sb	a1,15(a3)
+   11144:	00b68723          	sb	a1,14(a3)
+   11148:	00b686a3          	sb	a1,13(a3)
+   1114c:	00b68623          	sb	a1,12(a3)
+   11150:	00b685a3          	sb	a1,11(a3)
+   11154:	00b68523          	sb	a1,10(a3)
+   11158:	00b684a3          	sb	a1,9(a3)
+   1115c:	00b68423          	sb	a1,8(a3)
+   11160:	00b683a3          	sb	a1,7(a3)
+   11164:	00b68323          	sb	a1,6(a3)
+   11168:	00b682a3          	sb	a1,5(a3)
+   1116c:	00b68223          	sb	a1,4(a3)
+   11170:	00b681a3          	sb	a1,3(a3)
+   11174:	00b68123          	sb	a1,2(a3)
+   11178:	00b680a3          	sb	a1,1(a3)
+   1117c:	00b68023          	sb	a1,0(a3)
+   11180:	8082                	ret
+
+00011182 <__call_exitprocs>:
+   11182:	7179                	addi	sp,sp,-48
+   11184:	cc52                	sw	s4,24(sp)
+   11186:	d04a                	sw	s2,32(sp)
+   11188:	9f01a903          	lw	s2,-1552(gp) # 126a8 <__atexit>
+   1118c:	d606                	sw	ra,44(sp)
+   1118e:	06090c63          	beqz	s2,11206 <__call_exitprocs+0x84>
+   11192:	ce4e                	sw	s3,28(sp)
+   11194:	ca56                	sw	s5,20(sp)
+   11196:	c85a                	sw	s6,16(sp)
+   11198:	c65e                	sw	s7,12(sp)
+   1119a:	d422                	sw	s0,40(sp)
+   1119c:	d226                	sw	s1,36(sp)
+   1119e:	c462                	sw	s8,8(sp)
+   111a0:	8b2a                	mv	s6,a0
+   111a2:	8bae                	mv	s7,a1
+   111a4:	59fd                	li	s3,-1
+   111a6:	4a85                	li	s5,1
+   111a8:	00492483          	lw	s1,4(s2)
+   111ac:	fff48413          	addi	s0,s1,-1
+   111b0:	04044463          	bltz	s0,111f8 <__call_exitprocs+0x76>
+   111b4:	048a                	slli	s1,s1,0x2
+   111b6:	94ca                	add	s1,s1,s2
+   111b8:	040b9c63          	bnez	s7,11210 <__call_exitprocs+0x8e>
+   111bc:	00492783          	lw	a5,4(s2)
+   111c0:	40d4                	lw	a3,4(s1)
+   111c2:	17fd                	addi	a5,a5,-1
+   111c4:	08878863          	beq	a5,s0,11254 <$d.9+0x18>
+   111c8:	0004a223          	sw	zero,4(s1)
+   111cc:	c295                	beqz	a3,111f0 <__call_exitprocs+0x6e>
+   111ce:	18892783          	lw	a5,392(s2)
+   111d2:	008a9733          	sll	a4,s5,s0
+   111d6:	00492c03          	lw	s8,4(s2)
+   111da:	8ff9                	and	a5,a5,a4
+   111dc:	ebb9                	bnez	a5,11232 <__call_exitprocs+0xb0>
+   111de:	9682                	jalr	a3
+   111e0:	00492703          	lw	a4,4(s2)
+   111e4:	9f01a783          	lw	a5,-1552(gp) # 126a8 <__atexit>
+   111e8:	07871363          	bne	a4,s8,1124e <$d.9+0x12>
+   111ec:	07279163          	bne	a5,s2,1124e <$d.9+0x12>
+   111f0:	147d                	addi	s0,s0,-1
+   111f2:	14f1                	addi	s1,s1,-4
+   111f4:	fd3412e3          	bne	s0,s3,111b8 <__call_exitprocs+0x36>
+   111f8:	5422                	lw	s0,40(sp)
+   111fa:	5492                	lw	s1,36(sp)
+   111fc:	49f2                	lw	s3,28(sp)
+   111fe:	4ad2                	lw	s5,20(sp)
+   11200:	4b42                	lw	s6,16(sp)
+   11202:	4bb2                	lw	s7,12(sp)
+   11204:	4c22                	lw	s8,8(sp)
+   11206:	50b2                	lw	ra,44(sp)
+   11208:	5902                	lw	s2,32(sp)
+   1120a:	4a62                	lw	s4,24(sp)
+   1120c:	6145                	addi	sp,sp,48
+   1120e:	8082                	ret
+   11210:	1044a783          	lw	a5,260(s1)
+   11214:	fff40713          	addi	a4,s0,-1
+   11218:	fafb82e3          	beq	s7,a5,111bc <__call_exitprocs+0x3a>
+   1121c:	1479                	addi	s0,s0,-2
+   1121e:	fd370de3          	beq	a4,s3,111f8 <__call_exitprocs+0x76>
+   11222:	1004a783          	lw	a5,256(s1)
+   11226:	03778a63          	beq	a5,s7,1125a <$d.9+0x1e>
+   1122a:	14e1                	addi	s1,s1,-8
+   1122c:	ff3412e3          	bne	s0,s3,11210 <__call_exitprocs+0x8e>
+   11230:	b7e1                	j	111f8 <__call_exitprocs+0x76>
+   11232:	18c92783          	lw	a5,396(s2)
+   11236:	0844a583          	lw	a1,132(s1)
+   1123a:	8f7d                	and	a4,a4,a5
+   1123c:	e315                	bnez	a4,11260 <$d.9+0x24>
+   1123e:	855a                	mv	a0,s6
+   11240:	9682                	jalr	a3
+   11242:	00492703          	lw	a4,4(s2)
+   11246:	9f01a783          	lw	a5,-1552(gp) # 126a8 <__atexit>
+   1124a:	fb8701e3          	beq	a4,s8,111ec <__call_exitprocs+0x6a>
+   1124e:	d7cd                	beqz	a5,111f8 <__call_exitprocs+0x76>
+   11250:	893e                	mv	s2,a5
+   11252:	bf99                	j	111a8 <__call_exitprocs+0x26>
+   11254:	00892223          	sw	s0,4(s2)
+   11258:	bf95                	j	111cc <__call_exitprocs+0x4a>
+   1125a:	14f1                	addi	s1,s1,-4
+   1125c:	843a                	mv	s0,a4
+   1125e:	bfb9                	j	111bc <__call_exitprocs+0x3a>
+   11260:	852e                	mv	a0,a1
+   11262:	9682                	jalr	a3
+   11264:	bfb5                	j	111e0 <__call_exitprocs+0x5e>
+
+00011266 <atexit>:
+   11266:	85aa                	mv	a1,a0
+   11268:	4681                	li	a3,0
+   1126a:	4601                	li	a2,0
+   1126c:	4501                	li	a0,0
+   1126e:	a81d                	j	112a4 <__register_exitproc>
+
+00011270 <__libc_fini_array>:
+   11270:	1141                	addi	sp,sp,-16
+   11272:	c422                	sw	s0,8(sp)
+   11274:	67c9                	lui	a5,0x12
+   11276:	6449                	lui	s0,0x12
+   11278:	4b878793          	addi	a5,a5,1208 # 124b8 <_impure_data>
+   1127c:	4b440413          	addi	s0,s0,1204 # 124b4 <__do_global_dtors_aux_fini_array_entry>
+   11280:	8f81                	sub	a5,a5,s0
+   11282:	c226                	sw	s1,4(sp)
+   11284:	c606                	sw	ra,12(sp)
+   11286:	4027d493          	srai	s1,a5,0x2
+   1128a:	c881                	beqz	s1,1129a <__libc_fini_array+0x2a>
+   1128c:	1471                	addi	s0,s0,-4
+   1128e:	943e                	add	s0,s0,a5
+   11290:	401c                	lw	a5,0(s0)
+   11292:	14fd                	addi	s1,s1,-1
+   11294:	1471                	addi	s0,s0,-4
+   11296:	9782                	jalr	a5
+   11298:	fce5                	bnez	s1,11290 <__libc_fini_array+0x20>
+   1129a:	40b2                	lw	ra,12(sp)
+   1129c:	4422                	lw	s0,8(sp)
+   1129e:	4492                	lw	s1,4(sp)
+   112a0:	0141                	addi	sp,sp,16
+   112a2:	8082                	ret
+
+000112a4 <__register_exitproc>:
+   112a4:	9f01a783          	lw	a5,-1552(gp) # 126a8 <__atexit>
+   112a8:	c3b1                	beqz	a5,112ec <__register_exitproc+0x48>
+   112aa:	43d8                	lw	a4,4(a5)
+   112ac:	487d                	li	a6,31
+   112ae:	02e84d63          	blt	a6,a4,112e8 <__register_exitproc+0x44>
+   112b2:	00271813          	slli	a6,a4,0x2
+   112b6:	c11d                	beqz	a0,112dc <__register_exitproc+0x38>
+   112b8:	01078333          	add	t1,a5,a6
+   112bc:	08c32423          	sw	a2,136(t1) # 101fe <interface+0x7e>
+   112c0:	1887a883          	lw	a7,392(a5)
+   112c4:	4605                	li	a2,1
+   112c6:	00e61633          	sll	a2,a2,a4
+   112ca:	00c8e8b3          	or	a7,a7,a2
+   112ce:	1917a423          	sw	a7,392(a5)
+   112d2:	10d32423          	sw	a3,264(t1)
+   112d6:	4689                	li	a3,2
+   112d8:	00d50f63          	beq	a0,a3,112f6 <__register_exitproc+0x52>
+   112dc:	0705                	addi	a4,a4,1
+   112de:	c3d8                	sw	a4,4(a5)
+   112e0:	97c2                	add	a5,a5,a6
+   112e2:	c78c                	sw	a1,8(a5)
+   112e4:	4501                	li	a0,0
+   112e6:	8082                	ret
+   112e8:	557d                	li	a0,-1
+   112ea:	8082                	ret
+   112ec:	b8818793          	addi	a5,gp,-1144 # 12840 <__atexit0>
+   112f0:	9ef1a823          	sw	a5,-1552(gp) # 126a8 <__atexit>
+   112f4:	bf5d                	j	112aa <__register_exitproc+0x6>
+   112f6:	18c7a683          	lw	a3,396(a5)
+   112fa:	0705                	addi	a4,a4,1
+   112fc:	c3d8                	sw	a4,4(a5)
+   112fe:	8ed1                	or	a3,a3,a2
+   11300:	18d7a623          	sw	a3,396(a5)
+   11304:	97c2                	add	a5,a5,a6
+   11306:	c78c                	sw	a1,8(a5)
+   11308:	4501                	li	a0,0
+   1130a:	8082                	ret
+
+0001130c <_exit>:
+   1130c:	05d00893          	li	a7,93
+   11310:	00000073          	ecall
+   11314:	00054363          	bltz	a0,1131a <_exit+0xe>
+   11318:	a001                	j	11318 <_exit+0xc>
+   1131a:	1101                	addi	sp,sp,-32
+   1131c:	ce06                	sw	ra,28(sp)
+   1131e:	c62a                	sw	a0,12(sp)
+   11320:	2031                	jal	1132c <__errno>
+   11322:	47b2                	lw	a5,12(sp)
+   11324:	40f007b3          	neg	a5,a5
+   11328:	c11c                	sw	a5,0(a0)
+   1132a:	a001                	j	1132a <_exit+0x1e>
+
+0001132c <__errno>:
+   1132c:	9201a503          	lw	a0,-1760(gp) # 125d8 <_impure_ptr>
+   11330:	8082                	ret

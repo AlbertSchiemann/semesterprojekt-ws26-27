@@ -1,0 +1,38 @@
+`timescale 1ns/1ns
+
+// ersetzt: slli add
+module sglib_combined_k1 (
+  input  [31:0] rs1,
+  input  [31:0] rs2,
+  output [31:0] rd
+);
+  assign rd = (rs1 << (32'h00000002 & 32'd31)) + rs2;
+endmodule
+
+// ersetzt: mulh srai srai sub
+module sglib_combined_k2 (
+  input  [31:0] rs1,
+  input  [31:0] rs2,
+  output [31:0] rd
+);
+  function [31:0] f_mulh; input [31:0] a, b; reg signed [63:0] p; begin p = $signed(a) * $signed(b); f_mulh = p[63:32]; end endfunction
+  assign rd = $unsigned($signed(f_mulh(rs1, rs2)) >>> (32'h00000004 & 32'd31)) - $unsigned($signed(rs1) >>> (32'h0000001f & 32'd31));
+endmodule
+
+// ersetzt: mulhu srli slli add slli sub
+module sglib_combined_k5 (
+  input  [31:0] rs1,
+  input  [31:0] rs2,
+  output [31:0] rd
+);
+  function [31:0] f_mulhu; input [31:0] a, b; reg [63:0] p; begin p = {32'd0, a} * {32'd0, b}; f_mulhu = p[63:32]; end endfunction
+  assign rd = rs1 - ((((f_mulhu(rs1, rs2) >> (32'h00000004 & 32'd31)) << (32'h00000002 & 32'd31)) + (f_mulhu(rs1, rs2) >> (32'h00000004 & 32'd31))) << (32'h00000002 & 32'd31));
+endmodule
+
+// ersetzt: slli srai
+module sglib_combined_k13 (
+  input  [31:0] rs1,
+  output [31:0] rd
+);
+  assign rd = $unsigned($signed((rs1 << (32'h00000010 & 32'd31))) >>> (32'h00000010 & 32'd31));
+endmodule

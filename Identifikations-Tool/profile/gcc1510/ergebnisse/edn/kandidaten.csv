@@ -1,0 +1,17 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,(uint32_t)((int32_t)((rs2 << 1) + rs2) >> 15) + rs1,,4,1,36900,0.011283,1.011411,Addierer/Vergleicher,4,slli add srai add,0x105a0 0x105a4 0x105a6 0x105a8
+k2,1,(uint32_t)((int32_t)((rs1 << 1) + rs1) >> 15),,3,1,24600,0.007522,1.007579,Addierer/Vergleicher,3,slli add srai,0x105a0 0x105a4 0x105a6
+k3,2,rs1 + (uint32_t)((int32_t)rs2 >> k),"15, 16",2,3,24518,0.007497,1.007553,Addierer/Vergleicher + Shifter mit wählbarem k,2,srai add,0x105a6 0x105a8
+k4,2,(uint32_t)((int32_t)(rs1 + rs2) >> 15),,2,3,20500,0.006268,1.006308,Addierer/Vergleicher,2,add srai,0x105a4 0x105a6
+k5,2,(uint32_t)((int32_t)((rs1 + rs2) << 16) >> 16),,3,7,18368,0.005616,1.005648,Addierer/Vergleicher,3,add slli srai,0x1035a 0x1035e 0x10370
+k6,2,(uint32_t)((int32_t)(rs1 << 16) >> 16) * rs2,,3,5,13120,0.004012,1.004028,Multiplizierer,3,slli srai mul,0x1035e 0x10370 0x103c6
+k7,1,(rs1 << 1) + rs1,,2,1,12300,0.003761,1.003775,Addierer/Vergleicher,2,slli add,0x105a0 0x105a4
+k8,1,(uint32_t)((int32_t)(rs1 << 16) >> 16),,2,9,11808,0.003610,1.003624,nur Logik/Verdrahtung,2,slli srai,0x1035e 0x10370
+k9,2,(uint32_t)((int32_t)(uint32_t)((int32_t)(rs1 << 16) >> 16) >> (rs2 & 31)),,3,4,10496,0.003209,1.003220,variabler Shifter,3,slli srai sra,0x103ee 0x103f0 0x103f2
+k10,2,(rs1 + rs2) << 16,,2,7,9184,0.002808,1.002816,Addierer/Vergleicher,2,add slli,0x1035a 0x1035e
+k11,2,(uint32_t)((int32_t)(rs1 * rs2) >> 16),,2,1,8118,0.002482,1.002488,Multiplizierer,2,mul srai,0x10628 0x1062c
+k12,2,(uint32_t)((int32_t)rs1 >> 16) * rs2,,2,5,6560,0.002006,1.002010,Multiplizierer,2,srai mul,0x10370 0x103c6
+k13,2,(uint32_t)((int32_t)(uint32_t)((int32_t)rs1 >> 16) >> (rs2 & 31)),,2,4,5248,0.001605,1.001607,variabler Shifter,2,srai sra,0x103f0 0x103f2
+k14,1,((rs1 + -1) << 16) >> 16,,3,1,2624,0.000802,1.000803,Addierer/Vergleicher,3,addi slli srli,0x103a6 0x103ac 0x103ae
+k15,1,(rs1 + -1) << 16,,2,1,1312,0.000401,1.000401,Addierer/Vergleicher,2,addi slli,0x103a6 0x103ac
+k16,1,(rs1 << 16) >> 16,,2,1,1312,0.000401,1.000401,nur Logik/Verdrahtung,2,slli srli,0x103ac 0x103ae

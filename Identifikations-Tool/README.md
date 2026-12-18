@@ -1,109 +1,71 @@
 # Identifikations-Tool
 
-Findet in RV32-Programmen die Hot Blocks, aus denen später Custom Instructions entstehen sollen.
-Das Tool arbeitet nur auf dem fertigen ELF und seinem Trace. Python, nur Standardbibliothek
-(später Übersetzung nach Rust).
+Führt ein RV32-Programm in Spike aus, findet die Befehlsfolgen, die ein neuer Befehl ersetzen
+sollte, und schreibt sie als Liste und als Verilog. Python, nur Standardbibliothek.
 
 **Neu hier? Zuerst [ANLEITUNG.md](ANLEITUNG.md) lesen.**
 
-## Benutzung
-
 ```bash
 cd ~/Desktop/Semesterprojekt/Identifikations-Tool
-./identifikation.py alles                 # bauen, Trace, Analyse für alle Programme
-./identifikation.py alles aha-mont64      # nur ein Programm (ohne neu zu bauen)
-./identifikation.py analyse crc32         # nur auswerten, Trace ist schon da
-./identifikation.py alles /pfad/zu/x.elf  # eigenes RV32-ELF
+./identifikation.py compiler          # womit wird gebaut?
+./identifikation.py alles crc32       # ausführen, auswerten, Liste und Verilog
+./identifikation.py vergleich         # alle Compiler-Profile nebeneinander
 ```
-
-Anderer Compiler oder andere Flags (nur mit dem GCC-Standard getestet):
-
-```bash
-./identifikation.py alles --cc /pfad/zum/compiler --cflags="-O3 -g ..." --ldflags="..."
-```
-
-`bauen` (auch in `alles` ohne Namen) übersetzt alle Benchmarks neu und überschreibt `programme/`.
-Werkzeugpfade lassen sich mit `RISCV_PRAEFIX`, `RISCV_CC`, `SPIKE`, `PK` ändern (`idtool/konfig.py`).
-Benötigt: RISC-V-GCC und binutils, Spike mit Proxy-Kernel, scons (nur zum Bauen).
-Nur für `arise` zusätzlich: `../extern/ROT/analysis`, `../extern/venv-arise`, `llvm-objdump`.
 
 ## Ordner
 
-| Ordner | Inhalt |
-| --- | --- |
-| `identifikation.py` | Startprogramm |
-| `idtool/` | Python-Module, je Schritt eines |
-| `benchmarks/embench-iot/` | Quelltexte (Kopie, Commit `09c2ed8`) |
-| `programme/` | kompilierte ELF-Dateien, `build_info.txt` |
-| `ergebnisse/<name>/` | Auswertung je Programm |
-| `traces/` | gepackte Spike-Traces |
-| `build/` | Zwischendateien, löschbar |
-| `docs/` | Kandidaten, Übergabe, Protokolle |
+```
+identifikation.py        Startprogramm
+idtool/                  Python-Module
+benchmarks/embench-iot/  Quelltexte (Kopie, Commit 09c2ed8)
+profile/<profil>/        je Compiler-Profil
+    programme/           ELF-Dateien und build_info.txt
+    traces/              gepackte Spike-Traces
+    ergebnisse/<name>/   Auswertung je Programm
+    build/               Zwischendateien (entsteht beim Bauen, löschbar)
+profile/vergleich.csv    alle Profile nebeneinander
+docs/                    Planung und Erklärungen, Übersicht in docs/README.md
+einstellungen.json       gewähltes Profil
+```
+
+Profile: `gcc1610` (Standard), `gcc1510`, `clang18`, jeweils auch mit Endung `zb`.
 
 ## Ablauf
 
-| Schritt | Modul | Was passiert |
+| Schritt | Module | Was passiert |
 | --- | --- | --- |
-| 1 Bauen | `bauen.py` | scons übersetzt Embench |
-| 2 Trace | `trace.py` | `spike -l`; behalten wird, was im Disassembly des Programms steht |
-| 3 Histogramm | `histogramm.py` | Ausführungen je Adresse und je Befehl zählen |
-| 4 Hot Blocks | `hotblocks.py` | Basic Blocks bilden, Gewicht = Ausführungen × Befehle |
-| 5 Bericht | `bericht.py` | CSV-Dateien und `bericht.md` |
-| 6 Kandidaten | `kandidaten.py` mit `rv32.py`, `datenfluss.py`, `lebendig.py`, `muster.py`, `familien.py`, `pruefung.py` | Muster suchen, wählbares `k` bilden, bewerten, prüfen |
-| 7 Vergleich (optional) | `arise.py`, `arise_helfer.py` | ARISE ausführen und seine Treffer prüfen |
+| 1 Bauen | `bauen.py`, `compiler.py` | scons übersetzt Embench mit dem Profil |
+| 2 Trace | `trace.py`, `disassembly.py` | `spike -l`, nur Befehle des Programms |
+| 3 Zählen | `histogramm.py`, `hotblocks.py`, `bericht.py` | CSV-Dateien, Hot Blocks |
+| 4 Suchen | `kandidaten.py`, `rv32.py`, `datenfluss.py`, `lebendig.py`, `muster.py`, `familien.py`, `pruefung.py` | Muster suchen, bewerten, prüfen |
+| 5 Ausgabe | `verilog.py`, `cfunktionen.py` | Verilog mit Testbench, C-Funktionen |
+| optional | `vergleich.py`, `arise.py`, `arise_helfer.py` | Profile bzw. ARISE vergleichen |
 
-Kandidatensuche: `./identifikation.py kandidaten [NAME]` → `ergebnisse/<name>/kandidaten.md`.
-Erklärung: [docs/handanalyse_0x1038a.md](docs/handanalyse_0x1038a.md), [docs/automatisierung.md](docs/automatisierung.md).
+`konfig.py` enthält Profile, Pfade und Grenzwerte.
 
-`disassembly.py` liest die Ausgabe von `objdump -d`, `konfig.py` enthält Pfade und Grenzwerte.
-
-## Dateien je Programm (`ergebnisse/<name>/`)
+## Dateien je Programm (`profile/<profil>/ergebnisse/<name>/`)
 
 | Datei | Inhalt |
 | --- | --- |
-| `bericht.md` | Befehlsfrequenz, Funktionen, Hot Blocks mit Assembler |
-| `pc_histogramm.csv` | je ausgeführter Adresse: `pc_hex`, `pc_dez`, `anzahl`, `anteil`, Funktion, Befehl |
-| `befehle.csv` | Anzahl je Befehl (`c.`-Form mit Langform zusammengefasst) |
-| `funktionen.csv` | Anteil je Funktion |
-| `hot_blocks.csv` | alle ausgeführten Basic Blocks, schwerster zuerst |
-| `hot_blocks.txt` | vollständiger Assembler der Blöcke im Bericht |
+| `liste.csv` | zu optimierende Befehle (ab 1 % Einsparung), nach Gewinn und Aufwand, mit C-Funktion |
+| `befehle.c`, `befehle.v`, `befehle_tb.v` | C-Funktionen, Verilog-Module, Testbench |
+| `kandidaten.csv` | alle gefundenen Muster |
+| `pc_histogramm.csv`, `befehle.csv`, `funktionen.csv` | wie oft lief was |
+| `hot_blocks.csv`, `hot_blocks.txt` | Basic Blocks und ihr Assembler |
 | `programm.objdump` | Disassembly |
 
-Begriffe: **PC** = Adresse eines Befehls (`pc_hex` hexadezimal, `pc_dez` dezimal).
-**Basic Block** = Befehle, die immer nacheinander ohne Sprung hinein oder heraus laufen.
-**Anteil** = Bruchteil aller ausgeführten Befehle (0,10 = 10 %). Befehle sind keine Takte.
+Benötigt: die Compiler der Profile, RISC-V-binutils, Spike mit Proxy-Kernel, scons.
+Zum Simulieren Vivado (`xvlog`, `xelab`, `xsim`). Nur für `arise`: `../extern/ROT/analysis`,
+`../extern/venv-arise`, `llvm-objdump`.
 
-## Von Hand nachprüfen (Beispiel `aha-mont64`, Block `0x1038a`–`0x103ba`)
+## Von Hand nachprüfen (`aha-mont64`, Block `0x1038a`–`0x103ba`, Profil `gcc1610`)
 
 ```bash
-H=ergebnisse/aha-mont64/pc_histogramm.csv
-D=ergebnisse/aha-mont64/programm.objdump
+E=profile/gcc1610/ergebnisse/aha-mont64
+awk -F, '$1=="0x1038a"{print $3}' $E/pc_histogramm.csv                  # 30272 Ausführungen
+awk -F, 'NR>1{s+=$3} END{print s}' $E/pc_histogramm.csv                 # 4989818 Befehle gesamt
+sed -n '/^ *1038a:/,/^ *103ba:/p' $E/programm.objdump | grep -c ':'     # 17 Befehle im Block
+grep -P '\t(b\w*|j|jal)\t.*\b1038a <' $E/programm.objdump               # bne ... 1038a (Schleife)
+zcat profile/gcc1610/traces/aha-mont64.trace.gz | grep -m1 -n '0x0001038a'
 ```
-
-1. Wie oft lief die erste Adresse? Ergebnis `30272`.
-   ```bash
-   awk -F, '$1=="0x1038a"{print $3}' $H
-   ```
-2. Wie viele Befehle liefen insgesamt? Ergebnis `4989818`.
-   ```bash
-   awk -F, 'NR>1{s+=$3} END{print s}' $H
-   ```
-3. Wie viele Befehle hat der Block? Ergebnis `17`.
-   ```bash
-   sed -n '/^ *1038a:/,/^ *103ba:/p' $D | grep -c ':'
-   ```
-4. Wer springt auf den Blockanfang? Ergebnis: `103e4: bne t1,s6,1038a`, ein Rückwärtssprung, also eine Schleife.
-   ```bash
-   grep -P '\t(b\w*|j|jal)\t.*\b1038a <' $D
-   ```
-5. Rechnung: 17 × 30.272 = 514.624 Befehle; 514.624 / 4.989.818 = **10,31 %**.
-6. Im Trace ansehen (erster Treffer in Zeile 398):
-   ```bash
-   zcat traces/aha-mont64.trace.gz | grep -m1 -n '0x0001038a'
-   ```
-
-## Stand
-
-Schritte 1–7 sind fertig. Für alle 19 Programme stimmen PC-Histogramm, Befehlszahlen, Funktionen
-und Hot Blocks mit der früheren Auswertung über isaac-toolkit überein (geprüft am 04.12.2026).
-ARISE-Vergleich: `docs/vergleich_arise.md` (alle 19 Programme). Noch offen: VHDL. Siehe `docs/naechste_sitzung.md`.
+Rechnung: 17 × 30.272 = 514.624; 514.624 / 4.989.818 = **10,31 %**.

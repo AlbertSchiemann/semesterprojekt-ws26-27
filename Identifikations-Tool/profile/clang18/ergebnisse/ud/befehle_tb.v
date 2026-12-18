@@ -1,0 +1,71 @@
+`timescale 1ns/1ns
+module befehle_tb;
+  integer fehler = 0;
+  reg [31:0] ud_k1_rs1;
+  reg [31:0] ud_k1_rs2;
+  wire [31:0] ud_k1_rd;
+  ud_k1 u_ud_k1 (.rs1(ud_k1_rs1), .rs2(ud_k1_rs2), .rd(ud_k1_rd));
+  reg [31:0] ud_k4_rs1;
+  reg [31:0] ud_k4_rs2;
+  wire [31:0] ud_k4_rd;
+  ud_k4 u_ud_k4 (.rs1(ud_k4_rs1), .rs2(ud_k4_rs2), .rd(ud_k4_rd));
+  task pruefe; input [31:0] ist, soll;
+    if (ist !== soll) begin fehler = fehler + 1; $display("FEHLER %h statt %h bei %0t", ist, soll, $time); end
+  endtask
+  initial begin
+    ud_k1_rs1 = 32'h00000000; ud_k1_rs2 = 32'h00000000; #1; pruefe(ud_k1_rd, 32'h00000000);
+    ud_k1_rs1 = 32'h00000000; ud_k1_rs2 = 32'h80000000; #1; pruefe(ud_k1_rd, 32'h80000000);
+    ud_k1_rs1 = 32'h00000001; ud_k1_rs2 = 32'h00000002; #1; pruefe(ud_k1_rd, 32'h00000006);
+    ud_k1_rs1 = 32'h00000001; ud_k1_rs2 = 32'hffffffff; #1; pruefe(ud_k1_rd, 32'h00000003);
+    ud_k1_rs1 = 32'h00000002; ud_k1_rs2 = 32'h7fffffff; #1; pruefe(ud_k1_rd, 32'h80000007);
+    ud_k1_rs1 = 32'h0000001f; ud_k1_rs2 = 32'h00000001; #1; pruefe(ud_k1_rd, 32'h0000007d);
+    ud_k1_rs1 = 32'h0000001f; ud_k1_rs2 = 32'h80000001; #1; pruefe(ud_k1_rd, 32'h8000007d);
+    ud_k1_rs1 = 32'h7fffffff; ud_k1_rs2 = 32'h0000001f; #1; pruefe(ud_k1_rd, 32'h0000001b);
+    ud_k1_rs1 = 32'h80000000; ud_k1_rs2 = 32'h00000000; #1; pruefe(ud_k1_rd, 32'h00000000);
+    ud_k1_rs1 = 32'h80000000; ud_k1_rs2 = 32'h80000000; #1; pruefe(ud_k1_rd, 32'h80000000);
+    ud_k1_rs1 = 32'h80000001; ud_k1_rs2 = 32'h00000002; #1; pruefe(ud_k1_rd, 32'h00000006);
+    ud_k1_rs1 = 32'h80000001; ud_k1_rs2 = 32'hffffffff; #1; pruefe(ud_k1_rd, 32'h00000003);
+    ud_k1_rs1 = 32'hffffffff; ud_k1_rs2 = 32'h7fffffff; #1; pruefe(ud_k1_rd, 32'h7ffffffb);
+    ud_k1_rs1 = 32'hd8f16adf; ud_k1_rs2 = 32'hcd613e30; #1; pruefe(ud_k1_rd, 32'h3126e9ac);
+    ud_k1_rs1 = 32'ha6cecc1b; ud_k1_rs2 = 32'h612e7696; #1; pruefe(ud_k1_rd, 32'hfc69a702);
+    ud_k1_rs1 = 32'h6ec9d286; ud_k1_rs2 = 32'h9b810e76; #1; pruefe(ud_k1_rd, 32'h56a8588e);
+    ud_k1_rs1 = 32'h3a902931; ud_k1_rs2 = 32'h9755d4c1; #1; pruefe(ud_k1_rd, 32'h81967985);
+    ud_k1_rs1 = 32'h8a9a021e; ud_k1_rs2 = 32'h025b413f; #1; pruefe(ud_k1_rd, 32'h2cc349b7);
+    ud_k1_rs1 = 32'h076f3787; ud_k1_rs2 = 32'h8712b8bc; #1; pruefe(ud_k1_rd, 32'ha4cf96d8);
+    ud_k1_rs1 = 32'h3b1a11df; ud_k1_rs2 = 32'had45f23d; #1; pruefe(ud_k1_rd, 32'h99ae39b9);
+    ud_k1_rs1 = 32'hd66b829e; ud_k1_rs2 = 32'hea90a8f0; #1; pruefe(ud_k1_rd, 32'h443eb368);
+    ud_k1_rs1 = 32'hdc2574bd; ud_k1_rs2 = 32'h4be03db0; #1; pruefe(ud_k1_rd, 32'hbc7610a4);
+    ud_k1_rs1 = 32'hefba91fc; ud_k1_rs2 = 32'hf79b17ae; #1; pruefe(ud_k1_rd, 32'hb6855f9e);
+    ud_k1_rs1 = 32'h966baea1; ud_k1_rs2 = 32'hf9341c68; #1; pruefe(ud_k1_rd, 32'h52e2d6ec);
+    ud_k1_rs1 = 32'h08d6af57; ud_k1_rs2 = 32'h7af027bc; #1; pruefe(ud_k1_rd, 32'h9e4ae518);
+    ud_k1_rs1 = 32'h8c7e134f; ud_k1_rs2 = 32'he1fab9d7; #1; pruefe(ud_k1_rd, 32'h13f30713);
+    ud_k4_rs1 = 32'h00000000; ud_k4_rs2 = 32'h00000000; #1; pruefe(ud_k4_rd, 32'h00000054);
+    ud_k4_rs1 = 32'h00000000; ud_k4_rs2 = 32'h80000000; #1; pruefe(ud_k4_rd, 32'h80000054);
+    ud_k4_rs1 = 32'h00000001; ud_k4_rs2 = 32'h00000002; #1; pruefe(ud_k4_rd, 32'h00000057);
+    ud_k4_rs1 = 32'h00000001; ud_k4_rs2 = 32'hffffffff; #1; pruefe(ud_k4_rd, 32'h00000054);
+    ud_k4_rs1 = 32'h00000002; ud_k4_rs2 = 32'h7fffffff; #1; pruefe(ud_k4_rd, 32'h80000055);
+    ud_k4_rs1 = 32'h0000001f; ud_k4_rs2 = 32'h00000001; #1; pruefe(ud_k4_rd, 32'h00000074);
+    ud_k4_rs1 = 32'h0000001f; ud_k4_rs2 = 32'h80000001; #1; pruefe(ud_k4_rd, 32'h80000074);
+    ud_k4_rs1 = 32'h7fffffff; ud_k4_rs2 = 32'h0000001f; #1; pruefe(ud_k4_rd, 32'h80000072);
+    ud_k4_rs1 = 32'h80000000; ud_k4_rs2 = 32'h00000000; #1; pruefe(ud_k4_rd, 32'h80000054);
+    ud_k4_rs1 = 32'h80000000; ud_k4_rs2 = 32'h80000000; #1; pruefe(ud_k4_rd, 32'h00000054);
+    ud_k4_rs1 = 32'h80000001; ud_k4_rs2 = 32'h00000002; #1; pruefe(ud_k4_rd, 32'h80000057);
+    ud_k4_rs1 = 32'h80000001; ud_k4_rs2 = 32'hffffffff; #1; pruefe(ud_k4_rd, 32'h80000054);
+    ud_k4_rs1 = 32'hffffffff; ud_k4_rs2 = 32'h7fffffff; #1; pruefe(ud_k4_rd, 32'h80000052);
+    ud_k4_rs1 = 32'hd8f16adf; ud_k4_rs2 = 32'hcd613e30; #1; pruefe(ud_k4_rd, 32'ha652a963);
+    ud_k4_rs1 = 32'ha6cecc1b; ud_k4_rs2 = 32'h612e7696; #1; pruefe(ud_k4_rd, 32'h07fd4305);
+    ud_k4_rs1 = 32'h6ec9d286; ud_k4_rs2 = 32'h9b810e76; #1; pruefe(ud_k4_rd, 32'h0a4ae150);
+    ud_k4_rs1 = 32'h3a902931; ud_k4_rs2 = 32'h9755d4c1; #1; pruefe(ud_k4_rd, 32'hd1e5fe46);
+    ud_k4_rs1 = 32'h8a9a021e; ud_k4_rs2 = 32'h025b413f; #1; pruefe(ud_k4_rd, 32'h8cf543b1);
+    ud_k4_rs1 = 32'h076f3787; ud_k4_rs2 = 32'h8712b8bc; #1; pruefe(ud_k4_rd, 32'h8e81f097);
+    ud_k4_rs1 = 32'h3b1a11df; ud_k4_rs2 = 32'had45f23d; #1; pruefe(ud_k4_rd, 32'he8600470);
+    ud_k4_rs1 = 32'hd66b829e; ud_k4_rs2 = 32'hea90a8f0; #1; pruefe(ud_k4_rd, 32'hc0fc2be2);
+    ud_k4_rs1 = 32'hdc2574bd; ud_k4_rs2 = 32'h4be03db0; #1; pruefe(ud_k4_rd, 32'h2805b2c1);
+    ud_k4_rs1 = 32'hefba91fc; ud_k4_rs2 = 32'hf79b17ae; #1; pruefe(ud_k4_rd, 32'he755a9fe);
+    ud_k4_rs1 = 32'h966baea1; ud_k4_rs2 = 32'hf9341c68; #1; pruefe(ud_k4_rd, 32'h8f9fcb5d);
+    ud_k4_rs1 = 32'h08d6af57; ud_k4_rs2 = 32'h7af027bc; #1; pruefe(ud_k4_rd, 32'h83c6d767);
+    ud_k4_rs1 = 32'h8c7e134f; ud_k4_rs2 = 32'he1fab9d7; #1; pruefe(ud_k4_rd, 32'h6e78cd7a);
+    $display("ERGEBNIS 52 Tests, %0d Fehler", fehler);
+    $finish;
+  end
+endmodule

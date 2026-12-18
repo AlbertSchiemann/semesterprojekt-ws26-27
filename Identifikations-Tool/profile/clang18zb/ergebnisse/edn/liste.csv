@@ -1,0 +1,5 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = rs2 * (uint32_t)(int16_t)rs1;,,73472,2.20,1.022467,4,2,Multiplizierer,ja,1,1.022467,2,sext.h mul,7,rs2 * f_sexth(rs1),0x104c6 0x104ca
+2,k2,"rs1, rs2 -> rd",rd = (((rs2 << 1) + rs2) >> 15) + rs1;,,24600,0.74,1.007412,2,3,Addierer/Vergleicher,ja,2,1.030217,3,sh1add srli add,1,(((rs2 << 1) + rs2) >> (32'h0000000f & 32'd31)) + rs1,0x10426 0x1042a 0x1042c
+3,k4,"rs1, rs2 -> rd",rd = ((uint32_t)((int32_t)rs1 >> 16) * rs2) >> 16;,,16236,0.49,1.004879,4,3,Multiplizierer,,3,1.035397,3,srai mul srli,1,($unsigned($signed(rs1) >>> (32'h00000010 & 32'd31)) * rs2) >> (32'h00000010 & 32'd31),0x10542 0x10546 0x1054a
+4,k6,"rs1, rs2 -> rd",rd = rs2 + (rs1 * rs1);,,12300,0.37,1.003692,4,2,Multiplizierer,,4,1.039355,2,mul add,1,rs2 + (rs1 * rs1),0x10452 0x10456

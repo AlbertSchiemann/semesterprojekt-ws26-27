@@ -65,18 +65,29 @@ Wurzel: `/home/dsuser4/Desktop/Semesterprojekt`. Claude darf diesen Ordner nutze
 umstrukturieren, dass er für Claude und das Team lesbarer ist.
 Beim Umstrukturieren beachten: venvs, `artifacts.yml`, `.env` und CMake-Builds enthalten absolute Pfade.
 
+## Auftrag (Klarstellung 2026-12-11)
+- Befehle identifizieren, die optimiert werden sollen, und sie **in Verilog** beschreiben (Vorgabe Prof).
+- Den Einbau in den Compiler übernimmt eine andere Gruppe.
+- Listen sind nur Übersicht für das Team: knappe CSV statt ausführlicher Ergebnis-Berichte.
+
+- Mit Absprache des Profs: eigenes Tool, gegengeprüft mit ARISE (Profile `gcc1610` und teilweise `gcc1610zb`).
+
 ## Fortschritt
 **Zu Beginn jeder Sitzung zuerst `Identifikations-Tool/docs/naechste_sitzung.md` lesen.**
 
-**Vor der Arbeit lesen:** `Identifikations-Tool/README.md` und die `.md` in `Identifikations-Tool/docs/`.
+**Vor der Arbeit lesen:** `Identifikations-Tool/README.md` und `docs/README.md` (Übersicht der Dokumente).
 Neue Ergebnisse dort nachtragen.
 
 ## Identifikations-Tool (seit 2026-12-04)
 Eigenes Werkzeug in `Identifikations-Tool/`: Python, nur Standardbibliothek, später Übersetzung nach Rust.
-Soll mit jedem Compiler funktionieren, der ein RV32-ELF erzeugt. Start: `./identifikation.py alles`.
+Start: `./identifikation.py alles`. Ausgabe je Programm: `liste.csv`, `befehle.c`, `befehle.v`, `befehle_tb.v`
+in `profile/<profil>/ergebnisse/<name>/`.
 
-## Ordnerübersicht (Stand 2026-12-04)
-- `Identifikations-Tool/` unsere Arbeit (Einstieg: `ANLEITUNG.md`, `README.md`)
+Compiler-Profile (`./identifikation.py compiler [NAME]`): `gcc1610` (Standard), `gcc1510`, `clang18`,
+je auch mit `zb` (Zba, Zbb, Zbs). Zahlen immer mit Profil nennen.
+
+## Ordnerübersicht (Stand 2026-12-11)
+- `Identifikations-Tool/` unsere Arbeit (Einstieg: `README.md`, `ANLEITUNG.md`)
 - `extern/` fremde Werkzeuge: `ROT/`, `isaac-toolkit/`, `riscv-isa-sim/`, `riscv-pk/`, `mgclient/`,
   `mgconsole/`, `venv-isaac/` (Python-Umgebung für isaac-toolkit), `venv-arise/` (Python für ARISE)
 - `hardware/`, `fpga-demos/` RISC-V-Kerne und Board-Beispiele (Zweck aus den Namen abgeleitet, nicht geprüft)

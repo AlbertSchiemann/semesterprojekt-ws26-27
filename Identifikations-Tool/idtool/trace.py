@@ -11,7 +11,7 @@ def aufzeichnen(name, elf, isa=k.ISA):
     (also ohne Spike-BootROM und Proxy-Kernel), unabhängig vom Compiler."""
     ordner = k.ERGEBNISSE / name
     ordner.mkdir(parents=True, exist_ok=True)
-    k.TRACES.mkdir(exist_ok=True)
+    k.TRACES.mkdir(parents=True, exist_ok=True)
     objdump = ordner / "programm.objdump"
     disassembly.erzeugen(elf, objdump)
     eigene = {f"0x{b.pc:08x}".encode() for b in disassembly.einlesen(objdump)[0]}
