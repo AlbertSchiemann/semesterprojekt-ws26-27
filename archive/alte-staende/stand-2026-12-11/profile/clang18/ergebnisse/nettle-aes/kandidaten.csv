@@ -1,0 +1,17 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,(1020 & (rs1 >> k)) + rs2,"6, 14",3,13,368368,0.104102,1.116198,Addierer/Vergleicher + Shifter mit wählbarem k,3,srli andi add,0x1061a 0x1061e 0x10622
+k2,2,rs1 + (rs2 << k),"2, 4",2,20,266728,0.075378,1.081523,Addierer/Vergleicher + Shifter mit wählbarem k,2,slli add,0x10612 0x10614
+k3,2,(rs2 & 1020) + rs1,,2,18,264264,0.074682,1.080709,Addierer/Vergleicher,2,andi add,0x1061e 0x10622
+k4,2,((rs1 & 255) << 2) + rs2,,3,9,264264,0.074682,1.080709,Addierer/Vergleicher,3,zext.b slli add,0x1060e 0x10612 0x10614
+k5,2,((rs2 >> 24) << 2) + rs1,,3,9,264264,0.074682,1.080709,Addierer/Vergleicher,3,srli slli add,0x10636 0x1063a 0x1063c
+k6,1,1020 & (rs1 >> k),"6, 14",2,13,184184,0.052051,1.054909,Shifter mit wählbarem k,2,srli andi,0x1061a 0x1061e
+k7,1,(rs1 & 255) << 2,,2,9,132132,0.037341,1.038789,nur Logik/Verdrahtung,2,zext.b slli,0x1060e 0x10612
+k8,1,(rs1 >> 24) << 2,,2,9,132132,0.037341,1.038789,nur Logik/Verdrahtung,2,srli slli,0x10636 0x1063a
+k9,2,rs1 | (rs2 << k),"8, 16, 24",2,33,48972,0.013840,1.014034,Shifter mit wählbarem k,2,slli or,0x103e0 0x103e2
+k10,2,rs1 + ((rs2 << k) >> 24),"8, 16",3,16,39424,0.011141,1.011267,Addierer/Vergleicher + Shifter mit wählbarem k,3,slli srli add,0x103c8 0x103cc 0x103ce
+k11,2,(rs2 << 16) | (rs1 << 24),,3,14,34496,0.009749,1.009845,nur Logik/Verdrahtung,2,slli slli or,0x103e6 0x103fe 0x10400
+k12,2,(rs2 >> 24) + rs1,,2,24,29568,0.008356,1.008426,Addierer/Vergleicher,2,srli add,0x103cc 0x103ce
+k13,1,(rs1 << k) >> 24,"8, 16",2,16,19712,0.005571,1.005602,Shifter mit wählbarem k,2,slli srli,0x103c8 0x103cc
+k14,1,(rs1 << k) | (rs1 >> (32 - k)),"8, 16",3,2,16016,0.004526,1.004547,Shifter mit wählbarem k,2,srli slli or,0x1033c 0x10340 0x10342
+k15,2,((rs1 >> 24) | (rs1 << 8)) ^ rs2,,4,1,12012,0.003395,1.003406,nur Logik/Verdrahtung,3,srli slli or xor,0x1033c 0x10340 0x10342 0x10344
+k16,2,(rs2 & 255) + rs1,,2,8,9856,0.002785,1.002793,Addierer/Vergleicher,2,zext.b add,0x103be 0x103c2

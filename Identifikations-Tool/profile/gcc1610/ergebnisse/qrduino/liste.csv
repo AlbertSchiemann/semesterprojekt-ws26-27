@@ -1,6 +1,6 @@
-rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
-1,k1,"rs1, rs2 -> rd",rd = (uint32_t)((int32_t)rs1 >> (rs2 & 31)) & 1;,,134082,4.02,1.041889,3,2,variabler Shifter,ja,1,1.041889,2,sra andi,7,$unsigned($signed(rs1) >>> (rs2 & 32'd31)) & 32'h00000001,0x10e90 0x10e9a
-2,k2,"rs1, rs2, k -> rd",rd = rs1 + (rs2 >> k);,"1, 3",65448,1.96,1.020018,3,2,Addierer/Vergleicher + Shifter mit wählbarem k,,2,1.063637,2,srli add,4,rs1 + (rs2 >> (kk & 32'd31)),0x10e6a 0x10e6c
-3,k3,rs1 -> rd,rd = (~rs1) & 7;,,61548,1.85,1.018802,1,2,nur Logik/Verdrahtung,ja,3,1.084934,2,not andi,3,(~rs1) & 32'h00000007,0x10e6e 0x10e8c
-4,k4,"rs1, rs2 -> rd",rd = ((rs2 & 255) >> 3) + rs1;,,55296,1.66,1.016860,2,3,Addierer/Vergleicher,,,,3,zext.b srli add,1,((rs2 & 32'h000000ff) >> (32'h00000003 & 32'd31)) + rs1,0x10e66 0x10e6a 0x10e6c
-5,k5,rs1 -> rd,rd = (rs1 + 1) & 255;,,30366,0.91,1.009189,2,2,Addierer/Vergleicher,,4,1.095759,2,addi zext.b,1,(rs1 + 32'h00000001) & 32'h000000ff,0x101c0 0x101c2
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,existiert,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2 -> rd",rd = (uint32_t)((int32_t)rs1 >> (rs2 & 31)) & 1;,,134082,4.02,1.041889,3,2,variabler Shifter,ja,Zbs (bext),1,1.041889,2,sra andi,7,$unsigned($signed(rs1) >>> (rs2 & 32'd31)) & 32'h00000001,0x10e90 0x10e9a
+2,k2,"rs1, rs2, k -> rd",rd = rs1 + (rs2 >> k);,"1, 3",65448,1.96,1.020018,3,2,Addierer/Vergleicher + Shifter mit wählbarem k,,,2,1.063637,2,srli add,4,rs1 + (rs2 >> (kk & 32'd31)),0x10e6a 0x10e6c
+3,k3,rs1 -> rd,rd = (~rs1) & 7;,,61548,1.85,1.018802,1,2,nur Logik/Verdrahtung,ja,,3,1.084934,2,not andi,3,(~rs1) & 32'h00000007,0x10e6e 0x10e8c
+4,k4,"rs1, rs2 -> rd",rd = ((rs2 & 255) >> 3) + rs1;,,55296,1.66,1.016860,2,3,Addierer/Vergleicher,,,,,3,zext.b srli add,1,((rs2 & 32'h000000ff) >> (32'h00000003 & 32'd31)) + rs1,0x10e66 0x10e6a 0x10e6c
+5,k5,rs1 -> rd,rd = (rs1 + 1) & 255;,,30366,0.91,1.009189,2,2,Addierer/Vergleicher,,,4,1.095759,2,addi zext.b,1,(rs1 + 32'h00000001) & 32'h000000ff,0x101c0 0x101c2

@@ -32,26 +32,6 @@ module nettle_sha256_f2 (
   assign rd = rs2 + ((f_ror(rs1, 32'h00000002) ^ f_ror(rs1, 32'h0000000d)) ^ f_ror(rs1, 32'h00000016));
 endmodule
 
-// ersetzt: rori rori xor rori xor add
-module nettle_sha256_k2 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  function [31:0] f_ror; input [31:0] a, b; f_ror = (a >> b[4:0]) | (a << (6'd32 - {1'b0, b[4:0]})); endfunction
-  assign rd = ((f_ror(rs1, 32'h00000006) ^ f_ror(rs1, 32'h0000000b)) ^ f_ror(rs1, 32'h00000019)) + rs2;
-endmodule
-
-// ersetzt: rori rori xor rori xor add
-module nettle_sha256_k3 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  function [31:0] f_ror; input [31:0] a, b; f_ror = (a >> b[4:0]) | (a << (6'd32 - {1'b0, b[4:0]})); endfunction
-  assign rd = rs2 + ((f_ror(rs1, 32'h00000002) ^ f_ror(rs1, 32'h0000000d)) ^ f_ror(rs1, 32'h00000016));
-endmodule
-
 // ersetzt: rori rori xor rori xor
 module nettle_sha256_k4 (
   input  [31:0] rs1,
@@ -81,27 +61,7 @@ module nettle_sha256_f5 (
 endmodule
 
 // ersetzt: rori rori xor srli xor add
-module nettle_sha256_k6 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  function [31:0] f_ror; input [31:0] a, b; f_ror = (a >> b[4:0]) | (a << (6'd32 - {1'b0, b[4:0]})); endfunction
-  assign rd = rs2 + ((f_ror(rs1, 32'h00000011) ^ f_ror(rs1, 32'h00000013)) ^ (rs1 >> (32'h0000000a & 32'd31)));
-endmodule
-
-// ersetzt: rori rori xor srli xor add
 module nettle_sha256_f6 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  function [31:0] f_ror; input [31:0] a, b; f_ror = (a >> b[4:0]) | (a << (6'd32 - {1'b0, b[4:0]})); endfunction
-  assign rd = ((f_ror(rs1, 32'h00000007) ^ f_ror(rs1, 32'h00000012)) ^ (rs1 >> (32'h00000003 & 32'd31))) + rs2;
-endmodule
-
-// ersetzt: rori rori xor srli xor add
-module nettle_sha256_k7 (
   input  [31:0] rs1,
   input  [31:0] rs2,
   output [31:0] rd

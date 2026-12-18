@@ -1,0 +1,8 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2, k -> rd",rd = (rs1 << k) | (rs2 >> (32 - k));,"1, 31",1210880,19.19,1.237425,3,2,Shifter mit wählbarem k,ja,1,1.237425,3,srli slli or,21,(rs1 << (kk & 32'd31)) | (rs2 >> ((32'd32 - kk) & 32'd31)),0x102d2 0x102d6 0x102d8
+2,k2,"rs1, rs2, k -> rd",rd = rs1 | (rs2 << k);,"1, 31",756800,11.99,1.136259,3,2,Shifter mit wählbarem k,,3,1.385449,2,slli or,26,rs1 | (rs2 << (kk & 32'd31)),0x102d6 0x102d8
+3,k3,"rs1, rs2, k -> rd",rd = rs1 | (rs2 >> k);,"1, 31",605440,9.59,1.106115,3,2,Shifter mit wählbarem k,,,,2,srli or,21,rs1 | (rs2 >> (kk & 32'd31)),0x102d2 0x102d8
+4,k4,"rs1, rs2 -> rd",rd = (rs2 == 0) & (rs1 < 64);,,363264,5.76,1.061077,2,2,Addierer/Vergleicher,ja,2,1.332324,3,sltiu seqz and,6,"{31'd0, rs2 == 32'd0} & {31'd0, rs1 < 32'h00000040}",0x102fc 0x10306 0x1030c
+5,k5,"rs1, rs2 -> rd",rd = (rs2 == 0) & rs1;,,211904,3.36,1.034744,2,2,Addierer/Vergleicher,,,,2,seqz and,7,"{31'd0, rs2 == 32'd0} & rs1",0x10306 0x1030c
+6,k6,"rs1, rs2 -> rd",rd = rs1 & (rs2 < 64);,,181632,2.88,1.029633,2,2,Addierer/Vergleicher,,,,2,sltiu and,6,"rs1 & {31'd0, rs2 < 32'h00000040}",0x102fc 0x1030c
+7,k7,"rs1, rs2 -> rd",rd = rs1 + (rs2 == 0);,,181632,2.88,1.029633,2,2,Addierer/Vergleicher,,4,1.442986,2,seqz add,6,"rs1 + {31'd0, rs2 == 32'd0}",0x10302 0x1030a

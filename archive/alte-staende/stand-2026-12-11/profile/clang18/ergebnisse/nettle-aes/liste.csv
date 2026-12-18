@@ -1,0 +1,11 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2, k -> rd",rd = (1020 & (rs1 >> k)) + rs2;,"6, 14",368368,10.41,1.116198,3,3,Addierer/Vergleicher + Shifter mit wählbarem k,ja,1,1.116198,3,srli andi add,13,(32'h000003fc & (rs1 >> (kk & 32'd31))) + rs2,0x1061a 0x1061e 0x10622
+2,k2,"rs1, rs2, k -> rd",rd = rs1 + (rs2 << k);,"2, 4",266728,7.54,1.081523,3,2,Addierer/Vergleicher + Shifter mit wählbarem k,ja,2,1.218738,2,slli add,20,rs1 + (rs2 << (kk & 32'd31)),0x10612 0x10614
+3,k3,"rs1, rs2 -> rd",rd = (rs2 & 1020) + rs1;,,264264,7.47,1.080709,2,2,Addierer/Vergleicher,ja,3,1.253306,2,andi add,18,(rs2 & 32'h000003fc) + rs1,0x1061e 0x10622
+4,k4,"rs1, rs2 -> rd",rd = ((rs1 & 255) << 2) + rs2;,,264264,7.47,1.080709,2,3,Addierer/Vergleicher,,,,3,zext.b slli add,9,((rs1 & 32'h000000ff) << (32'h00000002 & 32'd31)) + rs2,0x1060e 0x10612 0x10614
+5,k5,"rs1, rs2 -> rd",rd = ((rs2 >> 24) << 2) + rs1;,,264264,7.47,1.080709,2,3,Addierer/Vergleicher,,,,3,srli slli add,9,((rs2 >> (32'h00000018 & 32'd31)) << (32'h00000002 & 32'd31)) + rs1,0x10636 0x1063a 0x1063c
+6,k6,"rs1, k -> rd",rd = 1020 & (rs1 >> k);,"6, 14",184184,5.21,1.054909,3,2,Shifter mit wählbarem k,,,,2,srli andi,13,32'h000003fc & (rs1 >> (kk & 32'd31)),0x1061a 0x1061e
+7,k7,rs1 -> rd,rd = (rs1 & 255) << 2;,,132132,3.73,1.038789,1,2,nur Logik/Verdrahtung,ja,,,2,zext.b slli,9,(rs1 & 32'h000000ff) << (32'h00000002 & 32'd31),0x1060e 0x10612
+8,k8,rs1 -> rd,rd = (rs1 >> 24) << 2;,,132132,3.73,1.038789,1,2,nur Logik/Verdrahtung,ja,,,2,srli slli,9,(rs1 >> (32'h00000018 & 32'd31)) << (32'h00000002 & 32'd31),0x10636 0x1063a
+9,k9,"rs1, rs2, k -> rd",rd = rs1 | (rs2 << k);,"8, 16, 24",48972,1.38,1.014034,3,2,Shifter mit wählbarem k,,4,1.275428,2,slli or,33,rs1 | (rs2 << (kk & 32'd31)),0x103e0 0x103e2
+10,k10,"rs1, rs2, k -> rd",rd = rs1 + ((rs2 << k) >> 24);,"8, 16",39424,1.11,1.011267,3,3,Addierer/Vergleicher + Shifter mit wählbarem k,,,,3,slli srli add,16,rs1 + ((rs2 << (kk & 32'd31)) >> (32'h00000018 & 32'd31)),0x103c8 0x103cc 0x103ce

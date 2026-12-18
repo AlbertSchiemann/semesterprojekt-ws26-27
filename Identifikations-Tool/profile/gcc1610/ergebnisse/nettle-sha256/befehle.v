@@ -39,24 +39,6 @@ module nettle_sha256_f2 (
   assign rd = ((((rs1 >> (32'h00000002 & 32'd31)) + (rs1 << (32'h0000001e & 32'd31))) ^ ((rs1 >> (32'h0000000d & 32'd31)) + (rs1 << (32'h00000013 & 32'd31)))) ^ ((rs1 >> (32'h00000016 & 32'd31)) + (rs1 << (32'h0000000a & 32'd31)))) + rs2;
 endmodule
 
-// ersetzt: srli slli add srli slli add xor srli slli add xor add
-module nettle_sha256_k3 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  assign rd = ((((rs1 << (32'h0000001a & 32'd31)) + (rs1 >> (32'h00000006 & 32'd31))) ^ ((rs1 >> (32'h0000000b & 32'd31)) + (rs1 << (32'h00000015 & 32'd31)))) ^ ((rs1 >> (32'h00000019 & 32'd31)) + (rs1 << (32'h00000007 & 32'd31)))) + rs2;
-endmodule
-
-// ersetzt: slli srli add slli srli add xor slli srli add xor add
-module nettle_sha256_k4 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  assign rd = ((((rs1 >> (32'h00000002 & 32'd31)) + (rs1 << (32'h0000001e & 32'd31))) ^ ((rs1 >> (32'h0000000d & 32'd31)) + (rs1 << (32'h00000013 & 32'd31)))) ^ ((rs1 >> (32'h00000016 & 32'd31)) + (rs1 << (32'h0000000a & 32'd31)))) + rs2;
-endmodule
-
 // ersetzt: srli slli add srli slli add xor srli slli add xor
 module nettle_sha256_k5 (
   input  [31:0] rs1,
@@ -266,15 +248,6 @@ module nettle_sha256_f23 (
   assign rd = ((((rs1 >> (32'h00000011 & 32'd31)) + (rs1 << (32'h0000000f & 32'd31))) ^ ((rs1 >> (32'h00000013 & 32'd31)) + (rs1 << (32'h0000000d & 32'd31)))) ^ (rs1 >> (32'h0000000a & 32'd31))) + rs2;
 endmodule
 
-// ersetzt: slli srli slli add srli add xor srli xor add
-module nettle_sha256_k27 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  assign rd = ((((rs1 >> (32'h00000011 & 32'd31)) + (rs1 << (32'h0000000f & 32'd31))) ^ ((rs1 >> (32'h00000013 & 32'd31)) + (rs1 << (32'h0000000d & 32'd31)))) ^ (rs1 >> (32'h0000000a & 32'd31))) + rs2;
-endmodule
-
 // ersetzt: srli slli add srli slli add xor
 module nettle_sha256_k28 (
   input  [31:0] rs1,
@@ -301,15 +274,6 @@ endmodule
 
 // ersetzt: srli slli add srli slli add xor srli xor add
 module nettle_sha256_f27 (
-  input  [31:0] rs1,
-  input  [31:0] rs2,
-  output [31:0] rd
-);
-  assign rd = rs2 + ((((rs1 >> (32'h00000007 & 32'd31)) + (rs1 << (32'h00000019 & 32'd31))) ^ ((rs1 >> (32'h00000012 & 32'd31)) + (rs1 << (32'h0000000e & 32'd31)))) ^ (rs1 >> (32'h00000003 & 32'd31)));
-endmodule
-
-// ersetzt: srli slli add srli slli add xor srli xor add
-module nettle_sha256_k31 (
   input  [31:0] rs1,
   input  [31:0] rs2,
   output [31:0] rd

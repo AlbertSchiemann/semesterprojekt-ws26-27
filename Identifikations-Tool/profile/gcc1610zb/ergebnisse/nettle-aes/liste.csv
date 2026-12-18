@@ -1,19 +1,15 @@
-rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
-1,f1,"rs1, rs2 -> rd",rd = ((((rs2 >> 16) & 255) + 576) << 2) + rs1;,,336336,9.43,1.104173,2,4,Addierer/Vergleicher,ja,1,1.104173,4,srli zext.b addi sh2add,7,((((rs2 >> (32'h00000010 & 32'd31)) & 32'h000000ff) + 32'h00000240) << 2) + rs1,0x1080a 0x1083e 0x1084e 0x1086e
-2,k1,"rs1, rs2 -> rd",rd = ((((rs2 >> 16) & 255) + 576) << 2) + rs1;,,336336,9.43,1.104173,2,4,Addierer/Vergleicher,ja,,,4,srli zext.b addi sh2add,7,((((rs2 >> (32'h00000010 & 32'd31)) & 32'h000000ff) + 32'h00000240) << 2) + rs1,0x1080a 0x1083e 0x1084e 0x1086e
-3,k2,"rs1, k -> rd",rd = (rs1 >> k) & 255;,"8, 16",275968,7.74,1.083906,3,2,Shifter mit wählbarem k,ja,,,2,srli zext.b,33,(rs1 >> (kk & 32'd31)) & 32'h000000ff,0x107ea 0x10832
-4,f2,"rs1, rs2 -> rd",rd = (((rs2 >> 8) & 255) << 2) + rs1;,,264264,7.41,1.080063,2,3,Addierer/Vergleicher,ja,2,1.202607,3,srli zext.b sh2add,9,(((rs2 >> (32'h00000008 & 32'd31)) & 32'h000000ff) << 2) + rs1,0x107ea 0x10832 0x10842
-5,f3,"rs1, rs2 -> rd",rd = ((rs1 & 255) << 2) + rs2;,,260260,7.30,1.078754,2,2,Addierer/Vergleicher,ja,4,1.366930,2,zext.b sh2add,17,((rs1 & 32'h000000ff) << 2) + rs2,0x107d2 0x10802
-6,k3,"rs1, rs2 -> rd",rd = ((rs1 & 255) << 2) + rs2;,,260260,7.30,1.078754,2,2,Addierer/Vergleicher,ja,,,2,zext.b sh2add,17,((rs1 & 32'h000000ff) << 2) + rs2,0x107d2 0x10802
-7,k4,"rs1, rs2 -> rd",rd = (((rs1 & 255) + 576) << 2) + rs2;,,256256,7.19,1.077449,2,3,Addierer/Vergleicher,,,,3,zext.b addi sh2add,8,(((rs1 & 32'h000000ff) + 32'h00000240) << 2) + rs2,0x1083e 0x1084e 0x1086e
-8,k5,"rs1, rs2 -> rd",rd = (((rs2 >> 8) & 255) << 2) + rs1;,,256256,7.19,1.077449,2,3,Addierer/Vergleicher,,,,3,srli zext.b sh2add,8,(((rs2 >> (32'h00000008 & 32'd31)) & 32'h000000ff) << 2) + rs1,0x107ea 0x10832 0x10842
-9,f5,"rs1, rs2 -> rd",rd = (((rs2 >> 24) + 832) << 2) + rs1;,,224224,6.29,1.067118,2,3,Addierer/Vergleicher,,3,1.301015,3,srli addi sh2add,7,(((rs2 >> (32'h00000018 & 32'd31)) + 32'h00000340) << 2) + rs1,0x107ca 0x107da 0x107fe
-10,k6,"rs1, rs2 -> rd",rd = (((rs2 >> 24) + 832) << 2) + rs1;,,224224,6.29,1.067118,2,3,Addierer/Vergleicher,,,,3,srli addi sh2add,7,(((rs2 >> (32'h00000018 & 32'd31)) + 32'h00000340) << 2) + rs1,0x107ca 0x107da 0x107fe
-11,k7,rs1 -> rd,rd = ((rs1 >> 16) & 255) + 576;,,224224,6.29,1.067118,2,3,Addierer/Vergleicher,,,,3,srli zext.b addi,7,((rs1 >> (32'h00000010 & 32'd31)) & 32'h000000ff) + 32'h00000240,0x1080a 0x1083e 0x1084e
-12,k10,rs1 -> rd,rd = (rs1 & 255) + 576;,,128128,3.59,1.037281,2,2,Addierer/Vergleicher,,,,2,zext.b addi,8,(rs1 & 32'h000000ff) + 32'h00000240,0x1083e 0x1084e
-13,k8,"rs1, rs2 -> rd",rd = ((rs1 + 576) << 2) + rs2;,,128128,3.59,1.037281,2,2,Addierer/Vergleicher,,,,2,addi sh2add,8,((rs1 + 32'h00000240) << 2) + rs2,0x1084e 0x1086e
-14,k9,"rs1, rs2 -> rd",rd = ((rs1 + 832) << 2) + rs2;,,128128,3.59,1.037281,2,2,Addierer/Vergleicher,,,,2,addi sh2add,8,((rs1 + 32'h00000340) << 2) + rs2,0x107da 0x107fe
-15,k11,rs1 -> rd,rd = (rs1 >> 24) + 832;,,112112,3.14,1.032469,2,2,Addierer/Vergleicher,,,,2,srli addi,7,(rs1 >> (32'h00000018 & 32'd31)) + 32'h00000340,0x107ca 0x107da
-16,k12,"rs1, rs2, k -> rd",rd = rs1 + ((rs2 >> k) & 255);,"8, 16",71456,2.00,1.020454,3,3,Addierer/Vergleicher + Shifter mit wählbarem k,,,,3,srli zext.b add,18,rs1 + ((rs2 >> (kk & 32'd31)) & 32'h000000ff),0x10522 0x1052c 0x10536
-17,k13,"rs1, rs2, k -> rd",rd = rs1 | (rs2 << k);,"8, 16, 24",57904,1.62,1.016511,3,2,Shifter mit wählbarem k,,,,2,slli or,47,rs1 | (rs2 << (kk & 32'd31)),0x10540 0x10542
-18,k14,"rs1, rs2 -> rd",rd = (rs2 & 255) + rs1;,,53592,1.50,1.015262,2,2,Addierer/Vergleicher,,,,2,zext.b add,27,(rs2 & 32'h000000ff) + rs1,0x10526 0x10534
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,existiert,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,f1,"rs1, rs2 -> rd",rd = ((((rs2 >> 16) & 255) + 576) << 2) + rs1;,,336336,9.43,1.104173,2,4,Addierer/Vergleicher,ja,,1,1.104173,4,srli zext.b addi sh2add,7,((((rs2 >> (32'h00000010 & 32'd31)) & 32'h000000ff) + 32'h00000240) << 2) + rs1,0x1080a 0x1083e 0x1084e 0x1086e
+2,k2,"rs1, k -> rd",rd = (rs1 >> k) & 255;,"8, 16",275968,7.74,1.083906,3,2,Shifter mit wählbarem k,ja,,,,2,srli zext.b,33,(rs1 >> (kk & 32'd31)) & 32'h000000ff,0x107ea 0x10832
+3,f2,"rs1, rs2 -> rd",rd = (((rs2 >> 8) & 255) << 2) + rs1;,,264264,7.41,1.080063,2,3,Addierer/Vergleicher,ja,,2,1.202607,3,srli zext.b sh2add,9,(((rs2 >> (32'h00000008 & 32'd31)) & 32'h000000ff) << 2) + rs1,0x107ea 0x10832 0x10842
+4,f3,"rs1, rs2 -> rd",rd = ((rs1 & 255) << 2) + rs2;,,260260,7.30,1.078754,2,2,Addierer/Vergleicher,ja,,4,1.366930,2,zext.b sh2add,17,((rs1 & 32'h000000ff) << 2) + rs2,0x107d2 0x10802
+5,k4,"rs1, rs2 -> rd",rd = (((rs1 & 255) + 576) << 2) + rs2;,,256256,7.19,1.077449,2,3,Addierer/Vergleicher,,,,,3,zext.b addi sh2add,8,(((rs1 & 32'h000000ff) + 32'h00000240) << 2) + rs2,0x1083e 0x1084e 0x1086e
+6,f5,"rs1, rs2 -> rd",rd = (((rs2 >> 24) + 832) << 2) + rs1;,,224224,6.29,1.067118,2,3,Addierer/Vergleicher,,,3,1.301015,3,srli addi sh2add,7,(((rs2 >> (32'h00000018 & 32'd31)) + 32'h00000340) << 2) + rs1,0x107ca 0x107da 0x107fe
+7,k7,rs1 -> rd,rd = ((rs1 >> 16) & 255) + 576;,,224224,6.29,1.067118,2,3,Addierer/Vergleicher,,,,,3,srli zext.b addi,7,((rs1 >> (32'h00000010 & 32'd31)) & 32'h000000ff) + 32'h00000240,0x1080a 0x1083e 0x1084e
+8,k10,rs1 -> rd,rd = (rs1 & 255) + 576;,,128128,3.59,1.037281,2,2,Addierer/Vergleicher,,,,,2,zext.b addi,8,(rs1 & 32'h000000ff) + 32'h00000240,0x1083e 0x1084e
+9,k8,"rs1, rs2 -> rd",rd = ((rs1 + 576) << 2) + rs2;,,128128,3.59,1.037281,2,2,Addierer/Vergleicher,,,,,2,addi sh2add,8,((rs1 + 32'h00000240) << 2) + rs2,0x1084e 0x1086e
+10,k9,"rs1, rs2 -> rd",rd = ((rs1 + 832) << 2) + rs2;,,128128,3.59,1.037281,2,2,Addierer/Vergleicher,,,,,2,addi sh2add,8,((rs1 + 32'h00000340) << 2) + rs2,0x107da 0x107fe
+11,k11,rs1 -> rd,rd = (rs1 >> 24) + 832;,,112112,3.14,1.032469,2,2,Addierer/Vergleicher,,,,,2,srli addi,7,(rs1 >> (32'h00000018 & 32'd31)) + 32'h00000340,0x107ca 0x107da
+12,k12,"rs1, rs2, k -> rd",rd = rs1 + ((rs2 >> k) & 255);,"8, 16",71456,2.00,1.020454,3,3,Addierer/Vergleicher + Shifter mit wählbarem k,,,,,3,srli zext.b add,18,rs1 + ((rs2 >> (kk & 32'd31)) & 32'h000000ff),0x10522 0x1052c 0x10536
+13,k13,"rs1, rs2, k -> rd",rd = rs1 | (rs2 << k);,"8, 16, 24",57904,1.62,1.016511,3,2,Shifter mit wählbarem k,,,,,2,slli or,47,rs1 | (rs2 << (kk & 32'd31)),0x10540 0x10542
+14,k14,"rs1, rs2 -> rd",rd = (rs2 & 255) + rs1;,,53592,1.50,1.015262,2,2,Addierer/Vergleicher,,,,,2,zext.b add,27,(rs2 & 32'h000000ff) + rs1,0x10526 0x10534

@@ -272,10 +272,22 @@ gilt (`MIN_ANTEIL` = 1 %, mindestens `MIN_BLOCKS` = 5).
 | `aufwandsstufe` | 1 Logik/Verdrahtung, 2 Addierer/Vergleicher, 3 Shifter, 4 Multiplizierer (**Schätzung**) |
 | `stufen`, `aufwand` | hintereinander liegende Rechenschritte; Aufwand in Worten |
 | `optimal` | `ja`: kein anderer Eintrag ist bei Gewinn und Aufwand mindestens gleich gut und irgendwo besser |
+| `existiert` | vorhandener Befehl, der genau dasselbe rechnet, z. B. `Zba (sh2add)`, `Zbb (rol)`, `Zbs (bext)`, `Zknh (sha256sum1)`; leer: neuer Befehl |
 | `auswahl` | 1-4: gemeinsam einsetzbar ohne Doppelzählung. Sonst Gewinne nicht addieren |
 | `speedup_zusammen` | Speedup mit den gewählten Befehlen bis zu dieser Nummer |
 | `befehle`, `folge`, `stellen`, `pcs` | ersetzte Befehle, Anzahl Stellen, Adressen einer Beispielstelle |
 | `verilog` | rechte Seite von `assign rd = ...;` (`kk` = auf 32 Bit erweitertes `k`) |
+
+**Gleiche Varianten:** Beschreiben mehrere Einträge denselben Befehl (gleiche C-Funktion, gleiche
+Operanden, gleiche Konstanten), bleibt nur einer übrig: zuerst einer aus der Auswahl, sonst der mit
+dem größten Gewinn. Das betrifft vor allem die Namen `f1`, `f2`, ..., die aus der zusätzlichen Auswahl
+nur mit festen Konstanten stammen und sonst doppelt zu `k`-Einträgen in der Liste stehen würden.
+`befehle.c`, `befehle.v` und `befehle_tb.v` enthalten genau die Befehle aus `liste.csv`.
+
+**Vorhandene Befehle:** Geprüft werden RV32I/M, Zba (`sh1add`, `sh2add`, `sh3add`), Zbb (`andn`, `orn`,
+`xnor`, `rol`/`ror`, `sext.b`, `sext.h`, `zext.h`, `rev8`, `orc.b`, ...), Zbs (`bset`, `bclr`, `binv`, `bext`)
+und Zknh (`sha256sum0/1`, `sha256sig0/1`), auch mit vertauschten rs1/rs2 und mit festem oder wählbarem `k`.
+Zusammengesetzte Befehle wie `ror32(rs1, k) ^ rs2` oder `((rs1 & 255) << 2) + rs2` bleiben unmarkiert.
 
 ### Verilog simulieren (Vivado)
 ```bash

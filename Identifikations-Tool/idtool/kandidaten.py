@@ -1,5 +1,5 @@
 """Kandidaten für ein Programm: Muster in allen Hot Blocks suchen, bewerten, prüfen."""
-from . import bericht, cfunktionen, datenfluss, disassembly, familien, histogramm, hotblocks, lebendig, muster, pruefung, verilog
+from . import bericht, cfunktionen, datenfluss, disassembly, familien, histogramm, hotblocks, lebendig, muster, pruefung, verilog, vorhanden
 from . import konfig as k
 
 
@@ -136,11 +136,13 @@ def schreiben(name, max_groesse=muster.MAX_GROESSE, anzahl=4, konstanten=True, s
     eintraege += [{**e, "auswahl": "", "speedup_zusammen": ""} for e in zeilen
                   if e["anteil"] >= schwelle and e["name"] not in gewaehlt]
     eintraege = ordnen(eintraege)
+    eintraege = ordnen(vorhanden.zusammenfassen(eintraege))
     for e in eintraege:
+        e["existiert"] = vorhanden.markieren(e, bloecke)
         e["verilog"] = verilog.ausdruck(e, bloecke)
     bericht.csv_schreiben(ordner / "liste.csv", eintraege,
                           ["rang", "name", "operanden", "c_funktion", "konstante", "gespart", "anteil_prozent", "speedup",
-                           "aufwandsstufe", "stufen", "aufwand", "optimal", "auswahl", "speedup_zusammen", "befehle",
+                           "aufwandsstufe", "stufen", "aufwand", "optimal", "existiert", "auswahl", "speedup_zusammen", "befehle",
                            "folge", "stellen", "verilog", "pcs"])
     verilog.schreiben(ordner, name, eintraege, bloecke)
     cfunktionen.schreiben(ordner, name, eintraege)

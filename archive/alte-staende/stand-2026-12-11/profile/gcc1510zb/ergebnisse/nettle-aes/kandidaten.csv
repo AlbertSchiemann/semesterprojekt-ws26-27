@@ -1,0 +1,21 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,((((rs2 >> 16) & 255) + 576) << 2) + rs1,,4,7,336336,0.094744,1.104660,Addierer/Vergleicher,4,srli zext.b addi sh2add,0x10802 0x10836 0x10846 0x10866
+k2,1,(rs1 >> k) & 255,"8, 16",2,33,275968,0.077739,1.084291,Shifter mit wählbarem k,2,srli zext.b,0x107e2 0x1082a
+k3,2,((rs1 & 255) << 2) + rs2,,2,17,260260,0.073314,1.079114,Addierer/Vergleicher,2,zext.b sh2add,0x107ca 0x107fa
+k4,2,(((rs1 & 255) + 576) << 2) + rs2,,3,8,256256,0.072186,1.077802,Addierer/Vergleicher,3,zext.b addi sh2add,0x10836 0x10846 0x10866
+k5,2,(((rs2 >> 8) & 255) << 2) + rs1,,3,8,256256,0.072186,1.077802,Addierer/Vergleicher,3,srli zext.b sh2add,0x107e2 0x1082a 0x1083a
+k6,2,(((rs2 >> 24) + 832) << 2) + rs1,,3,7,224224,0.063163,1.067421,Addierer/Vergleicher,3,srli addi sh2add,0x107c2 0x107d2 0x107f6
+k7,1,((rs1 >> 16) & 255) + 576,,3,7,224224,0.063163,1.067421,Addierer/Vergleicher,3,srli zext.b addi,0x10802 0x10836 0x10846
+k8,2,((rs1 + 576) << 2) + rs2,,2,8,128128,0.036093,1.037444,Addierer/Vergleicher,2,addi sh2add,0x10846 0x10866
+k9,2,((rs1 + 832) << 2) + rs2,,2,8,128128,0.036093,1.037444,Addierer/Vergleicher,2,addi sh2add,0x107d2 0x107f6
+k10,1,(rs1 & 255) + 576,,2,8,128128,0.036093,1.037444,Addierer/Vergleicher,2,zext.b addi,0x10836 0x10846
+k11,1,(rs1 >> 24) + 832,,2,7,112112,0.031581,1.032611,Addierer/Vergleicher,2,srli addi,0x107c2 0x107d2
+k12,2,rs1 + ((rs2 >> k) & 255),"8, 16",3,18,71456,0.020129,1.020542,Addierer/Vergleicher + Shifter mit wählbarem k,3,srli zext.b add,0x1051a 0x10524 0x1052e
+k13,2,rs1 | (rs2 << k),"8, 16, 24",2,47,57904,0.016311,1.016582,Shifter mit wählbarem k,2,slli or,0x10538 0x1053a
+k14,2,(rs2 & 255) + rs1,,2,27,53592,0.015097,1.015328,Addierer/Vergleicher,2,zext.b add,0x1051e 0x1052c
+k15,2,(rs2 >> 24) + rs1,,2,9,17864,0.005032,1.005058,Addierer/Vergleicher,2,srli add,0x10516 0x10522
+k16,2,(1020 & (rs1 >> k)) + rs2,"6, 14",3,2,16016,0.004512,1.004532,Addierer/Vergleicher + Shifter mit wählbarem k,3,srli andi add,0x10b4e 0x10b5a 0x10b66
+k17,2,(rs2 & 1020) + rs1,,2,2,8008,0.002256,1.002261,Addierer/Vergleicher,2,andi add,0x10b5a 0x10b66
+k18,1,1020 & (rs1 >> k),"6, 14",2,2,8008,0.002256,1.002261,Shifter mit wählbarem k,2,srli andi,0x10b4e 0x10b5a
+k19,2,"ror32(rs1, k) ^ rs2","8, 24",2,2,8008,0.002256,1.002261,Shifter mit wählbarem k,2,rori xor,0x10b76 0x10b7a
+k20,2,((rs2 >> 24) << 2) + rs1,,2,1,4004,0.001128,1.001129,Addierer/Vergleicher,2,srli sh2add,0x10b4a 0x10b56

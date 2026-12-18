@@ -20,16 +20,6 @@ uint32_t nettle_sha256_f2(uint32_t rs1, uint32_t rs2) {
     return ((((rs1 >> 2) + (rs1 << 30)) ^ ((rs1 >> 13) + (rs1 << 19))) ^ ((rs1 >> 22) + (rs1 << 10))) + rs2;
 }
 
-// ersetzt: srli slli add srli slli add xor srli slli add xor add
-uint32_t nettle_sha256_k3(uint32_t rs1, uint32_t rs2) {
-    return ((((rs1 << 26) + (rs1 >> 6)) ^ ((rs1 >> 11) + (rs1 << 21))) ^ ((rs1 >> 25) + (rs1 << 7))) + rs2;
-}
-
-// ersetzt: slli srli add slli srli add xor slli srli add xor add
-uint32_t nettle_sha256_k4(uint32_t rs1, uint32_t rs2) {
-    return ((((rs1 >> 2) + (rs1 << 30)) ^ ((rs1 >> 13) + (rs1 << 19))) ^ ((rs1 >> 22) + (rs1 << 10))) + rs2;
-}
-
 // ersetzt: srli slli add srli slli add xor srli slli add xor
 uint32_t nettle_sha256_k5(uint32_t rs1) {
     return (((rs1 << 26) + (rs1 >> 6)) ^ ((rs1 >> 11) + (rs1 << 21))) ^ ((rs1 >> 25) + (rs1 << 7));
@@ -145,11 +135,6 @@ uint32_t nettle_sha256_f23(uint32_t rs1, uint32_t rs2) {
     return ((((rs1 >> 17) + (rs1 << 15)) ^ ((rs1 >> 19) + (rs1 << 13))) ^ (rs1 >> 10)) + rs2;
 }
 
-// ersetzt: slli srli slli add srli add xor srli xor add
-uint32_t nettle_sha256_k27(uint32_t rs1, uint32_t rs2) {
-    return ((((rs1 >> 17) + (rs1 << 15)) ^ ((rs1 >> 19) + (rs1 << 13))) ^ (rs1 >> 10)) + rs2;
-}
-
 // ersetzt: srli slli add srli slli add xor
 uint32_t nettle_sha256_k28(uint32_t rs1) {
     return ((rs1 << 26) + (rs1 >> 6)) ^ ((rs1 >> 11) + (rs1 << 21));
@@ -167,11 +152,6 @@ uint32_t nettle_sha256_k30(uint32_t rs1) {
 
 // ersetzt: srli slli add srli slli add xor srli xor add
 uint32_t nettle_sha256_f27(uint32_t rs1, uint32_t rs2) {
-    return rs2 + ((((rs1 >> 7) + (rs1 << 25)) ^ ((rs1 >> 18) + (rs1 << 14))) ^ (rs1 >> 3));
-}
-
-// ersetzt: srli slli add srli slli add xor srli xor add
-uint32_t nettle_sha256_k31(uint32_t rs1, uint32_t rs2) {
     return rs2 + ((((rs1 >> 7) + (rs1 << 25)) ^ ((rs1 >> 18) + (rs1 << 14))) ^ (rs1 >> 3));
 }
 

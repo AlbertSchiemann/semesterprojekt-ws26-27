@@ -1,0 +1,82 @@
+Block 1: DepthwiseConvPerChannel 0x10230-0x102ba
+ 10230:  lb       a0,-64(a3)                       # Load
+ 10234:  lb       a1,-64(a4)                       # Load
+ 10238:  lb       a2,-32(a3)                       # Load
+ 1023c:  lb       a5,-32(a4)                       # Load
+ 10240:  addi     a0,a0,128                        # Integer
+ 10244:  mul      a0,a0,a1                         # Integer
+ 10248:  addi     a1,a2,128                        # Integer
+ 1024c:  mul      a1,a1,a5                         # Integer
+ 10250:  add      t5,a1,a0                         # Integer
+ 10254:  lb       a1,0(a3)                         # Load
+ 10258:  lb       a2,0(a4)                         # Load
+ 1025c:  lb       a5,32(a3)                        # Load
+ 10260:  lb       a0,32(a4)                        # Load
+ 10264:  addi     a1,a1,128                        # Integer
+ 10268:  mul      a1,a1,a2                         # Integer
+ 1026c:  addi     a2,a5,128                        # Integer
+ 10270:  mul      a0,a2,a0                         # Integer
+ 10274:  lw       a5,0(t4)                         # Load
+ 10278:  add      a0,a0,a1                         # Integer
+ 1027a:  add      s2,a0,t5                         # Integer
+ 1027e:  lw       a0,0(t2)                         # Load
+ 10282:  not      t5,a5                            # Integer
+ 10286:  sub      a1,a6,a5                         # Integer
+ 1028a:  sll      t6,t0,a1                         # Integer
+ 1028e:  sub      a1,a7,a5                         # Integer
+ 10292:  slti     s0,a1,0                          # Integer
+ 10296:  neg      s1,s0                            # Integer
+ 1029a:  and      a2,s1,t6                         # Integer
+ 1029e:  sll      a1,t0,a1                         # Integer
+ 102a2:  addi     s0,s0,-1                         # Integer
+ 102a4:  and      a1,a1,s0                         # Integer
+ 102a6:  mul      s1,a0,s2                         # Integer
+ 102aa:  mulh     a0,a0,s2                         # Integer
+ 102ae:  add      a0,a0,a1                         # Integer
+ 102b0:  add      a1,a2,s1                         # Integer
+ 102b4:  sltu     a2,a1,a2                         # Integer
+ 102b8:  add      a0,a0,a2                         # Integer
+ 102ba:  bltz     t5,102cc <DepthwiseConvPerChannel+0xe6> # Sprung
+
+Block 2: DepthwiseConvPerChannel 0x1021e-0x1022c
+ 1021e:  sb       a1,0(t3)                         # Store
+ 10222:  addi     t4,t4,4                          # Integer
+ 10224:  addi     t2,t2,4                          # Integer
+ 10226:  addi     t3,t3,1                          # Integer
+ 10228:  addi     a3,a3,1                          # Integer
+ 1022a:  addi     a4,a4,1                          # Integer
+ 1022c:  beq      t4,t1,102f2 <DepthwiseConvPerChannel+0x10c> # Sprung
+
+Block 3: DepthwiseConvPerChannel 0x102be-0x102c6
+ 102be:  sra      a1,a0,t5                         # Integer
+ 102c2:  li       a0,-128                          # Integer
+ 102c6:  bge      a0,a1,102e0 <DepthwiseConvPerChannel+0xfa> # Sprung
+
+Block 4: DepthwiseConvPerChannel 0x102e4-0x102e8
+ 102e4:  li       a0,127                           # Integer
+ 102e8:  blt      a1,a0,1021e <DepthwiseConvPerChannel+0x38> # Sprung
+
+Block 5: DepthwiseConvPerChannel 0x102ca-0x102ca
+ 102ca:  j        102e4 <DepthwiseConvPerChannel+0xfe> # Sprung
+
+Block 6: DepthwiseConvPerChannel 0x101e6-0x1021c
+ 101e6:  addi     sp,sp,-16                        # Integer
+ 101e8:  sw       s0,12(sp)                        # Store
+ 101ea:  sw       s1,8(sp)                         # Store
+ 101ec:  sw       s2,4(sp)                         # Store
+ 101ee:  lui      a0,0x10                          # Integer
+ 101f0:  addi     t4,a0,1856 # 10740 <OUTPUT_SHIFT> # Integer
+ 101f4:  lui      a0,0x10                          # Integer
+ 101f6:  addi     t2,a0,1728 # 106c0 <OUTPUT_MULTIPLIER> # Integer
+ 101fa:  addi     t3,gp,-1688 # 11b30 <OUTPUT_DATA> # Integer
+ 101fe:  lui      a0,0x10                          # Integer
+ 10200:  addi     a0,a0,1984 # 107c0 <INPUT_DATA>  # Integer
+ 10204:  addi     a3,a0,64                         # Integer
+ 10208:  lui      a0,0x11                          # Integer
+ 1020a:  addi     a0,a0,-1984 # 10840 <FILTER_DATA> # Integer
+ 1020e:  addi     a4,a0,64                         # Integer
+ 10212:  li       a6,30                            # Integer
+ 10214:  li       t0,1                             # Integer
+ 10216:  li       a7,-2                            # Integer
+ 10218:  addi     t1,t4,128                        # Integer
+ 1021c:  j        10230 <DepthwiseConvPerChannel+0x4a> # Sprung

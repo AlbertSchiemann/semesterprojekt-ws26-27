@@ -1,0 +1,7 @@
+rang,name,operanden,c_funktion,konstante,gespart,anteil_prozent,speedup,aufwandsstufe,stufen,aufwand,optimal,auswahl,speedup_zusammen,befehle,folge,stellen,verilog,pcs
+1,k1,"rs1, rs2, k -> rd",rd = (rs1 << k) | (rs2 >> (32 - k));,"1, 31",458810,9.93,1.110236,3,2,Shifter mit wählbarem k,ja,1,1.110236,3,slli srli add,8,(rs1 << (kk & 32'd31)) | (rs2 >> ((32'd32 - kk) & 32'd31)),0x1052e 0x10532 0x10534
+2,k2,"rs1, rs2 -> rd",rd = (rs1 << 1) + (rs2 >> 31);,,363264,7.86,1.085321,2,2,Addierer/Vergleicher,ja,2,1.216403,2,srli sh1add,12,(rs1 << 1) + (rs2 >> (32'h0000001f & 32'd31)),0x10380 0x10384
+3,k3,"rs1, rs2 -> rd",rd = (rs1 << 1) | rs2;,,181632,3.93,1.040915,1,2,nur Logik/Verdrahtung,ja,,,2,slli or,6,(rs1 << (32'h00000001 & 32'd31)) | rs2,0x10394 0x10396
+4,k4,"rs1, rs2 -> rd",rd = rs1 | (rs2 >> 31);,,181632,3.93,1.040915,1,2,nur Logik/Verdrahtung,ja,,,2,srli or,6,rs1 | (rs2 >> (32'h0000001f & 32'd31)),0x10390 0x10396
+5,k5,"rs1, rs2 -> rd",rd = (rs2 >> 1) + rs1;,,78045,1.69,1.017180,2,2,Addierer/Vergleicher,,3,1.226174,2,srli add,3,(rs2 >> (32'h00000001 & 32'd31)) + rs1,0x10532 0x10534
+6,k6,"rs1, rs2 -> rd",rd = rs2 + (rs1 << 31);,,47773,1.03,1.010447,2,2,Addierer/Vergleicher,,,,2,slli add,2,rs2 + (rs1 << (32'h0000001f & 32'd31)),0x1052e 0x10534

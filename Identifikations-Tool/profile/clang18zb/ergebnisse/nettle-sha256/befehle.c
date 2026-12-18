@@ -17,16 +17,6 @@ uint32_t nettle_sha256_f2(uint32_t rs1, uint32_t rs2) {
     return ((ror32(rs1, 6) ^ ror32(rs1, 11)) ^ ror32(rs1, 25)) + rs2;
 }
 
-// ersetzt: rori rori xor rori xor add
-uint32_t nettle_sha256_k2(uint32_t rs1, uint32_t rs2) {
-    return ((ror32(rs1, 2) ^ ror32(rs1, 13)) ^ ror32(rs1, 22)) + rs2;
-}
-
-// ersetzt: rori rori xor rori xor add
-uint32_t nettle_sha256_k3(uint32_t rs1, uint32_t rs2) {
-    return ((ror32(rs1, 6) ^ ror32(rs1, 11)) ^ ror32(rs1, 25)) + rs2;
-}
-
 // ersetzt: rori rori xor rori xor
 uint32_t nettle_sha256_k4(uint32_t rs1) {
     return (ror32(rs1, 2) ^ ror32(rs1, 13)) ^ ror32(rs1, 22);
@@ -43,17 +33,7 @@ uint32_t nettle_sha256_f5(uint32_t rs1, uint32_t rs2) {
 }
 
 // ersetzt: rori rori xor srli xor add
-uint32_t nettle_sha256_k6(uint32_t rs1, uint32_t rs2) {
-    return rs2 + ((ror32(rs1, 7) ^ ror32(rs1, 18)) ^ (rs1 >> 3));
-}
-
-// ersetzt: rori rori xor srli xor add
 uint32_t nettle_sha256_f6(uint32_t rs1, uint32_t rs2) {
-    return ((ror32(rs1, 17) ^ ror32(rs1, 19)) ^ (rs1 >> 10)) + rs2;
-}
-
-// ersetzt: rori rori xor srli xor add
-uint32_t nettle_sha256_k7(uint32_t rs1, uint32_t rs2) {
     return ((ror32(rs1, 17) ^ ror32(rs1, 19)) ^ (rs1 >> 10)) + rs2;
 }
 

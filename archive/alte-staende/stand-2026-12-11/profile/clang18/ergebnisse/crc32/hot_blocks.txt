@@ -1,0 +1,35 @@
+Block 1: rand_beebs 0x10224-0x1024a
+ 10224:  lw       a0,-1756(gp) # 11c34 <seed>      # Load
+ 10228:  lui      a2,0x41c65                       # Integer
+ 1022c:  addi     a2,a2,-403 # 41c64e6d <__global_pointer$+0x41c52b5d> # Integer
+ 10230:  mul      a0,a0,a2                         # Integer
+ 10234:  lui      a2,0x3                           # Integer
+ 10236:  addi     a2,a2,57 # 3039 <$d.6+0x26ea>    # Integer
+ 1023a:  add      a0,a0,a2                         # Integer
+ 1023c:  slli     a0,a0,0x1                        # Integer
+ 1023e:  srli     a2,a0,0x1                        # Integer
+ 10242:  srli     a0,a2,0x10                       # Integer
+ 10246:  sw       a2,-1756(gp) # 11c34 <seed>      # Store
+ 1024a:  ret                                       # Sprung
+
+Block 2: benchmark_body 0x101b4-0x101c6
+ 101b4:  xor      a0,a0,s0                         # Integer
+ 101b6:  zext.b   a0,a0                            # Integer
+ 101ba:  slli     a0,a0,0x2                        # Integer
+ 101bc:  add      a0,a0,s6                         # Integer
+ 101be:  lw       a0,0(a0)                         # Load
+ 101c0:  srli     s0,s0,0x8                        # Integer
+ 101c2:  addi     s1,s1,-1                         # Integer
+ 101c4:  xor      s0,s0,a0                         # Integer
+ 101c6:  bnez     s1,101b2 <benchmark_body+0x38>   # Sprung
+
+Block 3: benchmark_body 0x101b2-0x101b2
+ 101b2:  jal      10224 <rand_beebs>               # Sprung
+
+Block 4: benchmark_body 0x1019c-0x1019e
+ 1019c:  addi     s3,s3,1                          # Integer
+ 1019e:  beq      s3,s2,101d4 <benchmark_body+0x5a> # Sprung
+
+Block 5: benchmark_body 0x101a8-0x101aa
+ 101a8:  li       a0,0                             # Integer
+ 101aa:  jal      1024c <srand_beebs>              # Sprung

@@ -5,11 +5,6 @@ uint32_t nettle_aes_f1(uint32_t rs1, uint32_t rs2) {
     return ((((rs2 >> 16) & 255) + 576) << 2) + rs1;
 }
 
-// ersetzt: srli zext.b addi sh2add
-uint32_t nettle_aes_k1(uint32_t rs1, uint32_t rs2) {
-    return ((((rs2 >> 16) & 255) + 576) << 2) + rs1;
-}
-
 // ersetzt: srli zext.b   k = 8, 16
 uint32_t nettle_aes_k2(uint32_t rs1, uint32_t k) {
     return (rs1 >> k) & 255;
@@ -25,28 +20,13 @@ uint32_t nettle_aes_f3(uint32_t rs1, uint32_t rs2) {
     return ((rs1 & 255) << 2) + rs2;
 }
 
-// ersetzt: zext.b sh2add
-uint32_t nettle_aes_k3(uint32_t rs1, uint32_t rs2) {
-    return ((rs1 & 255) << 2) + rs2;
-}
-
 // ersetzt: zext.b addi sh2add
 uint32_t nettle_aes_k4(uint32_t rs1, uint32_t rs2) {
     return (((rs1 & 255) + 576) << 2) + rs2;
 }
 
-// ersetzt: srli zext.b sh2add
-uint32_t nettle_aes_k5(uint32_t rs1, uint32_t rs2) {
-    return (((rs2 >> 8) & 255) << 2) + rs1;
-}
-
 // ersetzt: srli addi sh2add
 uint32_t nettle_aes_f5(uint32_t rs1, uint32_t rs2) {
-    return (((rs2 >> 24) + 832) << 2) + rs1;
-}
-
-// ersetzt: srli addi sh2add
-uint32_t nettle_aes_k6(uint32_t rs1, uint32_t rs2) {
     return (((rs2 >> 24) + 832) << 2) + rs1;
 }
 

@@ -1,0 +1,13 @@
+name,eingaenge,c,konstante,befehle,stellen,gespart,anteil,speedup,aufwand,stufen,folge,pcs
+k1,2,rs1 + (rs2 >> k),"1, 3",2,4,65448,0.020578,1.021010,Addierer/Vergleicher + Shifter mit wählbarem k,2,srli add,0x10dfc 0x10e02
+k2,1,7 & ~rs1,,2,2,57648,0.018126,1.018460,nur Logik/Verdrahtung,1,li andn,0x10dfa 0x10dfe
+k3,2,((rs2 & 255) >> 3) + rs1,,3,1,55296,0.017386,1.017694,Addierer/Vergleicher,3,zext.b srli add,0x10df6 0x10dfc 0x10e02
+k4,1,(rs1 + 1) & 255,,2,2,32490,0.010215,1.010321,Addierer/Vergleicher,2,addi zext.b,0x101c2 0x101c4
+k5,1,(rs1 + -1) | 1,,2,2,30000,0.009433,1.009522,Addierer/Vergleicher,2,addi ori,0x10ee4 0x10ee8
+k6,1,(rs1 & 255) >> 3,,2,1,27648,0.008693,1.008769,nur Logik/Verdrahtung,2,zext.b srli,0x10df6 0x10dfc
+k7,2,(rs2 - rs1) & 7,,2,1,27648,0.008693,1.008769,Addierer/Vergleicher,2,sub andi,0x10e04 0x10e1e
+k8,2,rs2 + (((rs1 * rs1) + rs1) >> 1),,4,1,11700,0.003679,1.003692,Multiplizierer,4,mul add srli add,0x108bc 0x108c4 0x108c6 0x108c8
+k9,1,((rs1 * rs1) + rs1) >> 1,,3,1,7800,0.002452,1.002458,Multiplizierer,3,mul add srli,0x108bc 0x108c4 0x108c6
+k10,1,(rs1 * rs1) + rs1,,2,1,3900,0.001226,1.001228,Multiplizierer,2,mul add,0x108bc 0x108c4
+k11,2,(rs1 + rs2) >> 1,,2,1,3900,0.001226,1.001228,Addierer/Vergleicher,2,add srli,0x108c4 0x108c6
+k12,2,(uint32_t)((int32_t)rs1 >> ((rs2 & 7) & 31)),,2,1,2124,0.000668,1.000668,variabler Shifter,2,andi sra,0x10890 0x10894

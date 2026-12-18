@@ -1,0 +1,71 @@
+`timescale 1ns/1ns
+module befehle_tb;
+  integer fehler = 0;
+  reg [31:0] wikisort_k1_rs1;
+  reg [31:0] wikisort_k1_rs2;
+  wire [31:0] wikisort_k1_rd;
+  wikisort_k1 u_wikisort_k1 (.rs1(wikisort_k1_rs1), .rs2(wikisort_k1_rs2), .rd(wikisort_k1_rd));
+  reg [31:0] wikisort_k3_rs1;
+  reg [31:0] wikisort_k3_rs2;
+  wire [31:0] wikisort_k3_rd;
+  wikisort_k3 u_wikisort_k3 (.rs1(wikisort_k3_rs1), .rs2(wikisort_k3_rs2), .rd(wikisort_k3_rd));
+  task pruefe; input [31:0] ist, soll;
+    if (ist !== soll) begin fehler = fehler + 1; $display("FEHLER %h statt %h bei %0t", ist, soll, $time); end
+  endtask
+  initial begin
+    wikisort_k1_rs1 = 32'h00000000; wikisort_k1_rs2 = 32'h00000000; #1; pruefe(wikisort_k1_rd, 32'h00000072);
+    wikisort_k1_rs1 = 32'h00000000; wikisort_k1_rs2 = 32'h80000000; #1; pruefe(wikisort_k1_rd, 32'h00000072);
+    wikisort_k1_rs1 = 32'h00000001; wikisort_k1_rs2 = 32'h00000002; #1; pruefe(wikisort_k1_rd, 32'h00000078);
+    wikisort_k1_rs1 = 32'h00000001; wikisort_k1_rs2 = 32'hffffffff; #1; pruefe(wikisort_k1_rd, 32'h00000072);
+    wikisort_k1_rs1 = 32'h00000002; wikisort_k1_rs2 = 32'h7fffffff; #1; pruefe(wikisort_k1_rd, 32'h00000074);
+    wikisort_k1_rs1 = 32'h0000001f; wikisort_k1_rs2 = 32'h00000001; #1; pruefe(wikisort_k1_rd, 32'h000000b2);
+    wikisort_k1_rs1 = 32'h0000001f; wikisort_k1_rs2 = 32'h80000001; #1; pruefe(wikisort_k1_rd, 32'h000000b2);
+    wikisort_k1_rs1 = 32'h7fffffff; wikisort_k1_rs2 = 32'h0000001f; #1; pruefe(wikisort_k1_rd, 32'h000000ae);
+    wikisort_k1_rs1 = 32'h80000000; wikisort_k1_rs2 = 32'h00000000; #1; pruefe(wikisort_k1_rd, 32'h00000072);
+    wikisort_k1_rs1 = 32'h80000000; wikisort_k1_rs2 = 32'h80000000; #1; pruefe(wikisort_k1_rd, 32'h00000072);
+    wikisort_k1_rs1 = 32'h80000001; wikisort_k1_rs2 = 32'h00000002; #1; pruefe(wikisort_k1_rd, 32'h00000078);
+    wikisort_k1_rs1 = 32'h80000001; wikisort_k1_rs2 = 32'hffffffff; #1; pruefe(wikisort_k1_rd, 32'h00000072);
+    wikisort_k1_rs1 = 32'hffffffff; wikisort_k1_rs2 = 32'h7fffffff; #1; pruefe(wikisort_k1_rd, 32'h0000006e);
+    wikisort_k1_rs1 = 32'hd8f16adf; wikisort_k1_rs2 = 32'hcd613e30; #1; pruefe(wikisort_k1_rd, 32'h4ca55290);
+    wikisort_k1_rs1 = 32'ha6cecc1b; wikisort_k1_rs2 = 32'h612e7696; #1; pruefe(wikisort_k1_rd, 32'h0ffa85d4);
+    wikisort_k1_rs1 = 32'h6ec9d286; wikisort_k1_rs2 = 32'h9b810e76; #1; pruefe(wikisort_k1_rd, 32'h1495c26a);
+    wikisort_k1_rs1 = 32'h3a902931; wikisort_k1_rs2 = 32'h9755d4c1; #1; pruefe(wikisort_k1_rd, 32'ha3cbfc56);
+    wikisort_k1_rs1 = 32'h8a9a021e; wikisort_k1_rs2 = 32'h025b413f; #1; pruefe(wikisort_k1_rd, 32'h19ea872c);
+    wikisort_k1_rs1 = 32'h076f3787; wikisort_k1_rs2 = 32'h8712b8bc; #1; pruefe(wikisort_k1_rd, 32'h1d03e0f8);
+    wikisort_k1_rs1 = 32'h3b1a11df; wikisort_k1_rs2 = 32'had45f23d; #1; pruefe(wikisort_k1_rd, 32'hd0c008aa);
+    wikisort_k1_rs1 = 32'hd66b829e; wikisort_k1_rs2 = 32'hea90a8f0; #1; pruefe(wikisort_k1_rd, 32'h81f8578e);
+    wikisort_k1_rs1 = 32'hdc2574bd; wikisort_k1_rs2 = 32'h4be03db0; #1; pruefe(wikisort_k1_rd, 32'h500b654c);
+    wikisort_k1_rs1 = 32'hefba91fc; wikisort_k1_rs2 = 32'hf79b17ae; #1; pruefe(wikisort_k1_rd, 32'hceab53c6);
+    wikisort_k1_rs1 = 32'h966baea1; wikisort_k1_rs2 = 32'hf9341c68; #1; pruefe(wikisort_k1_rd, 32'h1f3f9684);
+    wikisort_k1_rs1 = 32'h08d6af57; wikisort_k1_rs2 = 32'h7af027bc; #1; pruefe(wikisort_k1_rd, 32'h078dae98);
+    wikisort_k1_rs1 = 32'h8c7e134f; wikisort_k1_rs2 = 32'he1fab9d7; #1; pruefe(wikisort_k1_rd, 32'hdcf19abe);
+    wikisort_k3_rs1 = 32'h00000000; wikisort_k3_rs2 = 32'h00000000; #1; pruefe(wikisort_k3_rd, 32'h00000000);
+    wikisort_k3_rs1 = 32'h00000000; wikisort_k3_rs2 = 32'h80000000; #1; pruefe(wikisort_k3_rd, 32'h00000000);
+    wikisort_k3_rs1 = 32'h00000001; wikisort_k3_rs2 = 32'h00000002; #1; pruefe(wikisort_k3_rd, 32'hfffffe6f);
+    wikisort_k3_rs1 = 32'h00000001; wikisort_k3_rs2 = 32'hffffffff; #1; pruefe(wikisort_k3_rd, 32'hfffffe6c);
+    wikisort_k3_rs1 = 32'h00000002; wikisort_k3_rs2 = 32'h7fffffff; #1; pruefe(wikisort_k3_rd, 32'hfffffcd8);
+    wikisort_k3_rs1 = 32'h0000001f; wikisort_k3_rs2 = 32'h00000001; #1; pruefe(wikisort_k3_rd, 32'hffffcf52);
+    wikisort_k3_rs1 = 32'h0000001f; wikisort_k3_rs2 = 32'h80000001; #1; pruefe(wikisort_k3_rd, 32'h7fffcf52);
+    wikisort_k3_rs1 = 32'h7fffffff; wikisort_k3_rs2 = 32'h0000001f; #1; pruefe(wikisort_k3_rd, 32'h00000174);
+    wikisort_k3_rs1 = 32'h80000000; wikisort_k3_rs2 = 32'h00000000; #1; pruefe(wikisort_k3_rd, 32'h80000000);
+    wikisort_k3_rs1 = 32'h80000000; wikisort_k3_rs2 = 32'h80000000; #1; pruefe(wikisort_k3_rd, 32'h80000000);
+    wikisort_k3_rs1 = 32'h80000001; wikisort_k3_rs2 = 32'h00000002; #1; pruefe(wikisort_k3_rd, 32'h7ffffe6f);
+    wikisort_k3_rs1 = 32'h80000001; wikisort_k3_rs2 = 32'hffffffff; #1; pruefe(wikisort_k3_rd, 32'hfffffe6c);
+    wikisort_k3_rs1 = 32'hffffffff; wikisort_k3_rs2 = 32'h7fffffff; #1; pruefe(wikisort_k3_rd, 32'h80000194);
+    wikisort_k3_rs1 = 32'hd8f16adf; wikisort_k3_rs2 = 32'hcd613e30; #1; pruefe(wikisort_k3_rd, 32'hb299cec3);
+    wikisort_k3_rs1 = 32'ha6cecc1b; wikisort_k3_rs2 = 32'h612e7696; #1; pruefe(wikisort_k3_rd, 32'h5f8ebb51);
+    wikisort_k3_rs1 = 32'h6ec9d286; wikisort_k3_rs2 = 32'h9b810e76; #1; pruefe(wikisort_k3_rd, 32'hea59f4d2);
+    wikisort_k3_rs1 = 32'h3a902931; wikisort_k3_rs2 = 32'h9755d4c1; #1; pruefe(wikisort_k3_rd, 32'hec1fc9ce);
+    wikisort_k3_rs1 = 32'h8a9a021e; wikisort_k3_rs2 = 32'h025b413f; #1; pruefe(wikisort_k3_rd, 32'h02a8ce28);
+    wikisort_k3_rs1 = 32'h076f3787; wikisort_k3_rs2 = 32'h8712b8bc; #1; pruefe(wikisort_k3_rd, 32'hc9ff659f);
+    wikisort_k3_rs1 = 32'h3b1a11df; wikisort_k3_rs2 = 32'had45f23d; #1; pruefe(wikisort_k3_rd, 32'h342bee16);
+    wikisort_k3_rs1 = 32'hd66b829e; wikisort_k3_rs2 = 32'hea90a8f0; #1; pruefe(wikisort_k3_rd, 32'hec238566);
+    wikisort_k3_rs1 = 32'hdc2574bd; wikisort_k3_rs2 = 32'h4be03db0; #1; pruefe(wikisort_k3_rd, 32'h3bfa8569);
+    wikisort_k3_rs1 = 32'hefba91fc; wikisort_k3_rs2 = 32'hf79b17ae; #1; pruefe(wikisort_k3_rd, 32'hd8cd0d94);
+    wikisort_k3_rs1 = 32'h966baea1; wikisort_k3_rs2 = 32'hf9341c68; #1; pruefe(wikisort_k3_rd, 32'h2908a5f5);
+    wikisort_k3_rs1 = 32'h08d6af57; wikisort_k3_rs2 = 32'h7af027bc; #1; pruefe(wikisort_k3_rd, 32'h1ff8feef);
+    wikisort_k3_rs1 = 32'h8c7e134f; wikisort_k3_rs2 = 32'he1fab9d7; #1; pruefe(wikisort_k3_rd, 32'h3983e8fc);
+    $display("ERGEBNIS 52 Tests, %0d Fehler", fehler);
+    $finish;
+  end
+endmodule
